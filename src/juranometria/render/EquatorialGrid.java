@@ -182,7 +182,9 @@ public final class EquatorialGrid {
                 Label label = edgeLabel(pieces, raLabel(ra), viewport, true);
                 if (label != null) {
                     if (!fitsPaper(label, metrics, viewport)
-                            || intersectsFurniture(label, metrics, furniture)) {
+                            || intersectsFurniture(label, metrics, furniture)
+                            || overlapsAccepted(labelBounds(label, metrics),
+                                    metrics, labels)) {
                         suppressed++;
                     } else {
                         labels.add(label);
@@ -222,8 +224,17 @@ public final class EquatorialGrid {
                         spec.decStepDegrees());
                 Label label = edgeLabel(pieces, notation, viewport, false);
                 if (label != null) {
+                    // A left-edge figure yields to every bottom-edge
+                    // figure, because the RA loop above has spoken and
+                    // this one has not: the contested bottom-left
+                    // corner goes to the hour. `7h` and `-20°` met
+                    // there on the Orion 42-degree page, each checked
+                    // against paper and furniture and neither against
+                    // the other.
                     if (!fitsPaper(label, metrics, viewport)
-                            || intersectsFurniture(label, metrics, furniture)) {
+                            || intersectsFurniture(label, metrics, furniture)
+                            || overlapsAccepted(labelBounds(label, metrics),
+                                    metrics, labels)) {
                         suppressed++;
                     } else {
                         labels.add(label);
@@ -751,7 +762,8 @@ public final class EquatorialGrid {
                     || !fitsPaper(candidate.label(), metrics, viewport)
                     || intersectsFurniture(candidate.label(), metrics,
                             furniture)
-                    || overlapsAccepted(candidate, metrics, accepted)) {
+                    || overlapsAccepted(candidate.bounds(), metrics,
+                            accepted)) {
                 continue;
             }
             return candidate.label();
@@ -759,12 +771,25 @@ public final class EquatorialGrid {
         return null;
     }
 
-    /** One figure per curve, and never on top of another curve's. */
-    private static boolean overlapsAccepted(Candidate candidate,
+    /**
+     * One figure per curve, and never on top of another curve's.
+     *
+     * <p>Every figure yields to every figure accepted before it, and
+     * placement order is the precedence: bottom-edge RA first (the
+     * reading convention), left-edge Dec second, rescues last. That
+     * is one rule for the whole file where #360 had stated it for
+     * rescues only - and two ordinary figures competing for the
+     * bottom-left corner, a bottom RA crossing and a left Dec
+     * crossing, resolve to the hour. A figure refused here is a
+     * suppression at its preferred edge, and stays refused: being
+     * overlapped is not a route to a rescue, for the same reason a
+     * furniture refusal is not (#360).
+     */
+    private static boolean overlapsAccepted(java.awt.geom.Rectangle2D bounds,
                                             java.awt.FontMetrics metrics,
                                             List<Label> accepted) {
         for (Label other : accepted) {
-            if (candidate.bounds().intersects(labelBounds(other, metrics))) {
+            if (bounds.intersects(labelBounds(other, metrics))) {
                 return true;
             }
         }

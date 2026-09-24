@@ -441,7 +441,7 @@ class EquatorialGridTest {
      * rescued figure is a repair of last resort and yields to every
      * ordinary preferred-edge figure and to every rescue accepted
      * before it. Ordinary figures are not asserted against each other
-     * here - see {@link #onlyOneOverlapPredatesThisSprint}.
+     * here - see {@link #noOrdinaryFigureOverlapsAnother}.
      */
     @Test
     void aRescuedFigureYieldsToEveryOtherFigure() {
@@ -513,17 +513,24 @@ class EquatorialGridTest {
     }
 
     /**
-     * One overlap survives, and it is not this sprint's.
+     * No ordinary figure overlaps another: the set is empty.
      *
-     * <p>Two ordinary preferred-edge figures meet near the bottom-left
-     * corner of one page. Measured against the code without #360, it
-     * is there too, so the repair neither caused it nor is chartered
-     * to fix it. Pinning the set is what stops a new ordinary-figure
-     * collision hiding behind a known one: another arrival fails here
-     * as a visible change rather than passing unnoticed.
+     * <p>This test used to pin exactly one surviving pair -
+     * {@code 7h} over {@code −20°} at the bottom-left corner of the
+     * Orion 42-degree page. That overlap predated #360 (measured
+     * against the code without it) and was fixed separately, by
+     * giving ordinary figures the same yield rule rescues already
+     * had: every figure yields to every figure accepted before it,
+     * bottom-edge RA placed first, left-edge Dec second. The exact
+     * page has its own named fixture,
+     * {@link #theOrionWidePageCornerGoesToTheHour}.
+     *
+     * <p>Still asserted as a set rather than a boolean, so a new
+     * arrival names itself - which page, which pair - instead of
+     * failing as an anonymous count.
      */
     @Test
-    void onlyOneOverlapPredatesThisSprint() {
+    void noOrdinaryFigureOverlapsAnother() {
         var metrics = EquatorialGrid.labelMetrics();
         var found = new java.util.TreeSet<String>();
         for (double[] centre : CENTRES) {
@@ -551,11 +558,41 @@ class EquatorialGridTest {
                 }
             }
         }
-        assertEquals(java.util.Set.of(
-                        "7h/\u221220\u00b0 at 83.818667,-5.389667 42.0"),
-                found,
-                "the pre-existing ordinary-figure overlaps are pinned;"
-                        + " a new one is a visible change, not a silence");
+        assertEquals(java.util.Set.of(), found,
+                "no two ordinary figures overlap; a new collision"
+                        + " names its page and its pair here");
+    }
+
+    /**
+     * The named fixture for the corner-precedence rule: the contested
+     * bottom-left corner goes to the hour.
+     *
+     * <p>Kept at the exact page where two ordinary figures met -
+     * {@code 7h} crossing the bottom edge 10 px from the corner,
+     * {@code \u221220\u00b0} crossing the left edge 14 px above it, each
+     * checked against paper and furniture and neither against the
+     * other. The precedence is placement order: bottom-edge RA
+     * speaks first, so the Dec figure yields and is counted
+     * suppressed, not silently dropped. It is not rescued elsewhere:
+     * its preferred edge was reached and refused, and #360's scope
+     * rule holds for this refusal too.
+     */
+    @Test
+    void theOrionWidePageCornerGoesToTheHour() {
+        ChartViewport viewport = page(83.818667, -5.389667, 42.0);
+        var grid = EquatorialGrid.gridFor(pageOf(viewport), null);
+        var texts = grid.labels().stream()
+                .map(EquatorialGrid.Label::text).toList();
+        assertTrue(texts.contains("7h"),
+                "the bottom-edge hour keeps the corner: " + texts);
+        assertTrue(!texts.contains("\u221220\u00b0"),
+                "the left-edge parallel yields it, on this page"
+                        + " alone: " + texts);
+        assertTrue(texts.contains("\u221210\u00b0"),
+                "and the left edge keeps its other figures: " + texts);
+        assertTrue(grid.suppressedLabels() >= 1,
+                "the yielded figure is counted suppressed, not"
+                        + " silently dropped");
     }
 
     /** Every centre this file exercises, plus both poles. */
