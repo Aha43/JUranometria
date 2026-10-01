@@ -21,6 +21,8 @@ ceasing to be a map of the surrounding sky.
 
 This is future planetary work. It is not part of the 5.0 interface milestone,
 and recording it does not choose the order or scope of a planetary release.
+The possible wider first pass is recorded separately in
+[A first close look at the planets](planetary-close-fields.md).
 
 ## Why a one-degree page is enough
 
@@ -141,4 +143,3 @@ existing chart rules.
   the primary.
 - JPL Solar System Dynamics, [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/)
   — radii and other physical quantities needed by later visibility studies.
-
