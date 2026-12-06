@@ -218,7 +218,24 @@ public final class ExportSheetDialog extends JDialog {
                                 (SheetFormat) format.getSelectedItem()),
                         220,
                         explanation.getFontMetrics(explanation.getFont())));
+        // Room for the longest explanation, whatever is selected
+        // (#739). The dialog is packed once; an explanation that
+        // grew by a line or a few pixels when PDF was chosen made the
+        // content larger than its window, which squeezed the check
+        // box below into wrapping and clipped the dialog.
+        java.awt.Dimension roomiest = new java.awt.Dimension();
+        Object selected = format.getSelectedItem();
+        for (SheetFormat each : SheetFormat.values()) {
+            format.setSelectedItem(each);
+            explain.run();
+            java.awt.Dimension wanted = explanation.getPreferredSize();
+            roomiest.width = Math.max(roomiest.width, wanted.width);
+            roomiest.height = Math.max(roomiest.height, wanted.height);
+        }
+        format.setSelectedItem(selected);
         explain.run();
+        explanation.setPreferredSize(roomiest);
+        explanation.setVerticalAlignment(javax.swing.SwingConstants.TOP);
 
         JLabel resolutionLabel = new JLabel(said.say("export.resolution.label"));
         resolutionLabel.setLabelFor(resolution);
