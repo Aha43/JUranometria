@@ -961,4 +961,35 @@ class ReleaseAutomationTest {
             }
         }
     }
+
+    /**
+     * A machine without unzip is told so (#741). Before, the entry
+     * list came back empty and each script reported a faulty archive,
+     * which is what a fresh Ubuntu under WSL saw in #734.
+     */
+    @Test
+    void aMissingUnzipIsReportedAsAMissingToolNotAFaultyArchive()
+            throws Exception {
+        Path nothing = Files.createTempDirectory("no-tools");
+        Path anywhere = Files.createTempDirectory("release-none");
+        String[][] commands = {
+            {"/bin/sh", "scripts/release-artifacts.sh", "1.0.0",
+                anywhere.toString(), "0123456789abcdef"},
+            {"/bin/sh", "scripts/release-duplicate.sh", "1.0.0",
+                anywhere.toString(), anywhere.toString(),
+                "0123456789abcdef"},
+        };
+        for (String[] command : commands) {
+            ProcessBuilder builder = new ProcessBuilder(command)
+                    .redirectErrorStream(true);
+            builder.environment().put("PATH", nothing.toString());
+            Process process = builder.start();
+            String output = new String(
+                    process.getInputStream().readAllBytes(),
+                    StandardCharsets.UTF_8);
+            assertEquals(69, process.waitFor(), command[1] + ": " + output);
+            assertTrue(output.contains("needs unzip, which is not installed"),
+                    command[1] + ": " + output);
+        }
+    }
 }

@@ -16,7 +16,8 @@
 # nothing of what Gatekeeper does with a quarantined download (#282).
 #
 #   0  the extracted application verifies and its links are links
-#   2  usage, or a tool this needs is missing
+#  64  usage
+#  69  a tool this needs (unzip, codesign) is not installed
 #   8  the archive holds no application, no symbolic link survived,
 #      or the seal does not verify
 set -eu
@@ -24,12 +25,12 @@ set -eu
 zip_file="${1:-}"
 if [ -z "$zip_file" ] || [ ! -f "$zip_file" ]; then
     echo "usage: $0 <image.zip>" >&2
-    exit 2
+    exit 64
 fi
 for tool in unzip codesign; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "verify-archived-seal: this needs $tool, which is not installed" >&2
-        exit 2
+        exit 69
     fi
 done
 
