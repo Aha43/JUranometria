@@ -41,6 +41,53 @@ class ReleaseAutomationTest {
         return new Run(process.waitFor(), output);
     }
 
+    /**
+     * A release cannot be rehearsed without unzip (#741): the scripts
+     * read every archive with it, and say so themselves when it is
+     * missing. A test of a release that needs the tool reports the
+     * missing prerequisite instead of failing as if the release logic
+     * were wrong; the scripts' own diagnostic is held separately, with
+     * the tool hidden, by
+     * {@link #aMissingUnzipIsReportedAsAMissingToolNotAFaultyArchive}.
+     */
+    private static void needsUnzip() {
+        Assumptions.assumeTrue(unzipIsInstalled(),
+                "missing prerequisite: unzip is not installed, and a"
+                        + " release cannot be rehearsed without it (see"
+                        + " the README's requirements)");
+    }
+
+    private static boolean unzipIsInstalled() {
+        String path = System.getenv("PATH");
+        for (String folder : (path == null ? "" : path)
+                .split(java.io.File.pathSeparator)) {
+            if (folder.isEmpty()) {
+                continue;
+            }
+            for (String name : new String[] {"unzip", "unzip.exe"}) {
+                if (Files.isExecutable(Path.of(folder, name))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Where a release is qualified, the prerequisite is there (#741).
+     * Without this, a CI image that lost unzip would turn the release
+     * rehearsals above into reported prerequisites and still look
+     * green. On a contributor's machine it holds nothing.
+     */
+    @Test
+    void theEnvironmentThatQualifiesAReleaseHasUnzip() {
+        if (System.getenv("GITHUB_ACTIONS") == null) {
+            return;
+        }
+        assertTrue(unzipIsInstalled(),
+                "CI qualifies the release path and must have unzip");
+    }
+
     private static Run metadata(String... arguments) throws Exception {
         String[] command = new String[arguments.length + 1];
         command[0] = "scripts/release-metadata.sh";
@@ -235,6 +282,7 @@ class ReleaseAutomationTest {
     @Test
     void theFiveArtifactsAreCheckedAndSummedOrTheReleaseStops()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-artifacts.sh")));
         Path staging = Files.createTempDirectory("release-artifacts");
@@ -589,6 +637,7 @@ class ReleaseAutomationTest {
     @Test
     void theStagedSetMustRecordTheSourceCommitItWasBuiltFrom()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-artifacts.sh")));
         // The duplicate guard compares published releases by the
@@ -651,6 +700,7 @@ class ReleaseAutomationTest {
     @Test
     void aDuplicateDeliveryOfOneTagPushFinishesWithNothingToDo()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-duplicate.sh")));
         Path root = delivery();
@@ -691,6 +741,7 @@ class ReleaseAutomationTest {
     @Test
     void aPublishedArchiveThatIsNotItsOwnBytesIsAConflict()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-duplicate.sh")));
         // The case the review named: an archive substituted under
@@ -741,6 +792,7 @@ class ReleaseAutomationTest {
     @Test
     void aReleasePackagedFromAnotherSourceCommitIsAConflict()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-duplicate.sh")));
         // The portable archive can be identical while the packaging
@@ -779,6 +831,7 @@ class ReleaseAutomationTest {
 
     @Test
     void aReleaseBuiltFromOtherSourceStillFailsLoudly() throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-duplicate.sh")));
         Path root = delivery();
@@ -805,6 +858,7 @@ class ReleaseAutomationTest {
     @Test
     void everyBrokenPublishedReleaseIsAConflictRatherThanADuplicate()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-duplicate.sh")));
         // Each starts from the benign fixture and breaks exactly one
@@ -854,6 +908,7 @@ class ReleaseAutomationTest {
     @Test
     void aRunWhoseOwnStagingIsWrongSaysSoRatherThanBlamingTheRelease()
             throws Exception {
+        needsUnzip();
         Assumptions.assumeTrue(Files.isExecutable(
                 Path.of("scripts/release-duplicate.sh")));
         // Exit 9 says this run is broken, 8 says the published
