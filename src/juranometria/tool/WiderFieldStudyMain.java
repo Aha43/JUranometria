@@ -223,9 +223,13 @@ public final class WiderFieldStudyMain {
         // same chart (PR #289, third round). It is named and skipped
         // rather than quietly widening the tolerance - the pixel
         // digest still covers it where pixels mean anything.
+        //
+        // Measured through the recorder that drew it (#740): a
+        // recording's title block makes room for the outlines paper
+        // draws, so an image's metrics would name a rectangle this
+        // recording never had.
         java.awt.Rectangle titleBlock = new ChartRenderer(juranometria.chart.StarSizePolicy.DEFAULT, ENGLISH).titleBlockLayout(
-                new BufferedImage(WIDE, HIGH, BufferedImage.TYPE_INT_RGB)
-                        .createGraphics(), scene(centre, field));
+                recorder, scene(centre, field));
 
         StringBuilder ink = new StringBuilder();
         int skipped = 0;
