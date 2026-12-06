@@ -2,7 +2,6 @@ package juranometria.sheet;
 
 import java.awt.Color;
 import java.awt.Shape;
-import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
 import java.awt.geom.PathIterator;
 import java.io.ByteArrayOutputStream;
@@ -101,7 +100,7 @@ public final class PdfSheetWriter {
                         colour.getRed() / 255.0, colour.getGreen() / 255.0,
                         colour.getBlue() / 255.0));
                 GlyphVector glyphs = label.font().createGlyphVector(
-                        new FontRenderContext(null, true, true),
+                        juranometria.render.PaperText.OUTLINES,
                         label.text());
                 content.append(path(glyphs.getOutline((float) label.x(),
                         (float) label.y())));

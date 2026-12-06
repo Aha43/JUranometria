@@ -2589,6 +2589,18 @@ public final class ChartRenderer {
     }
 
     /**
+     * How wide a fact line of the title block is where it will be
+     * drawn: the screen's measure, and on a sheet no less than the
+     * outlines the PDF writer draws (#740).
+     */
+    private static double titleFactWidth(FontMetrics metrics, String line) {
+        double width = metrics.stringWidth(line);
+        return PaperText.onPaper(metrics)
+                ? Math.max(width, Math.ceil(PaperText.width(LABEL_FONT, line)))
+                : width;
+    }
+
+    /**
      * A fact line wrapped at its language's separators to fit. The
      * pieces keep the spacing the language wrote around its
      * separator; a wrapped line only loses what would lead or trail
@@ -2598,7 +2610,7 @@ public final class ChartRenderer {
                                                   String separator,
                                                   FontMetrics metrics,
                                                   double widest) {
-        if (metrics.stringWidth(line) <= widest) {
+        if (titleFactWidth(metrics, line) <= widest) {
             return java.util.List.of(line);
         }
         String[] pieces = line.split(java.util.regex.Pattern.quote(
@@ -2607,7 +2619,7 @@ public final class ChartRenderer {
         String current = pieces[0];
         for (int i = 1; i < pieces.length; i++) {
             String candidate = current + separator + pieces[i];
-            if (metrics.stringWidth(candidate.strip()) > widest) {
+            if (titleFactWidth(metrics, candidate.strip()) > widest) {
                 out.add(current.strip());
                 current = pieces[i];
             } else {
@@ -2921,6 +2933,16 @@ public final class ChartRenderer {
         }
         textWidth = Math.max(textWidth, titleFontMetrics(metrics)
                 .stringWidth(lines[0]));
+        // On a sheet the words are drawn as outlines, a little wider
+        // than the screen measures them (#740): the frame makes room
+        // for what the PDF writer will draw. Screens are unchanged.
+        if (PaperText.onPaper(metrics)) {
+            for (int i = 0; i < lines.length; i++) {
+                textWidth = Math.max(textWidth, (int) Math.ceil(
+                        PaperText.width(i == 0 ? TITLE_FONT : LABEL_FONT,
+                                lines[i])));
+            }
+        }
         int boxWidth = textWidth + 2 * TITLE_PADDING_PX;
         int boxHeight = lines.length * lineHeight + 2 * TITLE_PADDING_PX;
         int boxX = TITLE_MARGIN_PX;
