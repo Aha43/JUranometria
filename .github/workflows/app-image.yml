@@ -180,10 +180,20 @@ jobs:
             if [ "$RUNNER_OS" = "Windows" ]; then
               7z a -tzip -mx=9 image.zip "$(basename "$image")" \
                 build-info.txt README.txt >/dev/null
+            elif [ "$RUNNER_OS" = "macOS" ]; then
+              # -y: the signed bundle's symbolic links stay links. As
+              # copies they break the signature seal (#735, #737 F-2).
+              zip -q -r -y -9 image.zip "$(basename "$image")" \
+                build-info.txt README.txt
             else
               zip -q -r -9 image.zip "$(basename "$image")" \
                 build-info.txt README.txt
             fi)
+          # The published form, not the image it was made from: the
+          # zip is extracted and the application's seal verified.
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            scripts/verify-archived-seal.sh build/app-image/image.zip
+          fi
           {
             echo "### ${{ matrix.cell }}"
             echo '```'
