@@ -18,7 +18,7 @@ What changed: the line under the format box that explains the chosen format now 
 - [ ] With the format the dialog opens on, everything fits: no clipped text, no scroll, no cut-off buttons.
 - [ ] Select **PDF**: the dialog keeps its size, nothing jumps, the check box "Include the working selection's marks" (Norwegian wording) stays on the lines it had, and everything still fits.
 - [ ] Select **PNG**, then **SVG**, then **PDF** again: same size and same layout each time; only the explanation line's words and the resolution box's enabled state change.
-- [ ] Close the dialog, reopen it (it now opens on the last format used): it fits as before.
+- [ ] Close the dialog, reopen it: it opens on SVG again (the dialog remembers nothing between exports, by design, in 7.0.0 and in this candidate) and fits as before.
 
 **Observation:**
 
