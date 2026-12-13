@@ -143,8 +143,10 @@ class PlacedTextTravelsToTheSheetTest {
                                 + " drawn over it"));
         Rectangle2D would = refused.request().candidates().get(0);
         Rectangle2D block = new ChartRenderer(juranometria.chart.StarSizePolicy.DEFAULT, ENGLISH).titleBlockBounds(
-                ChartRenderer.TextMetrics.offscreen().labels(),
-                sheet.scene());
+                // Through the recorder that drew the sheet (#740): its
+                // title block makes room for the outlines paper draws,
+                // and a screen's metrics would name a narrower one.
+                sheet.recorder(), sheet.scene());
 
         record Break(String what, SheetRecording sheet) { }
         List<Break> breaks = List.of(
@@ -269,8 +271,10 @@ class PlacedTextTravelsToTheSheetTest {
         // would be whatever else the moved block uncovered, credited
         // to an order it had nothing to do with (review).
         Rectangle2D block = new ChartRenderer(juranometria.chart.StarSizePolicy.DEFAULT, ENGLISH).titleBlockBounds(
-                ChartRenderer.TextMetrics.offscreen().labels(),
-                sheet.scene());
+                // Through the recorder that drew the sheet (#740): its
+                // title block makes room for the outlines paper draws,
+                // and a screen's metrics would name a narrower one.
+                sheet.recorder(), sheet.scene());
         List<SheetRecorder.Operation> theBlock = new ArrayList<>();
         for (SheetRecorder.Operation operation
                 : sheet.recorder().operations()) {

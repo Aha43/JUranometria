@@ -23,6 +23,7 @@
 #   0  the five artifacts are present, correctly named, and agree
 #   6  an artifact is missing, unexpected, or empty
 #   7  an artifact's contents do not carry this version or commit
+#  69  a tool this needs (unzip) is not installed
 set -eu
 
 version="${1:-}"
@@ -31,6 +32,13 @@ commit="${3:-}"
 if [ -z "$version" ] || [ -z "$directory" ] || [ -z "$commit" ]; then
     echo "usage: $0 <version> <directory> <commit>" >&2
     exit 64
+fi
+# A missing tool is said to be missing (#741): without unzip every
+# archive lists as empty, which used to be reported as a faulty
+# archive and sent the reader to the wrong place.
+if ! command -v unzip >/dev/null 2>&1; then
+    echo "$0: this needs unzip, which is not installed" >&2
+    exit 69
 fi
 cd "$directory"
 

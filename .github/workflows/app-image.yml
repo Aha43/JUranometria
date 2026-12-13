@@ -80,6 +80,18 @@ jobs:
         with:
           name: app-jar
           path: build/app
+      # GitHub's Windows image stopped bringing unzip to Git Bash
+      # (windows-2025-vs2026, 20261207.335: PR #744's run failed with
+      # "unzip: command not found"). The scripts below need it, and
+      # the environment that qualifies the release path keeps it
+      # installed on purpose rather than by the image's luck (#741).
+      - name: Have unzip (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          command -v unzip >/dev/null 2>&1 \
+            || choco install unzip --no-progress -y
+          unzip -v | head -1
       - name: Build the native image (twice; require identical)
         shell: bash
         run: |
@@ -180,10 +192,20 @@ jobs:
             if [ "$RUNNER_OS" = "Windows" ]; then
               7z a -tzip -mx=9 image.zip "$(basename "$image")" \
                 build-info.txt README.txt >/dev/null
+            elif [ "$RUNNER_OS" = "macOS" ]; then
+              # -y: the signed bundle's symbolic links stay links. As
+              # copies they break the signature seal (#735, #737 F-2).
+              zip -q -r -y -9 image.zip "$(basename "$image")" \
+                build-info.txt README.txt
             else
               zip -q -r -9 image.zip "$(basename "$image")" \
                 build-info.txt README.txt
             fi)
+          # The published form, not the image it was made from: the
+          # zip is extracted and the application's seal verified.
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            scripts/verify-archived-seal.sh build/app-image/image.zip
+          fi
           {
             echo "### ${{ matrix.cell }}"
             echo '```'

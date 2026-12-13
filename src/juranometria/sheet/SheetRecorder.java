@@ -213,7 +213,12 @@ public final class SheetRecorder extends Graphics2D {
     public FontMetrics getFontMetrics(Font which) {
         // Real metrics, from a real device: the sheet's line breaking
         // and collision policy must be the page's, not an estimate.
-        return metricsSource.createGraphics().getFontMetrics(which);
+        //
+        // The same answers, known to be a sheet's (#740): the title
+        // block alone makes room for the wider outlines the PDF
+        // writer draws. See juranometria.render.PaperText.
+        return new juranometria.render.PaperText.Metrics(
+                metricsSource.createGraphics().getFontMetrics(which));
     }
 
     @Override

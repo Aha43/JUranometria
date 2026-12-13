@@ -22,9 +22,9 @@ held by `ExportLanguageTest`.
 |---|---|
 | operating system | Mac OS X |
 | architecture | aarch64 |
-| Java | 21.0.12.1 |
+| Java | 21.0.13.1 |
 
-Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.12.1`
+Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.13.1`
 
 The folder named in the replace question is
 `~/Documents` - example reader data, chosen because it
@@ -47,7 +47,7 @@ language groups it its own way.
 
 ![](export-en-1-svg-a4.png)
 
-Packed 304 × 206 px.
+Packed 311 × 223 px.
 
 | shown, hovered or spoken |
 |---|
@@ -127,7 +127,7 @@ Packed 311 × 223 px.
 
 ![](export-en-3-png-a4.png)
 
-Packed 295 × 206 px.
+Packed 311 × 223 px.
 
 | shown, hovered or spoken |
 |---|
@@ -185,7 +185,7 @@ Packed 295 × 206 px.
 
 ![](export-nb-NO-4-svg-a4.png)
 
-Packed 326 × 206 px.
+Packed 333 × 223 px.
 
 | shown, hovered or spoken |
 |---|
@@ -263,7 +263,7 @@ Packed 333 × 223 px.
 
 ![](export-nb-NO-6-png-a4.png)
 
-Packed 332 × 206 px.
+Packed 333 × 223 px.
 
 | shown, hovered or spoken |
 |---|

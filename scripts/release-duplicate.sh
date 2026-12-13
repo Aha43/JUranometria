@@ -22,6 +22,7 @@
 #      fails, loudly, exactly as before.
 #   9  this run's own staging is not what it should be (a bug here,
 #      not a conflict there)
+#  69  a tool this needs (unzip) is not installed
 #  64  usage
 #
 # WHAT IS COMPARED, and why it is not the obvious thing. The four
@@ -66,6 +67,14 @@ if [ -z "$version" ] || [ -z "$staging" ] || [ -z "$published" ] \
         || [ -z "$commit" ]; then
     echo "usage: $0 <version> <staging> <published> <commit>" >&2
     exit 64
+fi
+
+# A missing tool is said to be missing (#741): without unzip every
+# archive lists as empty, which used to be reported as a faulty
+# archive and sent the reader to the wrong place.
+if ! command -v unzip >/dev/null 2>&1; then
+    echo "$0: this needs unzip, which is not installed" >&2
+    exit 69
 fi
 
 natives="macos-arm64 macos-x64 windows-x64 linux-x64"

@@ -11,10 +11,10 @@ never across two - the portable half of this study is the document beside it.
 |---|---|
 | operating system | Mac OS X |
 | architecture | aarch64 |
-| Java | 21.0.12.1 |
+| Java | 21.0.13.1 |
 | headless | true |
 
-Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.12.1`
+Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.13.1`
 
 Ink is counted from a rendered page, and a machine that draws a name a
 fraction wider inks more of the paper without anything being wrong. The

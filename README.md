@@ -50,6 +50,9 @@ application is for non-commercial use only.
   selects its own JDK 21+ toolchain, `JAVA_HOME` overrides)
 - GNU Make
 - `curl` (present on macOS and most Linux systems)
+- `unzip` (present on macOS; on a fresh Ubuntu, including under WSL,
+  `sudo apt install unzip`): the test suite's release checks and the
+  packaging scripts read archives with it
 
 The supported contributor environments are macOS and Linux; on
 Windows, use WSL. A native Windows development workflow is not part

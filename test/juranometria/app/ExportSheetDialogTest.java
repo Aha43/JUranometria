@@ -94,6 +94,37 @@ class ExportSheetDialogTest {
         }
     }
 
+    /**
+     * The dialog is packed once, so what it asks for must not depend
+     * on the format (#739): choosing PDF made the content wider and
+     * taller than its window, in Norwegian visibly so, and the dialog
+     * clipped.
+     */
+    @Test
+    void choosingAFormatNeverChangesTheRoomTheDialogNeeds() {
+        for (String language : new String[] {"en", "nb-NO"}) {
+            for (SheetFormat opensOn : SheetFormat.values()) {
+                ExportSheet.Request initial = defaults();
+                JComponent content = ExportSheetDialog.content(
+                        new ExportSheet.Request(opensOn, initial.paper(),
+                                initial.dpi(), initial.workingSelection(),
+                                initial.includeEmphasis()),
+                        request -> { }, () -> { },
+                        juranometria.ui.language.InterfaceText
+                                .forLanguage(language));
+                JComboBox<SheetFormat> format =
+                        named(content, ExportSheetDialog.FORMAT_BOX);
+                java.awt.Dimension packed = content.getPreferredSize();
+                for (SheetFormat chosen : SheetFormat.values()) {
+                    format.setSelectedItem(chosen);
+                    assertEquals(packed, content.getPreferredSize(),
+                            language + ", opened on " + opensOn
+                                    + ", then " + chosen);
+                }
+            }
+        }
+    }
+
     @Test
     void resolutionIsOfferedOnlyWhereItMeansSomething() {
         JComponent content = ExportSheetDialog.content(defaults(),

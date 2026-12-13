@@ -11,10 +11,10 @@ never across two - the portable half of this study is the document beside it.
 |---|---|
 | operating system | Mac OS X |
 | architecture | aarch64 |
-| Java | 21.0.12.1 |
+| Java | 21.0.13.1 |
 | headless | true |
 
-Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.12.1`
+Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.13.1`
 
 What a sheet weighs is what its fonts encode to: an SVG with its text as
 outlines carries the glyph paths of whatever font drew it, and a PNG carries
@@ -33,7 +33,7 @@ which is the sheet's own answer and the same everywhere.
 | `sheet-a4-modules.svg` | 392296 | 16 |
 | `sheet-a4.pdf` | 516013 | 26 as outlines |
 | `sheet-a4-modules.pdf` | 421221 | 16 as outlines |
-| `sheet-a4-300dpi.png` | 428567 | 26 |
-| `sheet-a4-solar-system.svg` | 397144 | 15 |
-| `sheet-a4-solar-system.pdf` | 423402 | 15 as outlines |
-| `sheet-a4-solar-system.png` | 377346 | 15 |
+| `sheet-a4-300dpi.png` | 428020 | 26 |
+| `sheet-a4-solar-system.svg` | 397017 | 14 |
+| `sheet-a4-solar-system.pdf` | 420491 | 14 as outlines |
+| `sheet-a4-solar-system.png` | 376012 | 14 |
