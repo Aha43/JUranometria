@@ -105,8 +105,15 @@ class TitleBlockOnPaperTest {
                 .mapToInt(screen::stringWidth).max().orElseThrow();
         assertEquals(widest + 2 * PADDING_PX, onScreen.width,
                 "the screen's block is as wide as the screen measures");
-        assertTrue(frameOn(sheet, words).width > onScreen.width,
-                "and this page is one where paper needs more");
+        // Never narrower than the screen's, and not required to be
+        // wider: whether outlines need more room than the screen's
+        // metrics give is the machine's fonts' business. They do on
+        // the Mac this was written on and do not on CI's runner,
+        // where this line once demanded "wider" and failed (PR #744).
+        assertTrue(frameOn(sheet, words).width >= onScreen.width,
+                "and paper's frame is never narrower than the screen's"
+                        + " block: " + frameOn(sheet, words).width
+                        + " against " + onScreen.width);
     }
 
     private static Rectangle frameOn(SheetRecording sheet, PageText words) {

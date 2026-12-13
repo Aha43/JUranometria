@@ -80,6 +80,18 @@ jobs:
         with:
           name: app-jar
           path: build/app
+      # GitHub's Windows image stopped bringing unzip to Git Bash
+      # (windows-2025-vs2026, 20261207.335: PR #744's run failed with
+      # "unzip: command not found"). The scripts below need it, and
+      # the environment that qualifies the release path keeps it
+      # installed on purpose rather than by the image's luck (#741).
+      - name: Have unzip (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          command -v unzip >/dev/null 2>&1 \
+            || choco install unzip --no-progress -y
+          unzip -v | head -1
       - name: Build the native image (twice; require identical)
         shell: bash
         run: |
