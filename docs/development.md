@@ -424,7 +424,11 @@ asked:
   at 6.0.0) both cells moved: 213 pixels in each light image and 212
   in each dark one, columns 206–216 and 222–232 of rows 33–47, the dot
   between them untouched; the ten sheet PNGs stayed pixel-identical
-  and each of the ten PDFs and SVGs differed by two bytes.
+  and each of the ten PDFs and SVGs differed by two bytes. At 7.1.0
+  (7.0→7.1) only the last digit moved, as at 6.1.0: 127 pixels in each
+  of the four images, columns 222–231 of rows 33–47; the ten sheet PNGs
+  stayed pixel-identical and each of the ten PDFs and SVGs differed by
+  one byte.
 - **The articles.** Their footer names the release, and
   `scripts/build-articles.py` reads it from `VERSION` when the site is
   built rather than carrying a number - so there is nothing to
