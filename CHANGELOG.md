@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [7.1.0] - 2026-12-14
+
 **Export Sheet keeps its size whatever format is chosen (#739).** With
 the interface in Norwegian, choosing PDF made one check box's text wrap
 and the dialog clip its own contents; in English the dialog grew a few
