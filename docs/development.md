@@ -251,6 +251,62 @@ with zero failures, aborts and skips. The refused gate is not rerun; the
 remaining gates run once. If any condition is unclear, the run stops
 for a ruling.
 
+### The JDK a qualification runs on
+
+Local qualification on the Mac runs on **Eclipse Temurin 21.0.12.1+1**,
+the build CI pins (`TEMURIN_PIN` in `.github/workflows/app-image.yml`),
+unpacked beside the run records - not on whichever JDK the machine has
+installed (issue #748, the owner's choice of 2026-12-14). The reason is
+issue #745: Homebrew's `openjdk@21` 21.0.13.1 on macOS 27.2.1 dies
+intermittently in native Java2D code before the full suite reports a
+tally - three of five gate-1 attempts on the day 7.1.0 was qualified -
+while both Temurin builds tried ran the suite and the canonical
+contract to the end. The root cause of that crash is not known; #745
+keeps it.
+
+The choice is made by the run, not by the build:
+
+- **A bare `make` is unchanged.** Its precedence stays an explicit
+  `JAVA_HOME`, then a local Homebrew `openjdk@21`, then the `PATH`
+  tools, so development on any machine works as before.
+- **A qualification names its JDK.** The gate runner refuses to start
+  without a JDK home. It gives that home to every `make` as
+  `JAVA_HOME`, uses its `java` for gate 2, and puts its `bin` first on
+  the `PATH` - which matters, because `scripts/build-app-image.sh`
+  calls `jpackage`, `jlink` and `jdeps` bare, and would otherwise
+  package the image with another JDK than the one that ran the tests.
+  Gate 5 holds the packaged runtime and the packager to that JDK, and
+  every gate log is held to launching no other JDK's tools.
+- **The run record says which JDK it was**: the resolved `java`, the
+  `java -version` text, and the SHA-256 of the archive the JDK was
+  unpacked from, verified before anything runs against the sum its
+  publisher gives.
+
+**The JDK is an input to committed evidence**, in two ways, both
+measured on clean 7.1.0 before the move (recorded on #745):
+
+- *It is named.* Every platform record carries the vendor and version
+  of the JVM that wrote it (`Recorded on: ...`, and a `| Java |` row).
+  A record names the JDK of the run that produced it and is rewritten
+  only when its study is run again: 49 records and
+  `interface-language/export-strings.md` were regenerated for the move
+  and name Temurin; records held as committed (`all-sky`,
+  `figure-anchors`, `wider-field/released-text.txt`) still name the
+  Homebrew JDK that drew them, and are right to. `PROVENANCE.md`
+  records the Java version without the vendor; that format was left as
+  it is.
+- *It can move a picture.* macOS draws a window's title bar for the
+  SDK its program was linked against. Homebrew's JDK is linked against
+  the macOS 27.2 SDK and reports a 32-pixel title bar; Temurin, linked
+  against 14.2, reports 28. The companion window caps its height at
+  900, so its content - and its sixteen photographs - is 868 rows tall
+  under the one and 872 under the other. Nothing else differs: the
+  shared rows are pixel-identical, and only the scroll bar's thumb is
+  longer. No chart rendering moved at all. A photograph of an
+  application-sized window is therefore tied to the JDK build as well
+  as to the machine, and a change of JDK is an evidence migration -
+  measured first, then regenerated - never a flag.
+
 ### The prose route
 
 A later, prose-only correction to an already qualified article cannot
