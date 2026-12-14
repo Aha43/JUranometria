@@ -8781,6 +8781,201 @@ public final class PackagedAcceptanceMain {
                 + " default page)");
 
         exportJourney(navigation);
+        exportOnPaperJourney();
+    }
+
+    /**
+     * The two export repairs of the platform road, held in the image
+     * on the machine's own fonts (Sprint 62, issues #739 and #740,
+     * handover #736).
+     *
+     * <p>Both defects were found on a Windows PC and shipped in 7.0.0
+     * because nothing looked for them there: the suite runs on one
+     * operating system, and how wide a line of words is belongs to
+     * the machine's sans-serif face. This runs inside every native
+     * image, so each platform answers for its own face.
+     *
+     * <p>First, the title block's frame holds its three lines on a
+     * sheet, in English and Norwegian: as the outlines the PDF writer
+     * draws, and as the pixels of the PNG, where the frame's inner
+     * edge must be bare of ink. Second, choosing a format in Export
+     * Sheet never changes the room the dialog needs, in either
+     * language, so nothing is clipped by a choice made after it opened.
+     */
+    private static void exportOnPaperJourney() throws Exception {
+        // The view of the Windows audit that found #740: Hercules at
+        // a 36 degree field.
+        juranometria.chart.ChartViewState hercules =
+                new juranometria.chart.ChartViewState(
+                        new juranometria.chart.SkyPosition(246.2, 15.9),
+                        36.0, 4.0, "Hercules", null);
+        juranometria.sheet.PaperSize paper =
+                juranometria.sheet.PaperSize.A4;
+        final int padding = 8;
+        final int dpi = 150;
+        java.util.List<String> held = new java.util.ArrayList<>();
+        for (String language : new String[] {"en", "nb-NO"}) {
+            juranometria.ui.language.PageText words =
+                    juranometria.ui.language.PageText.in(
+                            juranometria.ui.language.InterfaceText
+                                    .forLanguage(language));
+            juranometria.sheet.SheetRecording sheet =
+                    juranometria.sheet.ChartSheet.record(
+                            Atlas.assembler()::assemble, hercules,
+                            ChartOptions.DEFAULTS,
+                            ChartRenderer.ReferenceLayer.NONE, paper,
+                            words);
+            java.awt.Rectangle frame;
+            java.awt.Graphics onPaper = sheet.recorder().create();
+            try {
+                java.awt.FontMetrics metrics = onPaper.getFontMetrics(
+                        new java.awt.Font(java.awt.Font.SANS_SERIF,
+                                java.awt.Font.PLAIN, 11));
+                require(juranometria.render.PaperText.onPaper(metrics),
+                        "a sheet's metrics say they are a sheet's");
+                frame = new ChartRenderer(StarSizePolicy.DEFAULT, words)
+                        .titleBlockLayout(metrics, sheet.scene());
+            } finally {
+                onPaper.dispose();
+            }
+            require(frame != null,
+                    language + ": the sheet carries a title block");
+            final java.awt.Rectangle block = frame;
+            require(sheet.recorder().operations().stream()
+                            .filter(juranometria.sheet.SheetRecorder
+                                    .Drawn.class::isInstance)
+                            .map(juranometria.sheet.SheetRecorder
+                                    .Drawn.class::cast)
+                            .anyMatch(drawn -> !drawn.filled()
+                                    && drawn.shape().getBounds()
+                                            .equals(block)),
+                    language + ": the reported frame " + block
+                            + " is the one on the sheet");
+
+            // As outlines: what the PDF writer draws.
+            java.util.List<juranometria.sheet.SheetRecorder.Text> lines =
+                    sheet.recorder().operations().stream()
+                            .filter(juranometria.sheet.SheetRecorder
+                                    .Text.class::isInstance)
+                            .map(juranometria.sheet.SheetRecorder
+                                    .Text.class::cast)
+                            .filter(text -> block.contains(
+                                    text.x(), text.y()))
+                            .toList();
+            require(lines.size() == 3, language
+                    + ": the title block's three lines, found "
+                    + lines.size());
+            double longest = 0;
+            for (juranometria.sheet.SheetRecorder.Text line : lines) {
+                double right = line.x()
+                        + juranometria.render.PaperText.width(
+                                line.font(), line.text());
+                require(right <= block.getMaxX() - padding,
+                        language + ": \"" + line.text() + "\" ends at "
+                                + right + " as outlines, and the frame's"
+                                + " padding begins at "
+                                + (block.getMaxX() - padding));
+                longest = Math.max(longest, right - line.x());
+            }
+
+            // As pixels: the PNG a reader shares. Inside the frame's
+            // right edge, clear of its one-point stroke, a strip three
+            // points wide runs the height of the block; words that
+            // overran would ink it.
+            BufferedImage png = javax.imageio.ImageIO.read(
+                    new java.io.ByteArrayInputStream(
+                            juranometria.sheet.PngSheetWriter.write(
+                                    sheet, dpi)));
+            double scale = dpi / 72.0;
+            int ground = sheet.options().palette().ground().getRGB()
+                    & 0xffffff;
+            int left = (int) Math.ceil((paper.marginPoints()
+                    + block.getMaxX() - 5) * scale);
+            int right = (int) Math.floor((paper.marginPoints()
+                    + block.getMaxX() - 2) * scale);
+            int top = (int) Math.ceil((paper.marginPoints()
+                    + block.y + 2) * scale);
+            int bottom = (int) Math.floor((paper.marginPoints()
+                    + block.getMaxY() - 2) * scale);
+            require(right > left && bottom > top,
+                    language + ": the strip inside the frame is on the"
+                            + " picture");
+            for (int y = top; y <= bottom; y++) {
+                for (int x = left; x <= right; x++) {
+                    require((png.getRGB(x, y) & 0xffffff) == ground,
+                            language + ": the PNG has ink at " + x + ","
+                                    + y + ", inside the title block's"
+                                    + " right edge, where no word may"
+                                    + " reach");
+                }
+            }
+            // And the strip is where the frame is: its stroke is inked
+            // just beyond it.
+            int strokeX = (int) Math.round((paper.marginPoints()
+                    + block.getMaxX()) * scale);
+            require((png.getRGB(strokeX, (top + bottom) / 2) & 0xffffff)
+                            != ground,
+                    language + ": the frame's right edge is drawn at "
+                            + strokeX + " on the PNG");
+            held.add(language + " " + block.width + " units for "
+                    + String.format(java.util.Locale.ROOT, "%.1f",
+                            longest));
+
+            // The dialog: one size, whatever format is chosen.
+            juranometria.ui.language.InterfaceText text =
+                    juranometria.ui.language.InterfaceText
+                            .forLanguage(language);
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                for (juranometria.sheet.SheetFormat opensOn
+                        : juranometria.sheet.SheetFormat.values()) {
+                    javax.swing.JComponent content =
+                            ExportSheetDialog.content(
+                                    new ExportSheet.Request(opensOn,
+                                            paper, 300, false, false),
+                                    request -> { }, () -> { }, text);
+                    javax.swing.JComboBox<?> format = formatBox(content);
+                    require(format != null,
+                            "Export Sheet has its format box");
+                    java.awt.Dimension packed =
+                            content.getPreferredSize();
+                    for (juranometria.sheet.SheetFormat chosen
+                            : juranometria.sheet.SheetFormat.values()) {
+                        format.setSelectedItem(chosen);
+                        require(packed.equals(
+                                        content.getPreferredSize()),
+                                language + ": Export Sheet opened on "
+                                        + opensOn + " needs " + packed
+                                        + " and, with " + chosen
+                                        + " chosen, "
+                                        + content.getPreferredSize());
+                    }
+                }
+            });
+        }
+        System.out.println("export on paper OK (the title block's frame"
+                + " holds its lines as outlines and on the PNG: "
+                + String.join("; ", held)
+                + "; Export Sheet keeps one size for every format, in"
+                + " both languages)");
+    }
+
+    /** Export Sheet's format box, found by its name. */
+    private static javax.swing.JComboBox<?> formatBox(
+            java.awt.Container within) {
+        for (java.awt.Component child : within.getComponents()) {
+            if (child instanceof javax.swing.JComboBox<?> box
+                    && ExportSheetDialog.FORMAT_BOX.equals(
+                            box.getName())) {
+                return box;
+            }
+            if (child instanceof java.awt.Container inner) {
+                javax.swing.JComboBox<?> found = formatBox(inner);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     /**

@@ -7,6 +7,37 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**Export Sheet keeps its size whatever format is chosen (#739).** With
+the interface in Norwegian, choosing PDF made one check box's text wrap
+and the dialog clip its own contents; in English the dialog grew a few
+pixels. The dialog now reserves room for the longest of the three
+format explanations when it opens, in both languages, so a choice made
+afterwards moves nothing.
+
+**The title block holds its words on an exported sheet (#740).** On a
+sheet the last line of the title block could run past the frame: in
+Norwegian it crossed the border, in English it reached it. The frame
+was sized with the screen's measure of the words and the sheet was
+drawn with a slightly wider one. On a sheet the frame is now sized with
+the measure the words are drawn with. The chart on screen is unchanged.
+On the Solar System gallery sheet one grid label, "0h 30m", is left out
+because it would sit under the wider frame. An SVG names its typeface
+only as sans-serif, so a viewer that substitutes a wider face may still
+draw a line wider than the frame.
+
+**The macOS archives keep the application's signature seal.** The
+published macOS archives stored fifteen symbolic links of the bundled
+runtime as copies, so the unpacked application's ad-hoc signature no
+longer matched its contents. The archives now keep the links, and the
+release workflow verifies the seal on the unpacked archive for both
+architectures. The application is still not notarized, and macOS may
+still refuse a downloaded copy until told otherwise (#282).
+
+**For those who build from source: `unzip` is a stated requirement
+(#741).** `make test` and the release scripts need `unzip`. The README
+now lists it, and the scripts say that the tool is missing instead of
+reporting a faulty archive.
+
 ## [7.0.0] - 2026-11-19
 
 **The ecliptic can be read as a ruler, and the chart time marked on it
