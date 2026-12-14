@@ -244,13 +244,25 @@ scratch build the acceptance stops:
 PACKAGED ACCEPTANCE FAILED: en: "Field 36.0° · Stars to V 4.0 · Celestial north up · celestial east left · gnomonic" ends at 429.4169921875 as outlines, and the frame's padding begins at 421.0
 ```
 
-**What it has not yet shown.** On the Mac it reports
-`en 426 units for 409.4; nb-NO 514 units for 497.5`. It has run in no
-Windows, Linux or Intel image: CI's app-image job on this head is its
-first run there, and **a failure in the Windows cell would be the
-Windows answer to #740's open PNG question**, not a flaky job. The
-PNG strip was not shown to catch an overrun on the Mac, where the PNG
-of 7.0.0 fitted.
+**What it shows on each platform's fonts.** A development run of the
+app-image workflow by dispatch on this branch (run 49189264209, on
+`33ac9302`, the head before this paragraph was written) passed in all
+four images, each built and accepted twice:
+
+| image | English: frame for its longest line | Norwegian |
+|---|---|---|
+| macOS arm64 and Intel | 426 units for 409.4 | 514 for 497.5 |
+| Linux | 458 for 422.4 | 548 for 510.5 |
+| **Windows** | **390 for 373.1** | **465 for 448.8** |
+
+So on Windows's own face the frame holds every line as outlines, the
+PNG's strip inside the frame is bare, and Export Sheet keeps one size.
+(#734 recorded a 451-point frame on Windows for the Norwegian block in
+7.0.0, drawn too narrow for its words.) **This is the measured half of
+the Windows confirmation and not the owner's eyes on a Windows
+desktop.** The PNG strip has not been shown to catch an overrun
+anywhere: on the Mac the PNG of 7.0.0 fitted, and no Windows build
+without the repair was run through it.
 
 **Not in the journey:** an SVG in another viewer's face, which no
 image can prove; and the dialog as a window on a real Windows desktop,
@@ -353,6 +365,7 @@ Lessons this road adds:
 | `f43605f1` | stopped at gate 1, the JVM | none | superseded |
 | `3f21e0b1` | all seven once, 55 min | PR #744, **failed**, not rerun | superseded |
 | `e16eea90` | 1 and 7; two crashed non-runs, one Temurin stop, then green, 12 min; 2 to 6 carried from `3f21e0b1` by the diff | PR #744 once on this head, green (test 49170376843, app-image 49170376796, dist 49170376790); the evidence job 38 min | merged pinned → `261d2f68` (2026-12-13 UTC) |
+| `33ac9302` (this branch, before qualification) | a development suite run: 2 822 found, 2 810 passed, 0 failed, 12 focus aborts, no crash | app-image by dispatch, a development run (49189264209), green in all four images | unqualified |
 | the integrated head with this handover | the final qualification, section 11 | once | - |
 
 Every merge was proven after it by `scripts/verify-merge-identity.sh`,
@@ -457,7 +470,7 @@ section 1.
 **Verification still open, none of it blocking by any ruling so far:**
 
 - **Windows confirmation of #739 and #740**, PNG export included: the
-  PC has not seen the repairs. Section 4.5's journey will answer the
+  PC has not seen the repairs. Section 4.5's journey answers the
   measured half in CI's Windows image; the window on a desktop is the
   owner's;
 - **an SVG in another viewer's face**: it names `sans-serif`, and a
