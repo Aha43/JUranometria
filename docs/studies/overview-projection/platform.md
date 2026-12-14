@@ -11,10 +11,10 @@ never across two - the portable half of this study is the document beside it.
 |---|---|
 | operating system | Mac OS X |
 | architecture | aarch64 |
-| Java | 21.0.13.1 |
+| Java | 21.0.12.1 |
 | headless | true |
 
-Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.13.1`
+Recorded on: `Mac OS X 27.2.1/aarch64/Eclipse Adoptium 21.0.12.1+1-LTS`
 
 The residues below are rounding in double arithmetic: 7.8e-14 degrees on
 one machine and 7.7e-14 on another, because a JDK and a chip are free to

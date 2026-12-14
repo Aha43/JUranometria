@@ -11,10 +11,10 @@ never across two - the portable half of this study is the document beside it.
 |---|---|
 | operating system | Mac OS X |
 | architecture | aarch64 |
-| Java | 21.0.13.1 |
+| Java | 21.0.12.1 |
 | headless | true |
 
-Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.13.1`
+Recorded on: `Mac OS X 27.2.1/aarch64/Eclipse Adoptium 21.0.12.1+1-LTS`
 
 What a sheet weighs is what its fonts encode to: an SVG with its text as
 outlines carries the glyph paths of whatever font drew it, and a PNG carries

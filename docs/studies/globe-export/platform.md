@@ -11,10 +11,10 @@ never across two - the portable half of this study is the document beside it.
 |---|---|
 | operating system | Mac OS X |
 | architecture | aarch64 |
-| Java | 21.0.13.1 |
+| Java | 21.0.12.1 |
 | headless | true |
 
-Recorded on: `Mac OS X 27.2.1/aarch64/Homebrew 21.0.13.1`
+Recorded on: `Mac OS X 27.2.1/aarch64/Eclipse Adoptium 21.0.12.1+1-LTS`
 
 Every count here is pixels or bytes: how much ink a layer leaves beyond the
 limb, how far two rasterisations of one page differ, how large a file is and
