@@ -1,18 +1,14 @@
 # Folder-defined bookmark fields
 
 **Issue #753, Sprint 63 - Observing Library: folder-defined fields
-(proposed 7.2.0), road #750.** A proposal, stopped for the owner's
-rulings (section 9). No application code has changed.
+(proposed 7.2.0), road #750.** Ruled (section 9) and built as #752.
 
 A folder may define fields, each with a name and a type. A bookmark in
 that folder may hold a value for each: always text, always optional. It
 builds on `docs/decisions/bookmarks.md`, whose rules stand.
 
-Two kinds of evidence are used below. *7.1.0* is the released bookmark
-service, unchanged. *Prototype* is a throwaway copy of the service and the
-editor, kept with the run records (`runs/study-753`) and not proposed for
-merging. The pictures are the real dialog with a mocked section; their
-buttons do nothing.
+The behaviour below is held by `BookmarkFieldsTest` and
+`BookmarkFieldsEditorTest`. The pictures are of the built dialogs.
 
 ## 1. The imaging example
 
@@ -56,7 +52,7 @@ operation can forget it.
 
 ## 3. What happens to entered values
 
-| action | result (prototype) |
+| action | result |
 |---|---|
 | rename *Exposure* to *Integration* | the bookmark record is unchanged; the new name shows |
 | move the bookmark out of `Imaging` | all three values stay, carrying their names and types |
@@ -85,22 +81,25 @@ whole subtree needs: one column per field.
 
 - The top level, *Bookmarks*, defines none.
 - A name may appear once in a folder's own list. If a parent and a child
-  use the same name, both show, each under its folder's name.
+  use the same name, both show, each under its folder's name, and each
+  keeps its own value. Where a name stands alone, in *Details* and for
+  assistive technology, the folder is added: *Filter (Imaging)*. Two
+  folders of the same title are told apart by their whole path.
 
 ## 5. The editor
 
 **Ordinary bookmarks do not change.** Add Bookmark... still opens on
 *Bookmarks*, which has no fields, with the same focus and the same Enter.
-With no fields in reach, the prototype's dialog is pixel-identical to
-7.1.0's, also when the library has fields elsewhere.
+With no fields in reach, the dialog is pixel-identical to 7.1.0's, also
+when the library has fields elsewhere.
 
 Choosing a folder with fields shows them above the note. None is required.
-The content grows from 443 to 551 points for three fields.
+The window grows to fit them, and the section scrolls if there are many.
 
 ![Add Bookmark in the Imaging folder](bookmark-fields/2-add-imaging.png)
 
-Changing the folder while typing is to lose nothing: what was typed moves
-to the kept group (proposed; the mock-up does not do this).
+Changing the folder while typing loses nothing: what was typed moves to
+the kept group, and back if the first folder is chosen again.
 
 **Kept values** appear in their own group, only when there are some. They
 can be read, copied and removed one by one; nothing else removes them.
@@ -119,6 +118,8 @@ each usable link a button.
 
 ![Details of an imaging bookmark](bookmark-fields/7-tab-details.png)
 
+![Two fields of one name, from two folders](bookmark-fields/8-same-name.png)
+
 Opening a bookmark on the chart ignores fields entirely.
 
 ## 6. Links
@@ -127,37 +128,48 @@ Opening a bookmark on the chart ignores fields entirely.
   only when pressed. The atlas itself fetches nothing and shows no preview.
 - Any other text is kept as typed, with *Open Link* disabled and the
   reason in its explanation. Saving is never refused.
-- Java reports that it can open the browser on this Mac. Windows, Linux
-  and the packaged images are not yet checked; where it cannot, the button
-  is disabled and the address can be copied.
+- Where a system does not let the atlas open a browser, the button is
+  disabled and the address can be copied. The packaged acceptance run
+  prints what each platform offers; which ones were tried by hand is
+  recorded in `docs/manual-tests/752-bookmark-fields.md`.
 
 ## 7. Existing libraries, export and restore
 
-- **An existing library loads as it is.** Read and written by the
-  prototype, the committed 7.1.0 example library comes back byte for byte.
-  There is no migration step.
+**Ruled on F-6: a library without fields stays version 1, byte for byte.**
+It becomes version 2 when it first holds a field or a value, in the same
+write, and stays version 2 from then on, also if every field is later
+removed. There is no separate migration step.
+
+- **An existing library loads as it is.** The committed 7.1.0 example
+  comes back byte for byte, and edits that involve no field leave it at
+  version 1.
+- **The first field changes no bookmark.** Every record already there is
+  written as it was, and the version 1 document becomes the backup,
+  `bookmarks.json.bak`, until the next change.
 - **Export holds everything**: fields, values and kept values. Export, then
-  restore, gives the identical document.
+  restore, gives the identical document. Restoring a version 1 export
+  gives a version 1 library.
 - **A field type from a later version** is shown as text and written back
   unchanged, so a future type cannot lock a folder.
+- **In a version 1 document, `fields` and `values` stay unknown members**,
+  as they are to 7.1.0.
 
-**An older JUranometria is the hard part.** 7.1.0 refuses to interpret a
-record with a member it does not know. Measured on 7.1.0:
+**An older JUranometria refuses a version 2 library and leaves it
+untouched.** Measured with the published 7.1.0: the Bookmarks tab says the
+bookmarks were saved by a newer JUranometria and cannot be shown or
+changed there; adding, deleting, exporting, restoring and recovering are
+all refused; no file's contents or time changes. It also refuses to
+restore a version 2 export.
 
-| | still version 1 | version 2 |
-|---|---|---|
-| ordinary bookmarks outside | usable | the whole library is closed |
-| a folder with fields | one *record needing attention*; **everything inside it is out of reach** | closed |
-| a bookmark with values outside such a folder | a record needing attention | closed |
-| after an unrelated edit in 7.1.0 | the new records survive exactly | no edit is possible |
-| deleting | 7.1.0 can delete that one record, folder contents included, without saying how much it holds | not possible |
-| restoring such an export in 7.1.0 | works, with the same limits | refused |
+Going back for good therefore needs an export made *before* the first
+field. 7.1.0 will not restore even that over the newer library, so
+`bookmarks.json` must first be moved aside by hand. The folder editor
+says so in short when the first field is added, and the release notes say
+it in full.
 
-Returning to 7.2.0 makes everything usable again in both cases.
-Version 1 is the precedent (the whole-sky bookmark, R-11 on #686) and is
-recommended. Version 2 is safer against deletion in an old copy but
-closes every bookmark there, related or not. The release notes should say
-which, either way.
+The alternative, additions within version 1, was measured and not
+chosen: 7.1.0 would have shown a folder with fields as one record needing
+attention, hidden everything inside it, and could have deleted it whole.
 
 ## 8. Words
 
@@ -173,21 +185,20 @@ The editor already says *field 2°* for the width of the view. *Fields
 from Imaging* is near it on the same page, and is the one wording worth a
 look; *Details from Imaging* is the alternative.
 
-## 9. Rulings asked for
+## 9. Rulings
 
-| | question | recommended |
+Ruled by the owner on 2026-12-16.
+
+| | question | ruling |
 |---|---|---|
 | **F-1** | identity and storage | an id per field; values refer to it and carry a name and type only when out of reach |
 | **F-2** | nested folders | fields are inherited from every folder above; none at the top level |
 | **F-3** | kept values | shown in their own group, removed only one by one; *Bring Back* in the folder editor |
-| **F-4** | same-named fields in separate folders | never matched by name; left for later if it proves a nuisance |
+| **F-4** | same-named fields | never matched by name; their source folders are shown, and their identities and values stay separate |
 | **F-5** | links | `http` and `https` only, opened in the browser on request; local image files left out |
-| **F-6** | document version | stays 1, with the limits in an older atlas stated in the release notes |
+| **F-6** | document version | version 1 until the first field or value, then version 2 (amended; section 7) |
 | **F-7** | the editor | as pictured; *New Folder...* stays a single name |
 | **F-8** | the word | *Fields* |
 
-**Delivery.** This record travels on #752's branch, so the design and the
-build are qualified once, as one pull request. #752 builds the service
-first, then the editor, then the packaged candidate with a checklist in
-`docs/manual-tests`, and stops for acceptance. The folder table and
-secondary-object bookmarks stay in later sprints.
+The design and the build travel on one branch and are qualified once. The
+folder table and secondary-object bookmarks stay in later sprints.

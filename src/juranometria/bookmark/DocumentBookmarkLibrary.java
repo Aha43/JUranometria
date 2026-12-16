@@ -124,13 +124,12 @@ public final class DocumentBookmarkLibrary extends TreeBookmarkLibrary {
 
     @Override
     protected void keep(Library next) throws IOException {
-        Library stamped = new Library(writtenBy, next.root());
-        write(BookmarkDocument.text(stamped));
+        write(BookmarkDocument.text(next.writtenBy(writtenBy)));
     }
 
     @Override
     protected void adopt(Library next) throws IOException {
-        super.adopt(new Library(writtenBy, next.root()));
+        super.adopt(next.writtenBy(writtenBy));
     }
 
     private void write(String text) throws IOException {
@@ -225,7 +224,7 @@ public final class DocumentBookmarkLibrary extends TreeBookmarkLibrary {
         } else {
             Files.writeString(kept, BookmarkDocument.text(Library.empty(writtenBy)), StandardCharsets.UTF_8);
         }
-        Library restored = new Library(writtenBy, u.library().root());
+        Library restored = u.library().writtenBy(writtenBy);
         write(BookmarkDocument.text(restored));
         state = new LibraryState.Available(restored);
         changed();

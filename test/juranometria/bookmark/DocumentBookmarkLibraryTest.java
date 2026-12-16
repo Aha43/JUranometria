@@ -115,14 +115,14 @@ class DocumentBookmarkLibraryTest {
             throw new IOException("the move was refused");
         });
         assertThrows(IOException.class, () -> failing.updateAndMove(a, draft("A, renamed"), folderId));
-        assertThrows(IOException.class, () -> failing.renameAndMove(inner, "Galaxies", BookmarkLibrary.ROOT));
+        assertThrows(IOException.class, () -> failing.updateFolder(inner, "Galaxies", BookmarkLibrary.ROOT, List.of()));
         assertEquals(before, document(), "nothing of either change was written");
         Library unchanged = ((LibraryState.Available) failing.state()).library();
         assertEquals("A", ((Node.Bookmark) unchanged.find(a).orElseThrow()).title(), "nor adopted");
         assertEquals("Nebulae", ((Node.Folder) unchanged.find(inner).orElseThrow()).title());
 
         lib.updateAndMove(a, draft("A, renamed"), folderId);
-        lib.renameAndMove(inner, "Galaxies", BookmarkLibrary.ROOT);
+        lib.updateFolder(inner, "Galaxies", BookmarkLibrary.ROOT, List.of());
         Library after = ((LibraryState.Available) open().state()).library();
         Node.Folder deep = (Node.Folder) after.find(folderId).orElseThrow();
         assertEquals(List.of("A, renamed"), deep.children().stream().filter(n -> n instanceof Node.Bookmark)
@@ -163,7 +163,7 @@ class DocumentBookmarkLibraryTest {
         assertEquals("not json", Files.readString(kept), "the damaged document kept");
         assertEquals(1, bookmarks(damaged));
         Files.writeString(folder.resolve("bookmarks.json"),
-                document().replace("\"version\": 1", "\"version\": 2"));
+                document().replace("\"version\": 1", "\"version\": 3"));
         DocumentBookmarkLibrary newer = open();
         assertThrows(IllegalStateException.class, () -> newer.restoreFrom(exported), "a newer document is never written");
     }
@@ -215,7 +215,7 @@ class DocumentBookmarkLibraryTest {
         assertInstanceOf(BookmarkLibrary.RestoreSummary.Refused.class, lib.inspect(foreign));
         assertThrows(IOException.class, () -> lib.restoreFrom(foreign));
         Path newer = elsewhere.resolve("newer.json");
-        Files.writeString(newer, before.replace("\"version\": 1", "\"version\": 2"));
+        Files.writeString(newer, before.replace("\"version\": 1", "\"version\": 3"));
         assertTrue(((BookmarkLibrary.RestoreSummary.Refused) lib.inspect(newer)).reason().contains("newer"));
         assertEquals(before, document());
     }

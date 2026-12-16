@@ -2,7 +2,11 @@ package juranometria.bookmark;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -36,6 +40,11 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
         throw new IllegalStateException("the bookmark library cannot be changed now: " + state);
     }
 
+    /** Adopts an edit of the library, its field values settled first (#753). */
+    private void change(Library edited) throws IOException {
+        adopt(LibraryEdits.settle(available(), edited));
+    }
+
     protected void adopt(Library next) throws IOException {
         keep(next);
         state = new LibraryState.Available(next);
@@ -51,13 +60,13 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     @Override
     public String add(String parentId, int position, Draft draft) throws IOException {
         String id = ids.get();
-        adopt(LibraryEdits.insert(available(), parentId, position, bookmark(id, draft)));
+        change(LibraryEdits.insert(available(), parentId, position, bookmark(id, draft)));
         return id;
     }
 
     @Override
     public void update(String bookmarkId, Draft draft) throws IOException {
-        adopt(LibraryEdits.replace(available(), bookmarkId, old -> {
+        change(LibraryEdits.replace(available(), bookmarkId, old -> {
             if (!(old instanceof Node.Bookmark)) {
                 throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
             }
@@ -77,22 +86,38 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
         if (!parentId.equals(parentOf(library, bookmarkId))) {
             next = LibraryEdits.move(next, bookmarkId, parentId, Integer.MAX_VALUE);
         }
-        adopt(next);
+        change(next);
     }
 
     @Override
-    public void renameAndMove(String folderId, String title, String parentId) throws IOException {
+    public void updateFolder(String folderId, String title, String parentId, List<FieldDraft> fields)
+            throws IOException {
         Library library = available();
+        Set<String> names = new HashSet<>();
+        Map<String, FieldDefinition> elsewhere = library.fields();
+        if (library.find(folderId).orElse(null) instanceof Node.Folder own) {
+            own.fields().forEach(d -> elsewhere.remove(d.id()));
+        }
+        List<FieldDefinition> defined = new ArrayList<>();
+        for (FieldDraft f : fields) {
+            if (!names.add(f.name().strip().toLowerCase(Locale.ROOT))) {
+                throw new IllegalArgumentException("two fields named " + f.name().strip());
+            }
+            if (f.id().filter(elsewhere::containsKey).isPresent()) {
+                throw new IllegalArgumentException("the field " + f.name() + " belongs to another folder");
+            }
+            defined.add(new FieldDefinition(f.id().orElseGet(ids), f.name().strip(), f.type()));
+        }
         Library next = LibraryEdits.replace(library, folderId, old -> {
             if (!(old instanceof Node.Folder f)) {
                 throw new IllegalArgumentException(folderId + " is not a folder");
             }
-            return new Node.Folder(f.id(), title, f.children());
+            return new Node.Folder(f.id(), title, defined, f.children());
         });
         if (!parentId.equals(parentOf(library, folderId))) {
             next = LibraryEdits.move(next, folderId, parentId, Integer.MAX_VALUE);
         }
-        adopt(next);
+        change(next);
     }
 
     /** The id of the folder holding an entry; the root's for a top-level one. */
@@ -119,24 +144,24 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     @Override
     public String addFolder(String parentId, int position, String title) throws IOException {
         String id = ids.get();
-        adopt(LibraryEdits.insert(available(), parentId, position,
-                new Node.Folder(id, title, List.of())));
+        change(LibraryEdits.insert(available(), parentId, position,
+                new Node.Folder(id, title, List.of(), List.of())));
         return id;
     }
 
     @Override
     public void rename(String folderId, String title) throws IOException {
-        adopt(LibraryEdits.replace(available(), folderId, old -> {
+        change(LibraryEdits.replace(available(), folderId, old -> {
             if (!(old instanceof Node.Folder f)) {
                 throw new IllegalArgumentException(folderId + " is not a folder");
             }
-            return new Node.Folder(f.id(), title, f.children());
+            return new Node.Folder(f.id(), title, f.fields(), f.children());
         }));
     }
 
     @Override
     public void move(String id, String newParentId, int position) throws IOException {
-        adopt(LibraryEdits.move(available(), id, newParentId, position));
+        change(LibraryEdits.move(available(), id, newParentId, position));
     }
 
     @Override
@@ -145,12 +170,12 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
         if (library.find(id).orElse(null) instanceof Node.Folder) {
             throw new IllegalArgumentException("a folder is removed with removeFolder and a choice");
         }
-        adopt(LibraryEdits.remove(library, id));
+        change(LibraryEdits.remove(library, id));
     }
 
     @Override
     public void removeFolder(String folderId, Contents contents) throws IOException {
-        adopt(LibraryEdits.removeFolder(available(), folderId, contents));
+        change(LibraryEdits.removeFolder(available(), folderId, contents));
     }
 
     @Override
@@ -161,6 +186,6 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
 
     private static Node.Bookmark bookmark(String id, Draft d) {
         return new Node.Bookmark(id, d.title(), d.view(), d.subjects(), d.primary(), d.time(),
-                d.place(), d.note());
+                d.place(), d.note(), d.values());
     }
 }

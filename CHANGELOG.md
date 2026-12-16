@@ -7,6 +7,32 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**Folders can give their bookmarks fields (#752).** *Edit…* on a bookmark
+folder now lists fields, each a Text or a Link: for imaging, say, an image
+link, an exposure and a filter. Every bookmark in the folder, and in the
+folders inside it, can then hold its own text for each. All of them are
+optional, and adding an ordinary bookmark is unchanged. Two fields of the
+same name are shown with the folders they come from.
+
+What you have entered is not lost when things are rearranged. It stays
+with the bookmark when a field is renamed or removed, when the bookmark
+or its folder moves, and when the folder is deleted but its contents are
+kept. A removed field can be brought back, and has its texts again.
+
+*Open Link* hands an `http` or `https` address to your browser when you
+press it. JUranometria itself still fetches nothing.
+
+**Before you add the first field: earlier versions cannot open a library
+that has one.** A library without fields is written exactly as before and
+can still be used in 7.1.0. Adding the first field changes the library's
+format for good, even if the field is later removed. JUranometria 7.1.0
+and earlier then say that the bookmarks were saved by a newer version,
+and neither show nor change them; the file is left untouched, and this
+version opens it as before. If you may want to go back, use *Library →
+Export Bookmarks…* before adding a field. To return, quit JUranometria,
+move `bookmarks.json` out of the bookmark folder, start the earlier
+version and restore that export.
+
 ## [7.1.0] - 2026-12-14
 
 **Export Sheet keeps its size whatever format is chosen (#739).** With

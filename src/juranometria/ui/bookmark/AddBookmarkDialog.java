@@ -55,7 +55,8 @@ import juranometria.ui.language.MnemonicText;
  * line (the view is always saved), the subjects in the reader's order with
  * Move up, Move down and Remove, the main object (or none), the explicit
  * Include chart time and Include place boxes with their values written out,
- * the note, Cancel and Add. Enter adds; Escape, Cancel and the close box add
+ * the chosen folder's fields if it has any (#753), the note, Cancel and Add.
+ * Enter adds; Escape, Cancel and the close box add
  * nothing.
  */
 public final class AddBookmarkDialog extends JDialog {
@@ -79,6 +80,7 @@ public final class AddBookmarkDialog extends JDialog {
         getRootPane().setDefaultButton(content.add);
         pack();
         setLocationRelativeTo(owner);
+        content.fields.whenResized(this::pack);
     }
 
     /** Opens the dialog over the chart window; adds only on the reader's Add. */
@@ -112,25 +114,33 @@ public final class AddBookmarkDialog extends JDialog {
         final JTextArea note;
         final JButton add;
         final JLabel status;
+        /** The chosen folder's fields and what the bookmark holds for them (#753). */
+        final FieldsSection fields;
         private Runnable done = () -> { };
         private final Optional<Editing> editing;
 
         /** Add: the proposal from the chart as it stands. */
         public Content(InterfaceText said, BookmarkLibrary library, BookmarkCapture.Proposal proposal,
                        Function<Subject, String> nameOf, String suggestedTitle) {
-            this(said, library, proposal, nameOf, suggestedTitle, Optional.empty());
+            this(said, library, proposal, nameOf, suggestedTitle, Optional.empty(), Links.system());
         }
 
         /** Edit: a stored bookmark, its folder, and the chart's view and context now. */
         public Content(InterfaceText said, BookmarkLibrary library, Editing editing,
                        Function<Subject, String> nameOf) {
+            this(said, library, editing, nameOf, Links.system());
+        }
+
+        /** Edit, with the way a link is opened stated. */
+        Content(InterfaceText said, BookmarkLibrary library, Editing editing,
+                Function<Subject, String> nameOf, Links links) {
             this(said, library, editing.proposal(), nameOf, editing.bookmark().title(),
-                    Optional.of(editing));
+                    Optional.of(editing), links);
         }
 
         private Content(InterfaceText said, BookmarkLibrary library, BookmarkCapture.Proposal proposal,
                         Function<Subject, String> nameOf, String suggestedTitle,
-                        Optional<Editing> editing) {
+                        Optional<Editing> editing, Links links) {
             super(new BorderLayout(0, 10));
             this.said = said;
             this.library = library;
@@ -319,6 +329,11 @@ public final class AddBookmarkDialog extends JDialog {
             c.gridy++;
             form.add(place, c);
 
+            fields = new FieldsSection(said, links, this::say,
+                    editing.map(e -> e.bookmark().values()).orElse(List.of()));
+            c.gridy++;
+            form.add(fields, c);
+
             note = new JTextArea(3, 30);
             note.setLineWrap(true);
             note.setWrapStyleWord(true);
@@ -365,6 +380,8 @@ public final class AddBookmarkDialog extends JDialog {
                     }
                 }
             });
+            fieldsFollow();
+            folder.addActionListener(e -> fieldsFollow());
             purposeFollows();
             refuseIfUnavailable();
         }
@@ -439,6 +456,14 @@ public final class AddBookmarkDialog extends JDialog {
             }
         }
 
+        /** The fields are the chosen folder's; what was typed is never lost by choosing. */
+        private void fieldsFollow() {
+            if (library.state() instanceof LibraryState.Available a
+                    && folder.getSelectedItem() instanceof FolderChoice chosen) {
+                fields.show(a.library(), chosen.id());
+            }
+        }
+
         private void purposeFollows() {
             event.setEnabled(time.isSelected());
             observation.setEnabled(time.isSelected());
@@ -494,7 +519,7 @@ public final class AddBookmarkDialog extends JDialog {
                     chosen instanceof Subject s ? Optional.of(s) : Optional.empty(),
                     time.isSelected(),
                     observation.isSelected() ? ChartTime.Purpose.OBSERVATION : ChartTime.Purpose.EVENT,
-                    place.isSelected(), note.getText());
+                    place.isSelected(), note.getText(), fields.values());
         }
 
         /** Adds the bookmark, or says why not; package-visible for tests. */

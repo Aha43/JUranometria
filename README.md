@@ -297,7 +297,8 @@ make import-solar-system                   # verifies the pins, proves the excer
   the page's target, but never changes your remembered place, your
   magnitude limit or your Chart Options, and it says plainly what
   became of each object. The library is one local file in your data
-  folder; **Library → Export Bookmarks…** and **Restore from File…**
+  folder; **Edit…** on a folder gives its bookmarks fields of your own,
+  such as an image link or an exposure; **Library → Export Bookmarks…** and **Restore from File…**
   carry it between machines, and a restore keeps the previous library
   beside it.
 - **Guide a drag.** **Controls → Chart → Pointer navigation** keeps a

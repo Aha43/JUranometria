@@ -38,10 +38,22 @@ public interface BookmarkLibrary {
     void updateAndMove(String bookmarkId, Draft draft, String parentId) throws IOException;
 
     /**
-     * Renames a folder and, if the parent differs, moves it to the end of
-     * that folder - as one change: both are kept, or neither is.
+     * Sets a folder's name and fields and, if the parent differs, moves it
+     * to the end of that folder - as one change: all are kept, or none is.
+     * Values in the bookmarks inside are never removed by it.
+     *
+     * @throws IllegalArgumentException for a repeated field name, or a
+     *     field another folder defines
      */
-    void renameAndMove(String folderId, String title, String parentId) throws IOException;
+    void updateFolder(String folderId, String title, String parentId, java.util.List<FieldDraft> fields)
+            throws IOException;
+
+    /**
+     * A folder's field as the folder editor produces it: one that keeps
+     * its identity, or a new one the library gives an identity.
+     */
+    record FieldDraft(Optional<String> id, String name, String type) {
+    }
 
     /** Adds a folder; returns its id. */
     String addFolder(String parentId, int position, String title) throws IOException;
@@ -87,18 +99,29 @@ public interface BookmarkLibrary {
     /** Listens for every change of state. */
     Runnable onChange(Runnable listener);
 
-    /** A bookmark's content, as the add and edit surfaces produce it. */
+    /**
+     * A bookmark's content, as the add and edit surfaces produce it. An
+     * update replaces the content whole, the field values included.
+     */
     record Draft(String title, SavedView view, java.util.List<Subject> subjects,
                  Optional<Subject> primary, Optional<ChartTime> time, Optional<Place> place,
-                 Optional<String> note) {
+                 Optional<String> note, java.util.List<FieldValue> values) {
         public Draft {
             subjects = java.util.List.copyOf(subjects);
+            values = java.util.List.copyOf(values);
+        }
+
+        /** A draft without field values. */
+        public Draft(String title, SavedView view, java.util.List<Subject> subjects,
+                     Optional<Subject> primary, Optional<ChartTime> time, Optional<Place> place,
+                     Optional<String> note) {
+            this(title, view, subjects, primary, time, place, note, java.util.List.of());
         }
     }
 
     /** What a restore source holds, or why it cannot be restored. */
     sealed interface RestoreSummary {
-        /** A usable version-1 library. */
+        /** A usable library. */
         record Restorable(int bookmarks, int folders, int needingAttention, String writtenBy)
                 implements RestoreSummary {
         }

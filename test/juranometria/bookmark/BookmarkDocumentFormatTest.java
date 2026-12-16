@@ -69,8 +69,8 @@ class BookmarkDocumentFormatTest {
         assertInstanceOf(BookmarkDocument.NotOurs.class, BookmarkDocument.read(good.substring(0, 900)));
         assertInstanceOf(BookmarkDocument.NotOurs.class, BookmarkDocument.read("﻿" + good));
         BookmarkDocument.Newer newer = assertInstanceOf(BookmarkDocument.Newer.class,
-                BookmarkDocument.read(good.replace("\"version\": 1", "\"version\": 2")));
-        assertEquals(2, newer.version());
+                BookmarkDocument.read(good.replace("\"version\": 1", "\"version\": 3")));
+        assertEquals(3, newer.version());
     }
 
     @Test
