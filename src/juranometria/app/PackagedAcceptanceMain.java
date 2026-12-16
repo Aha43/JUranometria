@@ -8792,8 +8792,9 @@ public final class PackagedAcceptanceMain {
      * it format 2; text entered for a link, an exposure and a filter comes
      * back after a restart, keeps its labels when the folder that gave the
      * fields is deleted, and an export restored gives the same document
-     * byte for byte. It states whether this system lets the image open its
-     * browser, which is what *Open Link* needs, and opens nothing.
+     * byte for byte. Only a web address may be opened, and nothing is.
+     * Whether a platform's browser opens is for a hand to try: this run has
+     * no display, and Java offers no browser without one.
      */
     private static void bookmarkFieldsJourney() throws Exception {
         java.nio.file.Path folder = java.nio.file.Files.createTempDirectory(
@@ -8865,8 +8866,6 @@ public final class PackagedAcceptanceMain {
             require(java.nio.file.Files.readString(document).equals(saved),
                     "an export restored is the same document");
 
-            juranometria.ui.bookmark.Links links =
-                    juranometria.ui.bookmark.Links.system();
             require(juranometria.ui.bookmark.Links.address(entered[0])
                             .isPresent()
                             && juranometria.ui.bookmark.Links
@@ -8875,10 +8874,7 @@ public final class PackagedAcceptanceMain {
             System.out.println("bookmark fields OK (format 1 until the first"
                     + " field, then 2; link, exposure and filter read back,"
                     + " kept with their labels when the folder went, and"
-                    + " restored byte for byte; browser for links on "
-                    + System.getProperty("os.name") + ": "
-                    + (links.available() ? "offered" : "not offered")
-                    + ", none opened)");
+                    + " restored byte for byte; no link opened)");
         } finally {
             try (var files = java.nio.file.Files.walk(folder)) {
                 for (java.nio.file.Path p : files.sorted(

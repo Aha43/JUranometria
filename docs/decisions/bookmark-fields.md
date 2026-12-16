@@ -130,7 +130,8 @@ Opening a bookmark on the chart ignores fields entirely.
   reason in its explanation. Saving is never refused.
 - Where a system does not let the atlas open a browser, the button is
   disabled and the address can be copied. The packaged acceptance run
-  prints what each platform offers; which ones were tried by hand is
+  has no display and cannot ask. On this Mac the packaged application's
+  runtime offers the browser; what was tried by hand, and where, is
   recorded in `docs/manual-tests/752-bookmark-fields.md`.
 
 ## 7. Existing libraries, export and restore
