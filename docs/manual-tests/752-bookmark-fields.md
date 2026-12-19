@@ -1,8 +1,9 @@
 # Hands-on test — #752 Folder-defined bookmark fields
 
-**Status:** DRAFT  
-**Tester:**  
-**Date:**  
+**Status:** PASS  
+**Tester:** Arne Halvorsen (owner)  
+**Date:** 2026-12-19  
+**How this record was made:** the owner tested the candidate by hand on 2026-12-16 and 2026-12-19 and gave the verdict in words; the boxes below were not ticked one by one, and are left as they were. See *Verdict* and *Not tested in this record*.
 **Issue:** [#752](https://github.com/Aha43/JUranometria/issues/752), road [#750](https://github.com/Aha43/JUranometria/issues/750); design and rulings in [bookmark-fields.md](../decisions/bookmark-fields.md)  
 **Build under test:** unqualified candidate, branch `feature/752-bookmark-fields`, commit `996f70ac` (later commits change documents only). On the Mac: `~/juranometria-runs/j753/build/app-image/JUranometria.app`. Its *About* shows 7.1.0, because the version is not raised before the release.
 
@@ -28,7 +29,7 @@ Fill in one row for each platform actually used; leave the others as *not tested
 
 | platform | version and machine | steps done | *Open Link* opened the browser |
 |---|---|---|---|
-| macOS, Apple silicon | | | |
+| macOS, Apple silicon | macOS 27.2.1, Apple M5 (Mac17,2) | the owner's own run through folder fields; not recorded step by step | not recorded |
 | macOS, Intel | not tested | | |
 | Windows | not tested | | |
 | Linux | not tested | | |
@@ -115,11 +116,19 @@ Fill in one row for each platform actually used; leave the others as *not tested
 
 List here anything above that was skipped, and why.
 
+- No step above was recorded one by one, so none of them is claimed here as observed. The verdict is the owner's own judgement of the candidate after using it.
+- Whether *Open Link* opened the browser is **not recorded**. The test library holds a bookmark with an `https://` address in a *Link* field, so the field was filled in; that does not show the button was pressed.
+- Step 8 (the published 7.1.0 on the test library) is not recorded as done by hand. The refusal and the untouched file are held by the automated record with the published 7.1.0 classes, described in [bookmark-fields.md](../decisions/bookmark-fields.md).
+- The new Norwegian words have not been reviewed. [bookmarks-strings.md](../studies/interface-language/bookmarks-strings.md) says so.
+- macOS on Intel, Windows and Linux were not tested.
+
 ## Verdict
 
 Replace `DRAFT` below and at the top with exactly one of `PASS`, `FAIL` or `INCOMPLETE`.
 
-**DRAFT**
+**PASS**
 
-**Overall observation:**
+**Overall observation:** the owner's words, 2026-12-19: "I've tried the folder-defined bookmark fields and accept the #752 candidate."
+
+What the test library held afterwards (`~/juranometria-fields-test`, written 2026-12-19): format version 2, with its backup; a folder with two fields of its own, one *Text* and one *Link*; two bookmarks in it, one with a text value and one with an `https://` address; and a bookmark outside the folder with no values.
 
