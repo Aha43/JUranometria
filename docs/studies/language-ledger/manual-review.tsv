@@ -226,3 +226,8 @@ dc4c6959bb7f09d0	ui/meteor/MeteorShowerText.java	page.body.	declared name used, 
 cee69f5749afaca1	solarchart/SolarSystemModule.java	ecliptic	declared name used, but never at a known sink	identifier	the identity of the line the solar-longitude marker rides (#719), by which the page inks it; the key, not a word
 9360eaa2a7707a36	ui/ecliptic/EclipticStore.java	eclipticLongitudeScaleShown	declared name used, but never at a known sink	identifier	the preference key under which the longitude scale's choice is kept (#719); a stored value
 f0715f510be12237	ui/ecliptic/EclipticStore.java	solarLongitudeMarkerShown	declared name used, but never at a known sink	identifier	the preference key under which the solar-longitude marker's choice is kept (#719); a stored value
+2064e8e817077d2f	bookmark/BookmarkDocument.java	id	declared name used, but never at a known sink	identifier	a key of a folder's field in the bookmark document (#752); no language changes it
+d6b41956de543870	bookmark/BookmarkDocument.java	name	declared name used, but never at a known sink	identifier	a key of a folder's field in the bookmark document (#752); no language changes it
+70d2c93f8925a633	bookmark/BookmarkDocument.java	type	declared name used, but never at a known sink	identifier	a key of a folder's field in the bookmark document (#752); no language changes it
+c7ee58ead2564d73	bookmark/FieldDefinition.java	text	declared name has no use in this file	identifier	the stored token of a text field's type (#752); the interface names the type in its own words
+8010ba63f4518a86	bookmark/FieldDefinition.java	link	declared name used, but never at a known sink	identifier	the stored token of a link field's type (#752); the interface names the type in its own words

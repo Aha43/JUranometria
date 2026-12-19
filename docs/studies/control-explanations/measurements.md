@@ -53,9 +53,9 @@ A control with no decision is listed as **UNDECIDED**. The gate fails on one.
 | Emphasis | JCheckBox | Constellation figures | &mdash; | Raises it on the chart - Constellation figures - until it is unchecked, Normal is chose... | self-explanatory |
 | Emphasis | JCheckBox | Solar System labels | &mdash; | Raises it on the chart - Solar System labels - until it is unchecked, Normal is chosen,... | self-explanatory |
 | Emphasis | JButton | Normal | &mdash; | Settles every raised structure at once, so the chart returns to its ordinary design. | self-explanatory |
-| Bookmarks | JTextArea | (read-only text) | &mdash; | What the chosen bookmark holds: its view, objects, time, place and note. | self-explanatory |
+| Bookmarks | JTextArea | (read-only text) | &mdash; | What the chosen bookmark holds: its view, objects, time, place, fields and note. | self-explanatory |
 | Bookmarks | JButton | Open | Show this bookmark on the chart | Opens the chosen bookmark: its view, and its saved time and place if it has them; its m... | hovered |
-| Bookmarks | JButton | Edit... | Change the chosen bookmark or folder | Changes the chosen bookmark's title, folder, objects, main object, time, place or note,... | hovered |
+| Bookmarks | JButton | Edit... | Change the chosen bookmark or folder | Changes the chosen bookmark's title, folder, objects, main object, time, place, fields ... | hovered |
 | Bookmarks | JButton | Delete... | Delete the chosen entry, after asking | Deletes the chosen bookmark or folder after asking. Deleting a folder keeps what it hol... | hovered |
 | Bookmarks | JButton | New Folder... | Make a folder here | Makes a new folder in the chosen folder, or beside the chosen bookmark. | hovered |
 | Bookmarks | JButton | Move up | Move the chosen entry one place up | Moves the chosen bookmark or folder one place earlier in its folder; nothing it holds c... | hovered |

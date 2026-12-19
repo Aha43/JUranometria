@@ -11,9 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The version-1 bookmark document (#681; schema in
- * docs/decisions/bookmarks.md, section 3): reading a parsed document into
- * the library, and the library into the canonical document. Reading never
+ * The bookmark document (#681; schema in docs/decisions/bookmarks.md,
+ * section 3, and docs/decisions/bookmark-fields.md for version 2): reading
+ * a parsed document into the library, and the library into the canonical document. Reading never
  * throws on content: a record it cannot use is kept with its reasons, a
  * later version is reported and never reinterpreted, and anything that is
  * not ours is said to be not ours.
@@ -23,8 +23,14 @@ public final class BookmarkDocument {
     /** The document's own name for itself. */
     public static final String FORMAT = "juranometria-bookmarks";
 
-    /** The schema version this application reads and writes. */
-    public static final int VERSION = 1;
+    /**
+     * The latest schema version this application reads. It writes version 1
+     * for a library that has never held a field, and version 2 for one that
+     * has (#753, F-6; {@link Library#format()}): version 2 adds a folder's
+     * {@code fields} and a bookmark's {@code values}, which in a version-1
+     * document are unknown members, as they always were.
+     */
+    public static final int VERSION = Library.WITH_FIELDS;
 
     private BookmarkDocument() {
     }
@@ -33,7 +39,7 @@ public final class BookmarkDocument {
     public sealed interface Read {
     }
 
-    /** A version-1 library, possibly holding records needing attention. */
+    /** A library this version reads, possibly holding records needing attention. */
     public record Usable(Library library) implements Read {
     }
 
@@ -74,7 +80,8 @@ public final class BookmarkDocument {
         if (!(m.get("root") instanceof Json.Arr root)) {
             return new NotOurs("the document has no root list");
         }
-        return new Usable(new Library(writtenBy, nodes(root, new HashSet<>())));
+        return new Usable(new Library(version, writtenBy,
+                nodes(root, new HashSet<>(), version >= Library.WITH_FIELDS)));
     }
 
     /** The canonical text of a library. */
@@ -86,21 +93,21 @@ public final class BookmarkDocument {
     public static Json.Value json(Library library) {
         Map<String, Json.Value> envelope = new LinkedHashMap<>();
         envelope.put("format", new Json.Str(FORMAT));
-        envelope.put("version", new Json.Num(Integer.toString(VERSION)));
+        envelope.put("version", new Json.Num(Integer.toString(library.format())));
         envelope.put("writtenBy", new Json.Str(library.writtenBy()));
         envelope.put("root", nodesJson(library.root()));
         return new Json.Obj(envelope);
     }
 
-    private static List<Node> nodes(Json.Arr array, Set<String> seen) {
+    private static List<Node> nodes(Json.Arr array, Set<String> seen, boolean fielded) {
         List<Node> out = new ArrayList<>();
         for (Json.Value item : array.items()) {
-            out.add(node(item, seen));
+            out.add(node(item, seen, fielded));
         }
         return out;
     }
 
-    private static Node node(Json.Value item, Set<String> seen) {
+    private static Node node(Json.Value item, Set<String> seen, boolean fielded) {
         List<String> why = new ArrayList<>();
         if (!(item instanceof Json.Obj o)) {
             return new Node.Kept("", item, List.of("a record that is not an object"));
@@ -114,11 +121,13 @@ public final class BookmarkDocument {
         }
         String type = text(m, "type").orElse("");
         if (type.equals("folder")) {
-            unknownKeys(m, Set.of("type", "id", "title", "children"), why);
+            unknownKeys(m, fielded ? Set.of("type", "id", "title", "fields", "children")
+                    : Set.of("type", "id", "title", "children"), why);
             Optional<String> title = text(m, "title").filter(t -> !t.isBlank());
             if (title.isEmpty()) {
                 why.add("a folder with no title");
             }
+            List<FieldDefinition> fields = fielded ? fields(m.get("fields"), seen, why) : List.of();
             if (!(m.get("children") instanceof Json.Arr kids)) {
                 why.add("a folder with no children list");
                 return new Node.Kept(id, item, why);
@@ -126,14 +135,16 @@ public final class BookmarkDocument {
             if (!why.isEmpty()) {
                 return new Node.Kept(id, item, why);
             }
-            return new Node.Folder(id, title.get(), nodes(kids, seen));
+            return new Node.Folder(id, title.get(), fields, nodes(kids, seen, fielded));
         }
         if (!type.equals("bookmark")) {
             why.add(type.isEmpty() ? "no type" : "an unknown type \"" + type + "\"");
             return new Node.Kept(id, item, why);
         }
-        unknownKeys(m, Set.of("type", "id", "title", "view", "subjects", "primary",
-                "time", "place", "note"), why);
+        unknownKeys(m, fielded ? Set.of("type", "id", "title", "view", "subjects", "primary",
+                "time", "place", "note", "values") : Set.of("type", "id", "title", "view", "subjects",
+                "primary", "time", "place", "note"), why);
+        List<FieldValue> values = fielded ? values(m.get("values"), why) : List.of();
         Optional<String> title = text(m, "title").filter(t -> !t.isBlank());
         if (title.isEmpty()) {
             why.add("a bookmark with no title");
@@ -183,7 +194,63 @@ public final class BookmarkDocument {
         if (!why.isEmpty() || view.isEmpty()) {
             return new Node.Kept(id, item, why);
         }
-        return new Node.Bookmark(id, title.get(), view.get(), subjects, primary, time, place, note);
+        return new Node.Bookmark(id, title.get(), view.get(), subjects, primary, time, place, note, values);
+    }
+
+    private static List<FieldDefinition> fields(Json.Value json, Set<String> seen, List<String> why) {
+        List<FieldDefinition> out = new ArrayList<>();
+        if (json == null) {
+            return out;
+        }
+        if (!(json instanceof Json.Arr list) || list.items().isEmpty()) {
+            why.add("fields that are not a list with something in it");
+            return out;
+        }
+        for (Json.Value item : list.items()) {
+            Map<String, Json.Value> m = item instanceof Json.Obj o ? o.members() : Map.of();
+            unknownKeys(m, Set.of("id", "name", "type"), why);
+            String id = text(m, "id").orElse("");
+            String name = text(m, "name").orElse("");
+            String type = text(m, "type").orElse("");
+            if (id.isBlank() || name.isBlank() || type.isBlank()) {
+                why.add("a field without an id, a name and a type");
+            } else if (!seen.add(id)) {
+                why.add("the id " + id + " twice");
+            } else {
+                // A type a later version adds is kept, and shown as text.
+                out.add(new FieldDefinition(id, name, type));
+            }
+        }
+        return out;
+    }
+
+    private static List<FieldValue> values(Json.Value json, List<String> why) {
+        List<FieldValue> out = new ArrayList<>();
+        if (json == null) {
+            return out;
+        }
+        if (!(json instanceof Json.Arr list) || list.items().isEmpty()) {
+            why.add("values that are not a list with something in it");
+            return out;
+        }
+        Set<String> once = new HashSet<>();
+        for (Json.Value item : list.items()) {
+            Map<String, Json.Value> m = item instanceof Json.Obj o ? o.members() : Map.of();
+            unknownKeys(m, Set.of("id", "name", "type", "value"), why);
+            Optional<String> id = text(m, "id").filter(t -> !t.isBlank());
+            Optional<String> value = text(m, "value").filter(t -> !t.isBlank());
+            Optional<String> name = text(m, "name");
+            Optional<String> type = text(m, "type");
+            if (id.isEmpty() || value.isEmpty() || name.isPresent() != type.isPresent()
+                    || name.filter(String::isBlank).isPresent() || type.filter(String::isBlank).isPresent()) {
+                why.add("a value without its field's id and some text");
+            } else if (!once.add(id.get())) {
+                why.add("two values for the field " + id.get());
+            } else {
+                out.add(new FieldValue(id.get(), name.map(n -> new FieldValue.Last(n, type.get())), value.get()));
+            }
+        }
+        return out;
     }
 
     private static void unknownKeys(Map<String, Json.Value> m, Set<String> known, List<String> why) {
@@ -321,6 +388,17 @@ public final class BookmarkDocument {
                 m.put("type", new Json.Str("folder"));
                 m.put("id", new Json.Str(f.id()));
                 m.put("title", new Json.Str(f.title()));
+                if (!f.fields().isEmpty()) {
+                    List<Json.Value> d = new ArrayList<>();
+                    for (FieldDefinition field : f.fields()) {
+                        Map<String, Json.Value> fm = new LinkedHashMap<>();
+                        fm.put("id", new Json.Str(field.id()));
+                        fm.put("name", new Json.Str(field.name()));
+                        fm.put("type", new Json.Str(field.type()));
+                        d.add(new Json.Obj(fm));
+                    }
+                    m.put("fields", new Json.Arr(d));
+                }
                 m.put("children", nodesJson(f.children()));
                 yield new Json.Obj(m);
             }
@@ -361,6 +439,20 @@ public final class BookmarkDocument {
                     m.put("place", new Json.Obj(pm));
                 });
                 b.note().ifPresent(n -> m.put("note", new Json.Str(n)));
+                if (!b.values().isEmpty()) {
+                    List<Json.Value> vs = new ArrayList<>();
+                    for (FieldValue value : b.values()) {
+                        Map<String, Json.Value> vm = new LinkedHashMap<>();
+                        vm.put("id", new Json.Str(value.fieldId()));
+                        value.last().ifPresent(l -> {
+                            vm.put("name", new Json.Str(l.name()));
+                            vm.put("type", new Json.Str(l.type()));
+                        });
+                        vm.put("value", new Json.Str(value.value()));
+                        vs.add(new Json.Obj(vm));
+                    }
+                    m.put("values", new Json.Arr(vs));
+                }
                 yield new Json.Obj(m);
             }
         };

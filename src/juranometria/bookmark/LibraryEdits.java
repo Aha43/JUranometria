@@ -1,7 +1,11 @@
 package juranometria.bookmark;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -18,7 +22,7 @@ final class LibraryEdits {
         if (library.find(node.id()).isPresent()) {
             throw new IllegalArgumentException("the id " + node.id() + " is already in the library");
         }
-        return new Library(library.writtenBy(), childrenOf(library.root(), parentId,
+        return library.withRoot(childrenOf(library.root(), parentId,
                 children -> {
                     List<Node> next = new ArrayList<>(children);
                     next.add(clamp(position, next.size()), node);
@@ -29,12 +33,12 @@ final class LibraryEdits {
     static Library replace(Library library, String id, Function<Node, Node> change) {
         Node old = library.find(id).orElseThrow(() -> unknown(id));
         Node replacement = change.apply(old);
-        return new Library(library.writtenBy(), replaced(library.root(), id, replacement));
+        return library.withRoot(replaced(library.root(), id, replacement));
     }
 
     static Library remove(Library library, String id) {
         library.find(id).orElseThrow(() -> unknown(id));
-        return new Library(library.writtenBy(), without(library.root(), id));
+        return library.withRoot(without(library.root(), id));
     }
 
     static Library removeFolder(Library library, String folderId, BookmarkLibrary.Contents contents) {
@@ -45,7 +49,7 @@ final class LibraryEdits {
         if (contents == BookmarkLibrary.Contents.DELETE) {
             return remove(library, folderId);
         }
-        return new Library(library.writtenBy(), spliced(library.root(), folder));
+        return library.withRoot(spliced(library.root(), folder));
     }
 
     static Library move(Library library, String id, String newParentId, int position) {
@@ -58,8 +62,8 @@ final class LibraryEdits {
                 && !(library.find(newParentId).orElse(null) instanceof Node.Folder)) {
             throw new IllegalArgumentException(newParentId + " is not a folder");
         }
-        Library removed = new Library(library.writtenBy(), without(library.root(), id));
-        return new Library(library.writtenBy(), childrenOf(removed.root(), newParentId,
+        Library removed = library.withRoot(without(library.root(), id));
+        return library.withRoot(childrenOf(removed.root(), newParentId,
                 children -> {
                     List<Node> next = new ArrayList<>(children);
                     next.add(clamp(position, next.size()), node);
@@ -95,9 +99,9 @@ final class LibraryEdits {
             if (n instanceof Node.Folder f) {
                 if (f.id().equals(parentId)) {
                     found[0] = true;
-                    out.add(new Node.Folder(f.id(), f.title(), change.apply(f.children())));
+                    out.add(f.withChildren(change.apply(f.children())));
                 } else {
-                    out.add(new Node.Folder(f.id(), f.title(), edit(f.children(), parentId, change, found)));
+                    out.add(f.withChildren(edit(f.children(), parentId, change, found)));
                 }
             } else {
                 out.add(n);
@@ -112,7 +116,7 @@ final class LibraryEdits {
             if (n.id().equals(id)) {
                 out.add(replacement);
             } else if (n instanceof Node.Folder f) {
-                out.add(new Node.Folder(f.id(), f.title(), replaced(f.children(), id, replacement)));
+                out.add(f.withChildren(replaced(f.children(), id, replacement)));
             } else {
                 out.add(n);
             }
@@ -127,7 +131,7 @@ final class LibraryEdits {
                 continue;
             }
             if (n instanceof Node.Folder f) {
-                out.add(new Node.Folder(f.id(), f.title(), without(f.children(), id)));
+                out.add(f.withChildren(without(f.children(), id)));
             } else {
                 out.add(n);
             }
@@ -141,11 +145,48 @@ final class LibraryEdits {
             if (n.id().equals(folder.id())) {
                 out.addAll(folder.children());
             } else if (n instanceof Node.Folder f) {
-                out.add(new Node.Folder(f.id(), f.title(), spliced(f.children(), folder)));
+                out.add(f.withChildren(spliced(f.children(), folder)));
             } else {
                 out.add(n);
             }
         }
         return out;
+    }
+
+    /**
+     * The one rule that keeps entered values readable (#753, F-1), run over
+     * every edit: a value whose field no folder above its bookmark defines
+     * takes the name and type the field had before the edit; a value whose
+     * field is defined above carries neither, because the folder does.
+     */
+    static Library settle(Library before, Library after) {
+        return after.withRoot(settled(after.root(), Set.of(), before.fields()));
+    }
+
+    private static List<Node> settled(List<Node> nodes, Set<String> reach, Map<String, FieldDefinition> known) {
+        List<Node> out = new ArrayList<>();
+        for (Node n : nodes) {
+            if (n instanceof Node.Folder f) {
+                Set<String> inside = new HashSet<>(reach);
+                f.fields().forEach(d -> inside.add(d.id()));
+                out.add(f.withChildren(settled(f.children(), inside, known)));
+            } else if (n instanceof Node.Bookmark b) {
+                out.add(b.withValues(b.values().stream().map(v -> settled(v, reach, known)).toList()));
+            } else {
+                out.add(n);
+            }
+        }
+        return out;
+    }
+
+    private static FieldValue settled(FieldValue v, Set<String> reach, Map<String, FieldDefinition> known) {
+        if (reach.contains(v.fieldId())) {
+            return new FieldValue(v.fieldId(), v.value());
+        }
+        FieldDefinition was = known.get(v.fieldId());
+        if (v.last().isPresent() || was == null) {
+            return v;
+        }
+        return new FieldValue(v.fieldId(), Optional.of(new FieldValue.Last(was.name(), was.type())), v.value());
     }
 }

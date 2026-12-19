@@ -114,6 +114,9 @@ public final class BookmarksSheetMain {
                 linguistic judgement, not corroboration against a source:
                 these are original words written for this application.
 
+                **Not yet reviewed:** the words for folder fields (#752),
+                and *Edit* and *Details* where they now name the fields.
+
                 """);
         Path scratch = Files.createTempDirectory("bookmark-sheets");
         try {

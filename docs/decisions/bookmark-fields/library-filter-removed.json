@@ -1,0 +1,97 @@
+{
+  "format": "juranometria-bookmarks",
+  "version": 2,
+  "writtenBy": "7.2.0",
+  "root": [
+    {
+      "type": "bookmark",
+      "id": "51a6f0de-7c28-4b13-b5d9-1e84c6a2f011",
+      "title": "M 33",
+      "view": {
+        "ra": 23.462,
+        "dec": 30.66,
+        "field": 2
+      },
+      "subjects": [
+        {
+          "kind": "deep-sky",
+          "id": "NGC 598"
+        }
+      ],
+      "primary": {
+        "kind": "deep-sky",
+        "id": "NGC 598"
+      },
+      "time": {
+        "instant": "2026-12-10T19:10:00Z",
+        "purpose": "observation"
+      }
+    },
+    {
+      "type": "folder",
+      "id": "9e3d7b52-41ac-4c6f-8a07-d25f1b9c6e12",
+      "title": "Imaging",
+      "fields": [
+        {
+          "id": "2d0c7a4e-6a0b-4f0e-9b7e-3f1c5a8d2e01",
+          "name": "Image link",
+          "type": "link"
+        },
+        {
+          "id": "8b1f9c36-0d52-4a7a-8e44-6c2b7f90d302",
+          "name": "Exposure",
+          "type": "text"
+        }
+      ],
+      "children": [
+        {
+          "type": "folder",
+          "id": "b60c84f7-2e95-4d38-9f1a-7a3e5d08c413",
+          "title": "December 2026",
+          "children": [
+            {
+              "type": "bookmark",
+              "id": "f2785d1b-c903-4e61-86bd-4b9f0a6e7d14",
+              "title": "Crescent Nebula",
+              "view": {
+                "ra": 303.027292,
+                "dec": 38.354944,
+                "field": 2
+              },
+              "subjects": [
+                {
+                  "kind": "deep-sky",
+                  "id": "NGC 6888"
+                }
+              ],
+              "primary": {
+                "kind": "deep-sky",
+                "id": "NGC 6888"
+              },
+              "time": {
+                "instant": "2026-12-12T18:40:00Z",
+                "purpose": "observation"
+              },
+              "values": [
+                {
+                  "id": "2d0c7a4e-6a0b-4f0e-9b7e-3f1c5a8d2e01",
+                  "value": "https://example.org/images/ngc-6888.jpg"
+                },
+                {
+                  "id": "8b1f9c36-0d52-4a7a-8e44-6c2b7f90d302",
+                  "value": "180 × 120 s"
+                },
+                {
+                  "id": "c47e2a18-53f1-4d9c-a1b6-90e3d5f7a403",
+                  "name": "Filter",
+                  "type": "text",
+                  "value": "Hα + OIII"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

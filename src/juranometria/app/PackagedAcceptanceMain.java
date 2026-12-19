@@ -8782,6 +8782,130 @@ public final class PackagedAcceptanceMain {
 
         exportJourney(navigation);
         exportOnPaperJourney();
+        bookmarkFieldsJourney();
+    }
+
+    /**
+     * Folder-defined bookmark fields (Sprint 63, issue #752), through the
+     * library as the application opens it, in a folder of its own: a
+     * library without fields is written as format 1; the first field makes
+     * it format 2; text entered for a link, an exposure and a filter comes
+     * back after a restart, keeps its labels when the folder that gave the
+     * fields is deleted, and an export restored gives the same document
+     * byte for byte. Only a web address may be opened, and nothing is.
+     * Whether a platform's browser opens is for a hand to try: this run has
+     * no display, and Java offers no browser without one.
+     */
+    private static void bookmarkFieldsJourney() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Files.createTempDirectory(
+                "juranometria-fields-acceptance");
+        try {
+            java.nio.file.Path document = folder.resolve("bookmarks.json");
+            juranometria.bookmark.BookmarkLibrary library =
+                    juranometria.bookmark.DocumentBookmarkLibrary.open(
+                            folder, AppInfo.version());
+            String root = juranometria.bookmark.BookmarkLibrary.ROOT;
+            String imaging = library.addFolder(root, 0, "Imaging");
+            require(java.nio.file.Files.readString(document)
+                            .contains("\"version\": 1,"),
+                    "a library without fields is kept in format 1");
+            java.util.List<juranometria.bookmark.BookmarkLibrary.FieldDraft>
+                    drafts = new java.util.ArrayList<>();
+            String[][] wanted = {{"Image link", "link"},
+                    {"Exposure", "text"}, {"Filter", "text"}};
+            for (String[] field : wanted) {
+                drafts.add(new juranometria.bookmark.BookmarkLibrary
+                        .FieldDraft(java.util.Optional.empty(), field[0],
+                                field[1]));
+            }
+            library.updateFolder(imaging, "Imaging", root, drafts);
+            require(java.nio.file.Files.readString(document)
+                            .contains("\"version\": 2,"),
+                    "the first field makes the library format 2");
+            String[] entered = {"https://example.org/ngc-6888.jpg",
+                    "180 \u00d7 120 s", "H\u03b1 + OIII"};
+            java.util.List<juranometria.bookmark.FieldValue> values =
+                    new java.util.ArrayList<>();
+            java.util.List<juranometria.bookmark.FieldDefinition> fields =
+                    fieldsOf(library, imaging);
+            for (int i = 0; i < entered.length; i++) {
+                values.add(new juranometria.bookmark.FieldValue(
+                        fields.get(i).id(), entered[i]));
+            }
+            String id = library.add(imaging, 0,
+                    new juranometria.bookmark.BookmarkLibrary.Draft(
+                            "Crescent Nebula",
+                            new juranometria.bookmark.SavedView(303.027292,
+                                    38.354944, 2),
+                            java.util.List.of(), java.util.Optional.empty(),
+                            java.util.Optional.empty(),
+                            java.util.Optional.empty(),
+                            java.util.Optional.empty(), values));
+            String saved = java.nio.file.Files.readString(document);
+
+            juranometria.bookmark.BookmarkLibrary again =
+                    juranometria.bookmark.DocumentBookmarkLibrary.open(
+                            folder, AppInfo.version());
+            require(valuesOf(again, id).equals(values),
+                    "the next start reads the entered text: "
+                            + valuesOf(again, id));
+            java.nio.file.Path export = folder.resolve("export.json");
+            again.exportTo(export);
+            again.removeFolder(imaging, juranometria.bookmark
+                    .BookmarkLibrary.Contents.KEEP);
+            for (int i = 0; i < entered.length; i++) {
+                juranometria.bookmark.FieldValue kept =
+                        valuesOf(again, id).get(i);
+                require(kept.value().equals(entered[i])
+                                && kept.last().orElseThrow().name()
+                                        .equals(wanted[i][0]),
+                        "the text stays, with its label, when the folder"
+                                + " goes: " + kept);
+            }
+            again.restoreFrom(export);
+            require(java.nio.file.Files.readString(document).equals(saved),
+                    "an export restored is the same document");
+
+            require(juranometria.ui.bookmark.Links.address(entered[0])
+                            .isPresent()
+                            && juranometria.ui.bookmark.Links
+                                    .address("file:///tmp/a.jpg").isEmpty(),
+                    "only a web address may be opened");
+            System.out.println("bookmark fields OK (format 1 until the first"
+                    + " field, then 2; link, exposure and filter read back,"
+                    + " kept with their labels when the folder went, and"
+                    + " restored byte for byte; no link opened)");
+        } finally {
+            try (var files = java.nio.file.Files.walk(folder)) {
+                for (java.nio.file.Path p : files.sorted(
+                        java.util.Comparator.reverseOrder()).toList()) {
+                    java.nio.file.Files.deleteIfExists(p);
+                }
+            }
+        }
+    }
+
+    private static juranometria.bookmark.Library shown(
+            juranometria.bookmark.BookmarkLibrary library) {
+        require(library.state()
+                        instanceof juranometria.bookmark.LibraryState.Available,
+                "the bookmark library is usable: " + library.state());
+        return ((juranometria.bookmark.LibraryState.Available)
+                library.state()).library();
+    }
+
+    private static java.util.List<juranometria.bookmark.FieldDefinition>
+            fieldsOf(juranometria.bookmark.BookmarkLibrary library,
+                    String folderId) {
+        return ((juranometria.bookmark.Node.Folder) shown(library)
+                .find(folderId).orElseThrow()).fields();
+    }
+
+    private static java.util.List<juranometria.bookmark.FieldValue>
+            valuesOf(juranometria.bookmark.BookmarkLibrary library,
+                    String bookmarkId) {
+        return ((juranometria.bookmark.Node.Bookmark) shown(library)
+                .find(bookmarkId).orElseThrow()).values();
     }
 
     /**

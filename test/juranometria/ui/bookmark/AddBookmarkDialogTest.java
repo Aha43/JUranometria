@@ -115,7 +115,7 @@ class AddBookmarkDialogTest {
         assertTrue(((LibraryState.Available) library.state()).library().bookmarks().isEmpty());
 
         java.nio.file.Files.writeString(folder.resolve("bookmarks.json"),
-                "{\"format\": \"juranometria-bookmarks\", \"version\": 2, \"writtenBy\": \"9.0.0\", \"root\": []}");
+                "{\"format\": \"juranometria-bookmarks\", \"version\": 3, \"writtenBy\": \"9.0.0\", \"root\": []}");
         BookmarkLibrary newer = juranometria.bookmark.DocumentBookmarkLibrary.open(folder, "t");
         AddBookmarkDialog.Content refused = content(newer, List.of(), null);
         SwingUtilities.invokeAndWait(() -> {

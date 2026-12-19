@@ -15,6 +15,9 @@ who reads the language, at the stage 4 checkpoint on
 linguistic judgement, not corroboration against a source:
 these are original words written for this application.
 
+**Not yet reviewed:** the words for folder fields (#752),
+and *Edit* and *Details* where they now name the fields.
+
 ## English (`en`)
 
 ### The Bookmarks tab
@@ -22,10 +25,10 @@ these are original words written for this application.
 | kind | shown | spoken as | explained as |
 |---|---|---|---|
 | tree | Bookmarks · Deep sky · NGC 6888  ◷ · Sky events · The Moon with Venus  ◷ · Orion's sword, wide · ⚠ A record needing attention - cannot be opened here | Your bookmarks | Your bookmarks and folders under Bookmarks. Choosing one shows its details without opening it; Enter or Open opens it, Delete asks before deleting. A clock marks a bookmark with a saved time; a warning sign marks a record this version cannot use. |
-| text | NGC 6888 / View: centre 20h 12.1m, +38° 21′, field 8° / Objects: ★ NGC 6888 / Observation time: 2026-11-02 20:56:48 UTC / First time capturing it with seestar 50 | Details of the chosen bookmark | What the chosen bookmark holds: its view, objects, time, place and note. |
+| text | NGC 6888 / View: centre 20h 12.1m, +38° 21′, field 8° / Objects: ★ NGC 6888 / Observation time: 2026-11-02 20:56:48 UTC / First time capturing it with seestar 50 | Details of the chosen bookmark | What the chosen bookmark holds: its view, objects, time, place, fields and note. |
 | label | — | — | — |
 | button | Open | Open the bookmark | Opens the chosen bookmark: its view, and its saved time and place if it has them; its main object is selected. Your chart options stay as they are. |
-| button | Edit... | Edit | Changes the chosen bookmark's title, folder, objects, main object, time, place or note, or a folder's name and place. |
+| button | Edit... | Edit | Changes the chosen bookmark's title, folder, objects, main object, time, place, fields or note, or a folder's name, place and fields. |
 | button | Delete... | Delete | Deletes the chosen bookmark or folder after asking. Deleting a folder keeps what it holds unless you choose to delete that too. |
 | button | New Folder... | New folder | Makes a new folder in the chosen folder, or beside the chosen bookmark. |
 | button | Move up | Move up | Moves the chosen bookmark or folder one place earlier in its folder; nothing it holds changes. |
@@ -137,10 +140,10 @@ these are original words written for this application.
 | tree | Bokmerker · Deep sky · NGC 6888  ◷ · Sky events · The Moon with Venus  ◷ · Orion's sword, wide · ⚠ En oppføring som trenger tilsyn - kan ikke åpnes her | Bokmerkene dine | Bokmerkene og mappene dine under Bokmerker. Å velge ett viser detaljene uten å åpne det; Enter eller Åpne åpner det, Delete spør før sletting. En klokke merker et bokmerke med lagret tid; et varselsymbol merker en oppføring denne versjonen ikke kan bruke. |
 | button | — | — | — |
 | button | — | — | — |
-| text | NGC 6888 / Utsnitt: sentrum 20h 12.1m, +38° 21′, synsfelt 8° / Objekter: ★ NGC 6888 / Observasjonstid: 2026-11-02 20:56:48 UTC / First time capturing it with seestar 50 | Detaljer om det valgte bokmerket | Hva det valgte bokmerket inneholder: utsnitt, objekter, tid, sted og notat. |
+| text | NGC 6888 / Utsnitt: sentrum 20h 12.1m, +38° 21′, synsfelt 8° / Objekter: ★ NGC 6888 / Observasjonstid: 2026-11-02 20:56:48 UTC / First time capturing it with seestar 50 | Detaljer om det valgte bokmerket | Hva det valgte bokmerket inneholder: utsnitt, objekter, tid, sted, felt og notat. |
 | label | — | — | — |
 | button | Åpne | Åpne bokmerket | Åpner det valgte bokmerket: utsnittet, og lagret tid og sted hvis det har dem; hovedobjektet velges. Kartvalgene dine forblir som de er. |
-| button | Rediger... | Rediger | Endrer det valgte bokmerkets tittel, mappe, objekter, hovedobjekt, tid, sted eller notat, eller en mappes navn og plassering. |
+| button | Rediger... | Rediger | Endrer det valgte bokmerkets tittel, mappe, objekter, hovedobjekt, tid, sted, felt eller notat, eller en mappes navn, plassering og felt. |
 | button | Slett... | Slett | Sletter det valgte bokmerket eller mappen etter å ha spurt. Å slette en mappe beholder det den inneholder, med mindre du velger å slette det også. |
 | button | Ny mappe... | Ny mappe | Lager en ny mappe i den valgte mappen, eller ved siden av det valgte bokmerket. |
 | button | Flytt opp | Flytt opp | Flytter det valgte bokmerket eller mappen ett trinn tidligere i mappen sin; ingenting det inneholder endres. |

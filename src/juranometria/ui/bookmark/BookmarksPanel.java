@@ -20,7 +20,6 @@ import java.util.function.Function;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -81,6 +80,8 @@ public final class BookmarksPanel extends JPanel {
     private final Function<Subject, String> nameOf;
     final JTree tree;
     final JTextArea details;
+    /** One button for each of the chosen bookmark's links (#753). */
+    final JPanel linkRow;
     final JLabel message;
     final JButton open;
     final JButton edit;
@@ -133,6 +134,8 @@ public final class BookmarksPanel extends JPanel {
         JPanel detailsBox = new JPanel(new BorderLayout());
         detailsBox.setBorder(BorderFactory.createTitledBorder(said.say("bookmark.details.title")));
         detailsBox.add(details, BorderLayout.CENTER);
+        linkRow = new JPanel(new GridLayout(0, 1, 0, 4));
+        detailsBox.add(linkRow, BorderLayout.SOUTH);
 
         message = new JLabel(" ");
 
@@ -437,12 +440,72 @@ public final class BookmarksPanel extends JPanel {
         down.setEnabled(available && chosen.isPresent());
         details.setText(chosen.map(this::describe).orElse(said.say("bookmark.details.none")));
         details.setCaretPosition(0);
+        showLinks(chosen.orElse(null));
+    }
+
+    /** How a link is opened: the system's browser, or a test's record. */
+    Links links = Links.system();
+
+    private void showLinks(Node chosen) {
+        linkRow.removeAll();
+        if (chosen instanceof Node.Bookmark b) {
+            for (Entered e : entered(b)) {
+                if (!e.link() || Links.address(e.value()).isEmpty()) {
+                    continue;
+                }
+                JButton open = new JButton(said.say("bookmark.fields.openNamed.label", e.named()));
+                open.getAccessibleContext().setAccessibleName(said.say("bookmark.fields.open.a11y", e.named()));
+                FieldsSection.offer(said, links, open, e.value());
+                open.addActionListener(pressed -> links.open(Links.address(e.value()).orElseThrow(), taken -> {
+                    if (!taken) {
+                        say(said.say("bookmark.fields.open.failed"));
+                    }
+                }));
+                JPanel row = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+                row.add(open);
+                linkRow.add(row);
+            }
+        }
+        linkRow.setVisible(linkRow.getComponentCount() > 0);
+        linkRow.revalidate();
+        linkRow.repaint();
+    }
+
+    /** One text a bookmark holds for a field: its name as shown, and whether it is a link. */
+    private record Entered(String named, String value, boolean link) {
+    }
+
+    /** The bookmark's texts: its folders' fields in their order, then what it keeps besides. */
+    private List<Entered> entered(Node.Bookmark b) {
+        if (b.values().isEmpty() || !(library.state() instanceof LibraryState.Available a)) {
+            return List.of();
+        }
+        List<Entered> out = new ArrayList<>();
+        java.util.Map<String, juranometria.bookmark.FieldValue> left = new java.util.LinkedHashMap<>();
+        b.values().forEach(v -> left.put(v.fieldId(), v));
+        for (FolderFields.InReach f : FolderFields.in(a.library(), parentOf(b.id()), said.say("bookmark.root"))) {
+            juranometria.bookmark.FieldValue v = left.remove(f.field().id());
+            if (v != null) {
+                out.add(new Entered(f.named(), v.value(), f.field().isLink()));
+            }
+        }
+        for (juranometria.bookmark.FieldValue v : left.values()) {
+            Optional<juranometria.bookmark.FieldValue.Last> last = FolderFields.label(a.library(), v);
+            out.add(new Entered(said.say("bookmark.details.kept.field",
+                    FolderFields.keptName(a.library(), v, left.values(),
+                            said.say("bookmark.fields.unnamed"))), v.value(),
+                    last.filter(l -> l.type().equals(juranometria.bookmark.FieldDefinition.LINK)).isPresent()));
+        }
+        return out;
     }
 
     /** The details of an entry, in the interface's words. */
     String describe(Node node) {
         return switch (node) {
-            case Node.Folder f -> said.say("bookmark.details.folder", f.title(), f.children().size());
+            case Node.Folder f -> said.say("bookmark.details.folder", f.title(), f.children().size())
+                    + (f.fields().isEmpty() ? "" : "\n" + said.say("bookmark.details.fields",
+                            String.join(", ", f.fields().stream()
+                                    .map(juranometria.bookmark.FieldDefinition::name).toList())));
             case Node.Kept k -> said.say("bookmark.details.kept", String.join("; ", k.reasons()));
             case Node.Bookmark b -> {
                 List<String> lines = new ArrayList<>();
@@ -465,6 +528,7 @@ public final class BookmarksPanel extends JPanel {
                 b.place().ifPresent(p -> lines.add(said.say("bookmark.details.place",
                         String.format(Locale.ROOT, "%.3f°", p.latitudeDegrees()),
                         String.format(Locale.ROOT, "%.3f°", p.eastLongitudeDegrees()))));
+                entered(b).forEach(e -> lines.add(e.named() + ": " + e.value()));
                 b.note().ifPresent(lines::add);
                 yield String.join("\n", lines);
             }
@@ -514,49 +578,9 @@ public final class BookmarksPanel extends JPanel {
                     new AddBookmarkDialog.Editing(b, parentOf(b.id()), now.view(), now), nameOf);
             select(b.id());
         } else if (chosen.orElse(null) instanceof Node.Folder f) {
-            editFolder(f);
+            FolderDialog.open(owner, said, library, f);
+            select(f.id());
         }
-    }
-
-    private void editFolder(Node.Folder folder) {
-        javax.swing.JTextField name = new javax.swing.JTextField(folder.title(), 24);
-        List<AddBookmarkDialog.FolderChoice> places = new ArrayList<>();
-        for (AddBookmarkDialog.FolderChoice c : AddBookmarkDialog.folders(library, said)) {
-            if (!c.id().equals(folder.id()) && !within(folder, c.id())) {
-                places.add(c);
-            }
-        }
-        JComboBox<AddBookmarkDialog.FolderChoice> where =
-                new JComboBox<>(places.toArray(new AddBookmarkDialog.FolderChoice[0]));
-        String parent = parentOf(folder.id());
-        for (int i = 0; i < where.getItemCount(); i++) {
-            if (where.getItemAt(i).id().equals(parent)) {
-                where.setSelectedIndex(i);
-            }
-        }
-        name.getAccessibleContext().setAccessibleName(said.say("bookmark.folder.name.a11y"));
-        where.getAccessibleContext().setAccessibleName(said.say("bookmark.folder.in.a11y"));
-        JPanel form = new JPanel(new GridLayout(4, 1, 0, 4));
-        form.add(new JLabel(said.say("bookmark.folder.name.label")));
-        form.add(name);
-        form.add(new JLabel(said.say("bookmark.folder.in.label")));
-        form.add(where);
-        int answer = JOptionPane.showConfirmDialog(this, form, said.say("bookmark.folder.edit.title"),
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (answer != JOptionPane.OK_OPTION || name.getText().isBlank()) {
-            return;
-        }
-        try {
-            // One change: the name and the place kept together, or neither.
-            String into = ((AddBookmarkDialog.FolderChoice) where.getSelectedItem()).id();
-            library.renameAndMove(folder.id(), name.getText().strip(), into);
-        } catch (IOException | IllegalArgumentException | IllegalStateException refused) {
-            say(said.say("bookmark.refused.notsaved", refused.getMessage()));
-        }
-    }
-
-    private boolean within(Node.Folder folder, String id) {
-        return new Library("", folder.children()).find(id).isPresent();
     }
 
     private void newFolder() {

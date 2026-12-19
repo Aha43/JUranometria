@@ -104,6 +104,15 @@ public final class BookmarkCapture {
                                               List<Subject> subjects, Optional<Subject> primary,
                                               boolean includeTime, ChartTime.Purpose purpose,
                                               boolean includePlace, String note) {
+        return draft(proposal, title, subjects, primary, includeTime, purpose, includePlace, note, List.of());
+    }
+
+    /** The draft the reader confirmed, with the text entered for the folder's fields (#753). */
+    static BookmarkLibrary.Draft draft(Proposal proposal, String title,
+                                       List<Subject> subjects, Optional<Subject> primary,
+                                       boolean includeTime, ChartTime.Purpose purpose,
+                                       boolean includePlace, String note,
+                                       List<juranometria.bookmark.FieldValue> values) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("a bookmark needs a title");
         }
@@ -114,6 +123,6 @@ public final class BookmarkCapture {
         return new BookmarkLibrary.Draft(title.strip(), proposal.view(), subjects, kept,
                 time ? Optional.of(new ChartTime(proposal.instant(), purpose)) : Optional.empty(),
                 where ? Optional.of(proposal.place()) : Optional.empty(),
-                note == null || note.isBlank() ? Optional.empty() : Optional.of(note));
+                note == null || note.isBlank() ? Optional.empty() : Optional.of(note), values);
     }
 }

@@ -790,7 +790,7 @@ class TestEvidenceGateTest {
                 f.routes().contains("back-door-click")).count();
         long postAction = files.stream().filter(f ->
                 f.routes().contains("back-door-commit")).count();
-        assertTrue(doClick <= 41,
+        assertTrue(doClick <= 42,
                 "doClick files shrank under #243 to menu convention"
                         + " and mechanism tests, and may not grow"
                         + " beyond them - the black-sky journey"
@@ -858,7 +858,10 @@ class TestEvidenceGateTest {
                         + " the toolbar's Place and Time and Controls buttons, and"
                         + " the range fields that follow the view radios - whose"
                         + " controls are driven headlessly there and pressed for"
-                        + " real in the companion and Solar System journeys. A bound"
+                        + " real in the companion and Solar System journeys; and"
+                        + " #752's BookmarkFieldsEditorTest is a headless content"
+                        + " test of the dialog content's own kind, pressing the"
+                        + " field rows' buttons where there is no window. A bound"
                         + " that bends when it is inconvenient is not a bound: " + doClick);
         assertTrue(postAction <= 4,
                 "postActionEvent survives only in the named mechanism"
