@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#758](https://github.com/Aha43/JUranometria/issues/758), road [#750](https://github.com/Aha43/JUranometria/issues/750); design and rulings in [folder-table.md](../decisions/folder-table.md)  
-**Build under test:** unqualified candidate, branch `feature/758-folder-table`, commit `CANDIDATE`. On the Mac: `~/juranometria-runs/j757/build/app-image/JUranometria.app`. Its *About* shows 7.2.0, because the version is not raised before the release.
+**Build under test:** unqualified candidate, branch `feature/758-folder-table`, commit `334c4749` (later commits change this checklist only). On the Mac: `~/juranometria-runs/j757/build/app-image/JUranometria.app`. Its *About* shows 7.2.0, because the version is not raised before the release.
 
 **Use a test library, not your own.** The command below keeps the test's bookmarks in a folder of their own, `~/juranometria-table-test`, which starts with a small imaging library made for this test. Your real bookmarks are not read or changed.
 
