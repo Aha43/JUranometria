@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [7.2.0] - 2026-12-20
+
 **Folders can give their bookmarks fields (#752).** *Edit…* on a bookmark
 folder now lists fields, each a Text or a Link: for imaging, say, an image
 link, an exposure and a filter. Every bookmark in the folder, and in the
