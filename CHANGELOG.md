@@ -7,6 +7,24 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**A folder's bookmarks as a table (#758).** Select a folder on the
+Bookmarks tab and press *Table…*: a window lists every bookmark in the
+folder and the folders inside it, one to a row, newest first, with the
+folder's fields as columns. Select *Bookmarks* itself for the whole
+library.
+
+Choosing a row shows the bookmark's details and never moves the chart;
+*Open* does that, and *Open* followed by a link field's name hands that
+link to your browser. Click a heading to sort. Numbers inside a text are
+read as numbers, so exposures of 20, 90 and 180 come in that order, and
+rows with nothing in the column stay last. *Columns…* hides and shows
+columns, and offers the fields that only a folder inside this one
+defines. *Copy Row* and *Copy Table* copy what is shown, separated by
+tabs, ready to paste into a spreadsheet.
+
+The table only reads. Your library is not changed by it, and what you
+arrange in the table lasts until you quit.
+
 ## [7.2.0] - 2026-12-20
 
 **Folders can give their bookmarks fields (#752).** *Edit…* on a bookmark

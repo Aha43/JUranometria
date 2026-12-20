@@ -16,7 +16,9 @@ linguistic judgement, not corroboration against a source:
 these are original words written for this application.
 
 **Not yet reviewed:** the words for folder fields (#752),
-and *Edit* and *Details* where they now name the fields.
+and *Edit* and *Details* where they now name the fields; and
+the words of the folder table (#758). Surfaces 5 to 7 and
+the Columns menu show them, over an imaging folder.
 
 ## English (`en`)
 
@@ -34,6 +36,7 @@ and *Edit* and *Details* where they now name the fields.
 | button | Move up | Move up | Moves the chosen bookmark or folder one place earlier in its folder; nothing it holds changes. |
 | button | Move down | Move down | Moves the chosen bookmark or folder one place later in its folder; nothing it holds changes. |
 | button | Library | Library | Opens the library menu: Export Bookmarks... writes every bookmark to a file you choose; Restore from File... replaces your bookmarks with an exported file, keeping the current ones. |
+| button | Table... | Table | Opens a window listing every bookmark in the chosen folder and the folders inside it, one to a row, newest first, with the folder's fields as columns. Choose Bookmarks itself for the whole library. |
 
 ### Add Bookmark...
 
@@ -107,6 +110,111 @@ and *Edit* and *Details* where they now name the fields.
 | button | Restore from File... | Restore from File | Reads an exported bookmark file, says what it holds, and replaces your bookmarks with it only if you agree. Your current bookmarks are kept beside the library first. |
 | label | — | — | — |
 
+### Edit Folder, with its fields
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Folder name | Folder name | — |
+| field | Imaging | Folder name | The name the folder is listed under, in your own words. |
+| label | In | In | — |
+| selector | Bookmarks | The folder it is in | Another choice moves the folder, with everything in it, to the end of the folder you choose. |
+| button | — | — | Where the folder is kept |
+| label | Fields for the bookmarks in this folder and the folders inside it | Fields for the bookmarks in this folder and the folders inside it | — |
+| field | Image link | Name of the field | The name shown beside the text in each bookmark. A new name changes no text already entered. |
+| selector | text · link | Type of the field | A link holds a web address and offers to open it. Changing the type changes no text already entered. |
+| button | — | — | Text, or a link that can be opened |
+| button | Up | Move the field up | Moves the field one place earlier in the bookmark editor and the details. |
+| button | Down | Move the field down | Moves the field one place later in the bookmark editor and the details. |
+| button | Remove | Remove the field | The folder no longer has the field. Text already entered stays with each bookmark, and Bring Back returns the field. |
+| field | Exposure | Name of the field | The name shown beside the text in each bookmark. A new name changes no text already entered. |
+| selector | text · link | Type of the field | A link holds a web address and offers to open it. Changing the type changes no text already entered. |
+| button | — | — | Text, or a link that can be opened |
+| button | Up | Move the field up | Moves the field one place earlier in the bookmark editor and the details. |
+| button | Down | Move the field down | Moves the field one place later in the bookmark editor and the details. |
+| button | Remove | Remove the field | The folder no longer has the field. Text already entered stays with each bookmark, and Bring Back returns the field. |
+| field | Filter | Name of the field | The name shown beside the text in each bookmark. A new name changes no text already entered. |
+| selector | text · link | Type of the field | A link holds a web address and offers to open it. Changing the type changes no text already entered. |
+| button | — | — | Text, or a link that can be opened |
+| button | Up | Move the field up | Moves the field one place earlier in the bookmark editor and the details. |
+| button | Down | Move the field down | Moves the field one place later in the bookmark editor and the details. |
+| button | Remove | Remove the field | The folder no longer has the field. Text already entered stays with each bookmark, and Bring Back returns the field. |
+| button | Add Field | Add a field | Adds an empty row for a new field. Bookmarks need not fill it in. |
+| label | — | — | — |
+| button | Cancel | Cancel | Closes this window and leaves the folder as it was. |
+| button | Save | Save the folder | Saves the changes to this folder as one and closes the window. |
+
+### Edit Bookmark, in a folder with fields
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Title | Title | — |
+| field | NGC 6888 | Bookmark title | The name the bookmark is listed under. It is your text and is kept as you type it. |
+| label | Folder | Folder | — |
+| selector | Bookmarks · Bookmarks ▸ Imaging · Bookmarks ▸ Imaging ▸ Mosaics | Folder | The folder the bookmark is added to, at its end; Bookmarks itself is the top of the library. |
+| button | — | — | Where the bookmark is kept |
+| label | The view is always saved: centre 20h 12.1m, +38° 21′, field 8° | The view is always saved: centre 20h 12.1m, +38° 21′, field 8° | — |
+| button | Use the current view instead: centre 10h 42.0m, +8° 12′, field 8° | Use the current view instead | Ticked, the bookmark keeps the chart's present centre and field instead of the ones it was saved with. |
+| button | Use the current selection instead (2 objects) | Use the current selection instead | Ticked, the bookmark's objects become the ones selected on the chart now, in their order, with the selection's lead proposed as the main object; unticked, the saved objects come back. |
+| label | Objects, in your order | Objects, in your order | — |
+| button | Move up | Move the object up | Moves the chosen object one place earlier in the bookmark's order. |
+| button | Move down | Move the object down | Moves the chosen object one place later in the bookmark's order. |
+| button | Remove | Remove the object | Leaves the chosen object out of the bookmark; the chart's selection is not changed. |
+| label | Main object | Main object | — |
+| selector | Optional.empty · Subject[kind=DEEP_SKY, id=NGC 6888] | Main object | The one object selected when the bookmark opens, or None to leave the selection as it is then. It does not change the objects' order. |
+| button | — | — | The object selected when the bookmark opens |
+| button | Include chart time | Include chart time | Ticked, the bookmark sets the chart to exactly this instant when it opens; unticked, it opens at whatever time the chart has then. |
+| field | 2026-12-12 18:40:00 | Chart time, UTC | The chart's time is proposed; type another to keep, such as your camera's time of an observation, in UTC as 2026-11-02 20:56:48 (seconds may be left out). |
+| label | UTC | UTC | — |
+| button | Event time | Event time | The instant is part of the configuration itself, such as a conjunction, an occultation or an eclipse. |
+| button | Observation time | Observation time | The instant is the time of your own observation, confirmed by you. |
+| button | Include place: latitude 59.913°, longitude 10.752° east | Include place, latitude 59.913°, longitude 10.752° east | Ticked, the bookmark sets the chart's place when it opens, for that session only; your own place in Place and Time is not changed. |
+| label | Fields from Imaging | Fields from Imaging | — |
+| label | Image link | Image link | — |
+| field | https://example.org/images/ngc-6888.jpg | Image link | Optional web address for a link field the folder Imaging defines. Any other text is kept as you write it, but cannot be opened. |
+| button | Open Link | Open the link Image link in the browser | Hands the address to the browser of your system. JUranometria itself does not go online. |
+| label | Exposure | Exposure | — |
+| field | 180 × 120 s | Exposure | Optional text for a field the folder Imaging defines, kept with this bookmark as you write it. |
+| label | Filter | Filter | — |
+| field | Hα + OIII | Filter | Optional text for a field the folder Imaging defines, kept with this bookmark as you write it. |
+| label | Note | Note | — |
+| text | — | Note | An optional note in your own words, kept exactly as you write it. |
+| label | — | — | — |
+| button | Cancel | Cancel | Closes this window without saving a bookmark. |
+| button | Save | Add the bookmark | Saves the bookmark to your library and closes this window. |
+
+### The folder table
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Imaging: 4 bookmarks in this folder and the folders inside it | Imaging: 4 bookmarks in this folder and the folders inside it | — |
+| button | Columns... | Columns | Opens the list of columns: the table's own, this folder's fields, and the fields of the folders inside it. What you choose lasts until you quit JUranometria. |
+| table | Title · Time (UTC) · Time is · Folder · Main object · Image link · Exposure · Filter / NGC 6888 · 2026-12-12 18:40 · Observation · — · NGC 6888 · https://example.org/images/ngc-6888.jpg · 180 × 120 s · Hα + OIII / Veil, panel 1 of 4 · 2026-10-18 21:05 · Observation · Mosaics · NGC 6960 · — · 90 × 180 s · — / The Moon with Venus · 2026-08-16 05:44 · Event · — · moon · — · — · — / Orion's sword, to frame · — · — · — · — · — · — · none | Bookmarks of the folder | One row for each bookmark. Choosing a row shows its details below and never moves the chart; Enter or Open opens it. Click a heading to sort by that column, and again to turn the order; rows with nothing in the column stay last. |
+| label | 2 more fields are defined in folders inside this one. Columns... shows them. | 2 more fields are defined in folders inside this one. Columns... shows them. | — |
+| text | NGC 6888 / View: centre 20h 12.1m, +38° 21′, field 8° / Objects: ★ NGC 6888 / Observation time: 2026-12-12 18:40:00 UTC / Image link: https://example.org/images/ngc-6888.jpg / Exposure: 180 × 120 s / Filter: Hα + OIII | Details of the chosen bookmark | What the chosen row's bookmark holds, as on the Bookmarks tab: its view, objects, time, place, fields, anything kept for a removed field, and note. |
+| button | Open Image link | Open the link Image link in the browser | Hands the address to the browser of your system. JUranometria itself does not go online. |
+| label | — | — | — |
+| button | Open | Open the chosen bookmark | Opens the chosen row's bookmark on the chart. Choosing a row only shows its details; nothing moves until you press Open. |
+| button | Copy Row | Copy the chosen row | Copies the chosen row's shown columns, in the order shown, as text separated by tabs. |
+| button | Copy Table | Copy the table | Copies the headings and every row, with the shown columns in the order shown and the rows as sorted now, as text separated by tabs. |
+| button | Close | Close the table | Closes the table. Your bookmarks are not changed by it. |
+
+### The table's Columns menu
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| button | Time (UTC) | Time (UTC) | Ticked, the table shows the column Time (UTC). |
+| button | Time is | Time is | Ticked, the table shows the column Time is. |
+| button | Folder | Folder | Ticked, the table shows the column Folder. |
+| button | Main object | Main object | Ticked, the table shows the column Main object. |
+| button | Fields of Imaging | Fields of Imaging | A heading: the columns listed under it are the fields this folder defines. |
+| button | Image link | Image link | Ticked, the table shows the column Image link. |
+| button | Exposure | Exposure | Ticked, the table shows the column Exposure. |
+| button | Filter | Filter | Ticked, the table shows the column Filter. |
+| button | Fields of Mosaics, inside this folder | Fields of Mosaics, inside this folder | A heading: the columns listed under it are the fields this folder defines. |
+| button | Panel | Panel | Ticked, the table shows the column Panel. |
+| button | Filter | Filter | Ticked, the table shows the column Filter. |
+| button | Show the First Columns Again | Show the First Columns Again | Shows the columns the table opened with, newest first. |
+
 ### Questions and reports
 
 | when | words |
@@ -149,6 +257,7 @@ and *Edit* and *Details* where they now name the fields.
 | button | Flytt opp | Flytt opp | Flytter det valgte bokmerket eller mappen ett trinn tidligere i mappen sin; ingenting det inneholder endres. |
 | button | Flytt ned | Flytt ned | Flytter det valgte bokmerket eller mappen ett trinn senere i mappen sin; ingenting det inneholder endres. |
 | button | Bibliotek | Bibliotek | Åpner bibliotekmenyen: Eksporter bokmerker... skriver alle bokmerkene til en fil du velger; Gjenopprett fra fil... erstatter bokmerkene dine med en eksportert fil og beholder de nåværende. |
+| button | Tabell... | Tabell | Åpner et vindu som viser hvert bokmerke i den valgte mappen og mappene i den, ett per rad, nyeste først, med mappens felt som kolonner. Velg selve Bokmerker for hele biblioteket. |
 
 ### Add Bookmark...
 
@@ -221,6 +330,111 @@ and *Edit* and *Details* where they now name the fields.
 | button | Gjenopprett sikkerhetskopi... | Gjenopprett sikkerhetskopien | Erstatter den uleselige bokmerkefilen med det siste biblioteket som kunne leses. Den uleselige filen beholdes uendret ved siden av. |
 | button | Gjenopprett fra fil... | Gjenopprett fra fil | Leser en eksportert bokmerkefil, forteller hva den inneholder, og erstatter bokmerkene dine med den bare hvis du sier ja. De nåværende bokmerkene beholdes ved siden av biblioteket først. |
 | label | — | — | — |
+
+### Edit Folder, with its fields
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Mappenavn | Mappenavn | — |
+| field | Imaging | Mappenavn | Navnet mappen vises under, med dine egne ord. |
+| label | I | I | — |
+| selector | Bokmerker | Mappen den ligger i | Et annet valg flytter mappen, med alt i den, til slutten av mappen du velger. |
+| button | — | — | Hvor mappen ligger |
+| label | Felt for bokmerkene i denne mappen og mappene inni den | Felt for bokmerkene i denne mappen og mappene inni den | — |
+| field | Image link | Navn på feltet | Navnet som vises ved siden av teksten i hvert bokmerke. Et nytt navn endrer ingen tekst som alt er skrevet. |
+| selector | text · link | Type felt | En lenke har en nettadresse og tilbyr å åpne den. Å endre type endrer ingen tekst som alt er skrevet. |
+| button | — | — | Tekst, eller en lenke som kan åpnes |
+| button | Opp | Flytt feltet opp | Flytter feltet én plass fram i bokmerkevinduet og detaljene. |
+| button | Ned | Flytt feltet ned | Flytter feltet én plass bak i bokmerkevinduet og detaljene. |
+| button | Fjern | Fjern feltet | Mappen har ikke lenger feltet. Tekst som alt er skrevet blir værende i hvert bokmerke, og Hent tilbake gir feltet tilbake. |
+| field | Exposure | Navn på feltet | Navnet som vises ved siden av teksten i hvert bokmerke. Et nytt navn endrer ingen tekst som alt er skrevet. |
+| selector | text · link | Type felt | En lenke har en nettadresse og tilbyr å åpne den. Å endre type endrer ingen tekst som alt er skrevet. |
+| button | — | — | Tekst, eller en lenke som kan åpnes |
+| button | Opp | Flytt feltet opp | Flytter feltet én plass fram i bokmerkevinduet og detaljene. |
+| button | Ned | Flytt feltet ned | Flytter feltet én plass bak i bokmerkevinduet og detaljene. |
+| button | Fjern | Fjern feltet | Mappen har ikke lenger feltet. Tekst som alt er skrevet blir værende i hvert bokmerke, og Hent tilbake gir feltet tilbake. |
+| field | Filter | Navn på feltet | Navnet som vises ved siden av teksten i hvert bokmerke. Et nytt navn endrer ingen tekst som alt er skrevet. |
+| selector | text · link | Type felt | En lenke har en nettadresse og tilbyr å åpne den. Å endre type endrer ingen tekst som alt er skrevet. |
+| button | — | — | Tekst, eller en lenke som kan åpnes |
+| button | Opp | Flytt feltet opp | Flytter feltet én plass fram i bokmerkevinduet og detaljene. |
+| button | Ned | Flytt feltet ned | Flytter feltet én plass bak i bokmerkevinduet og detaljene. |
+| button | Fjern | Fjern feltet | Mappen har ikke lenger feltet. Tekst som alt er skrevet blir værende i hvert bokmerke, og Hent tilbake gir feltet tilbake. |
+| button | Legg til felt | Legg til et felt | Legger til en tom rad for et nytt felt. Bokmerker trenger ikke fylle det ut. |
+| label | — | — | — |
+| button | Avbryt | Avbryt | Lukker dette vinduet og lar mappen være som den var. |
+| button | Lagre | Lagre mappen | Lagrer endringene i denne mappen samlet og lukker vinduet. |
+
+### Edit Bookmark, in a folder with fields
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Tittel | Tittel | — |
+| field | NGC 6888 | Bokmerkets tittel | Navnet bokmerket står oppført under. Det er din tekst og beholdes slik du skriver den. |
+| label | Mappe | Mappe | — |
+| selector | Bokmerker · Bokmerker ▸ Imaging · Bokmerker ▸ Imaging ▸ Mosaics | Mappe | Mappen bokmerket legges til i, sist; Bokmerker er toppen av biblioteket. |
+| button | — | — | Hvor bokmerket oppbevares |
+| label | Utsnittet lagres alltid: sentrum 20h 12.1m, +38° 21′, synsfelt 8° | Utsnittet lagres alltid: sentrum 20h 12.1m, +38° 21′, synsfelt 8° | — |
+| button | Bruk utsnittet nå i stedet: sentrum 10h 42.0m, +8° 12′, synsfelt 8° | Bruk utsnittet nå i stedet | Avkrysset beholder bokmerket kartets nåværende sentrum og synsfelt i stedet for dem det ble lagret med. |
+| button | Bruk utvalget nå i stedet (2 objekter) | Bruk utvalget nå i stedet | Avkrysset blir bokmerkets objekter de som er valgt på kartet nå, i sin rekkefølge, med utvalgets ledende objekt foreslått som hovedobjekt; uten avkrysning kommer de lagrede objektene tilbake. |
+| label | Objekter, i din rekkefølge | Objekter, i din rekkefølge | — |
+| button | Flytt opp | Flytt objektet opp | Flytter det valgte objektet ett trinn tidligere i bokmerkets rekkefølge. |
+| button | Flytt ned | Flytt objektet ned | Flytter det valgte objektet ett trinn senere i bokmerkets rekkefølge. |
+| button | Fjern | Fjern objektet | Utelater det valgte objektet fra bokmerket; kartets utvalg endres ikke. |
+| label | Hovedobjekt | Hovedobjekt | — |
+| selector | Optional.empty · Subject[kind=DEEP_SKY, id=NGC 6888] | Hovedobjekt | Det ene objektet som velges når bokmerket åpnes, eller Ingen for å la utvalget være som det er da. Det endrer ikke objektenes rekkefølge. |
+| button | — | — | Objektet som velges når bokmerket åpnes |
+| button | Ta med karttiden | Ta med karttiden | Avkrysset setter bokmerket kartet til nøyaktig dette tidspunktet når det åpnes; uten avkrysning åpnes det ved den tiden kartet har da. |
+| field | 2026-12-12 18:40:00 | Karttid, UTC | Kartets tid er foreslått; skriv en annen for å lagre den, som kameraets tid for en observasjon, i UTC som 2026-11-02 20:56:48 (sekundene kan utelates). |
+| label | UTC | UTC | — |
+| button | Hendelsestid | Hendelsestid | Tidspunktet er en del av selve konstellasjonen, som en konjunksjon, en okkultasjon eller en formørkelse. |
+| button | Observasjonstid | Observasjonstid | Tidspunktet er tiden for din egen observasjon, bekreftet av deg. |
+| button | Ta med stedet: bredde 59.913°, lengde 10.752° øst | Ta med stedet, bredde 59.913°, lengde 10.752° øst | Avkrysset setter bokmerket kartets sted når det åpnes, bare for den økten; ditt eget sted i Sted og tid endres ikke. |
+| label | Felt fra Imaging | Felt fra Imaging | — |
+| label | Image link | Image link | — |
+| field | https://example.org/images/ngc-6888.jpg | Image link | Valgfri nettadresse for et lenkefelt som mappen Imaging definerer. Annen tekst beholdes slik du skriver den, men kan ikke åpnes. |
+| button | Åpne lenke | Åpne lenken Image link i nettleseren | Gir adressen til nettleseren i systemet ditt. JUranometria går ikke selv på nett. |
+| label | Exposure | Exposure | — |
+| field | 180 × 120 s | Exposure | Valgfri tekst for et felt som mappen Imaging definerer, lagret med dette bokmerket slik du skriver den. |
+| label | Filter | Filter | — |
+| field | Hα + OIII | Filter | Valgfri tekst for et felt som mappen Imaging definerer, lagret med dette bokmerket slik du skriver den. |
+| label | Notat | Notat | — |
+| text | — | Notat | Et valgfritt notat med dine egne ord, beholdt nøyaktig slik du skriver det. |
+| label | — | — | — |
+| button | Avbryt | Avbryt | Lukker dette vinduet uten å lagre et bokmerke. |
+| button | Lagre | Legg til bokmerket | Lagrer bokmerket i biblioteket ditt og lukker dette vinduet. |
+
+### The folder table
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Imaging: 4 bokmerker i denne mappen og mappene i den | Imaging: 4 bokmerker i denne mappen og mappene i den | — |
+| button | Kolonner... | Kolonner | Åpner listen over kolonner: tabellens egne, denne mappens felt og feltene i mappene inne i den. Det du velger, varer til du avslutter JUranometria. |
+| table | Tittel · Tid (UTC) · Tiden gjelder · Mappe · Hovedobjekt · Image link · Exposure · Filter / NGC 6888 · 2026-12-12 18:40 · Observasjon · — · NGC 6888 · https://example.org/images/ngc-6888.jpg · 180 × 120 s · Hα + OIII / Veil, panel 1 of 4 · 2026-10-18 21:05 · Observasjon · Mosaics · NGC 6960 · — · 90 × 180 s · — / The Moon with Venus · 2026-08-16 05:44 · Hendelse · — · moon · — · — · — / Orion's sword, to frame · — · — · — · — · — · — · none | Bokmerkene i mappen | Én rad for hvert bokmerke. Å velge en rad viser detaljene nedenfor og flytter aldri kartet; Enter eller Åpne åpner det. Klikk på en overskrift for å sortere etter den kolonnen, og en gang til for å snu rekkefølgen; rader uten noe i kolonnen blir stående sist. |
+| label | 2 felt til er definert i mapper inne i denne. Kolonner... viser dem. | 2 felt til er definert i mapper inne i denne. Kolonner... viser dem. | — |
+| text | NGC 6888 / Utsnitt: sentrum 20h 12.1m, +38° 21′, synsfelt 8° / Objekter: ★ NGC 6888 / Observasjonstid: 2026-12-12 18:40:00 UTC / Image link: https://example.org/images/ngc-6888.jpg / Exposure: 180 × 120 s / Filter: Hα + OIII | Detaljer om det valgte bokmerket | Hva bokmerket i den valgte raden inneholder, som i fanen Bokmerker: utsnitt, objekter, tid, sted, felt, det som er beholdt for et fjernet felt, og notat. |
+| button | Åpne Image link | Åpne lenken Image link i nettleseren | Gir adressen til nettleseren i systemet ditt. JUranometria går ikke selv på nett. |
+| label | — | — | — |
+| button | Åpne | Åpne det valgte bokmerket | Åpner bokmerket i den valgte raden på kartet. Å velge en rad viser bare detaljene; ingenting flytter seg før du trykker Åpne. |
+| button | Kopier rad | Kopier den valgte raden | Kopierer de viste kolonnene i den valgte raden, i rekkefølgen de vises, som tekst atskilt med tabulatorer. |
+| button | Kopier tabell | Kopier tabellen | Kopierer overskriftene og alle radene, med de viste kolonnene i rekkefølgen de vises og radene slik de er sortert nå, som tekst atskilt med tabulatorer. |
+| button | Lukk | Lukk tabellen | Lukker tabellen. Den endrer ikke bokmerkene dine. |
+
+### The table's Columns menu
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| button | Tid (UTC) | Tid (UTC) | Avkrysset viser tabellen kolonnen Tid (UTC). |
+| button | Tiden gjelder | Tiden gjelder | Avkrysset viser tabellen kolonnen Tiden gjelder. |
+| button | Mappe | Mappe | Avkrysset viser tabellen kolonnen Mappe. |
+| button | Hovedobjekt | Hovedobjekt | Avkrysset viser tabellen kolonnen Hovedobjekt. |
+| button | Felt i Imaging | Felt i Imaging | En overskrift: kolonnene under den er feltene denne mappen definerer. |
+| button | Image link | Image link | Avkrysset viser tabellen kolonnen Image link. |
+| button | Exposure | Exposure | Avkrysset viser tabellen kolonnen Exposure. |
+| button | Filter | Filter | Avkrysset viser tabellen kolonnen Filter. |
+| button | Felt i Mosaics, inne i denne mappen | Felt i Mosaics, inne i denne mappen | En overskrift: kolonnene under den er feltene denne mappen definerer. |
+| button | Panel | Panel | Avkrysset viser tabellen kolonnen Panel. |
+| button | Filter | Filter | Avkrysset viser tabellen kolonnen Filter. |
+| button | Vis de første kolonnene igjen | Vis de første kolonnene igjen | Viser kolonnene tabellen åpnet med, nyeste først. |
 
 ### Questions and reports
 

@@ -134,11 +134,14 @@ public final class FolderTable extends JDialog {
 
         private static final long serialVersionUID = 1L;
 
-        static final String TITLE = "title";
-        static final String TIME = "time";
-        static final String TIME_IS = "timeIs";
-        static final String FOLDER = "folder";
-        static final String MAIN = "main";
+        /** The table's own columns; a column's key is its name here. */
+        private enum Own { TITLE, TIME, TIME_IS, FOLDER, MAIN }
+
+        static final String TITLE = Own.TITLE.name();
+        static final String TIME = Own.TIME.name();
+        static final String TIME_IS = Own.TIME_IS.name();
+        static final String FOLDER = Own.FOLDER.name();
+        static final String MAIN = Own.MAIN.name();
         private static final String FIELD = "field:";
 
         private static final DateTimeFormatter MINUTE =
@@ -253,7 +256,10 @@ public final class FolderTable extends JDialog {
             more.setEnabled(false);
 
             add(top, BorderLayout.NORTH);
-            add(new JScrollPane(table), BorderLayout.CENTER);
+            JScrollPane scroll = new JScrollPane(table);
+            // Set here as well as by the table itself, so a table that is drawn without a window has its headings.
+            scroll.setColumnHeaderView(table.getTableHeader());
+            add(scroll, BorderLayout.CENTER);
             add(south, BorderLayout.SOUTH);
 
             unsubscribe = library.onChange(() -> SwingUtilities.invokeLater(this::refresh));
@@ -580,9 +586,25 @@ public final class FolderTable extends JDialog {
 
         private void line(StringBuilder out, Function<Integer, String> cell) {
             for (int c = 0; c < table.getColumnCount(); c++) {
-                out.append(c == 0 ? "" : "\t").append(cell.apply(c).replaceAll("[\\t\\r\\n]+", " "));
+                out.append(c == 0 ? "" : "\t").append(oneLine(cell.apply(c)));
             }
             out.append('\n');
+        }
+
+        /** A cell's text with its tabs and line breaks made spaces, so a row is one line and a cell one cell. */
+        private static String oneLine(String text) {
+            StringBuilder out = new StringBuilder(text.length());
+            boolean gap = false;
+            for (char ch : text.toCharArray()) {
+                boolean breaks = ch == '\t' || ch == '\r' || ch == '\n';
+                if (!breaks) {
+                    out.append(ch);
+                } else if (!gap) {
+                    out.append(' ');
+                }
+                gap = breaks;
+            }
+            return out.toString();
         }
 
         private void copyChosen() {
@@ -651,6 +673,21 @@ public final class FolderTable extends JDialog {
                 setText(shown(value));
             }
         }
+    }
+
+    /** The Columns menu of a table made by {@link BookmarksPanel#tableForStudy}, for photographs and studies. */
+    public static JPopupMenu columnsMenuForStudy(JComponent table) {
+        return ((Content) table).columnsMenu();
+    }
+
+    /** What Copy Table would copy from a table made by {@link BookmarksPanel#tableForStudy}: headings and rows as shown. */
+    public static String textForStudy(JComponent table) {
+        Content content = (Content) table;
+        List<Integer> all = new ArrayList<>();
+        for (int r = 0; r < content.table.getRowCount(); r++) {
+            all.add(r);
+        }
+        return content.text(true, all);
     }
 
     /** The columns' first order and names, for studies. */

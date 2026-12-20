@@ -29,6 +29,8 @@ import javax.swing.SwingUtilities;
 import juranometria.bookmark.BookmarkLibrary;
 import juranometria.bookmark.ChartTime;
 import juranometria.bookmark.DocumentBookmarkLibrary;
+import juranometria.bookmark.FieldDefinition;
+import juranometria.bookmark.FieldValue;
 import juranometria.bookmark.InMemoryBookmarkLibrary;
 import juranometria.bookmark.Json;
 import juranometria.bookmark.Library;
@@ -43,6 +45,7 @@ import juranometria.ui.bookmark.AddBookmarkDialog;
 import juranometria.ui.bookmark.BookmarkCapture;
 import juranometria.ui.bookmark.BookmarkOpener;
 import juranometria.ui.bookmark.BookmarksPanel;
+import juranometria.ui.bookmark.FolderTable;
 import juranometria.ui.language.InterfaceText;
 
 /**
@@ -115,7 +118,9 @@ public final class BookmarksSheetMain {
                 these are original words written for this application.
 
                 **Not yet reviewed:** the words for folder fields (#752),
-                and *Edit* and *Details* where they now name the fields.
+                and *Edit* and *Details* where they now name the fields; and
+                the words of the folder table (#758). Surfaces 5 to 7 and
+                the Columns menu show them, over an imaging folder.
 
                 """);
         Path scratch = Files.createTempDirectory("bookmark-sheets");
@@ -142,6 +147,25 @@ public final class BookmarksSheetMain {
                 SwingUtilities.invokeAndWait(() -> made[0] = unreadable(words, damaged));
                 draw(made[0], TAB_WIDTH, out.resolve("bookmarks-" + language + "-4-unreadable.png"));
                 said.append(describe("The tab over an unreadable file", made[0]));
+
+                SwingUtilities.invokeAndWait(() -> made[0] = folderFields(words));
+                draw(made[0], DIALOG_WIDTH, out.resolve("bookmarks-" + language + "-5-folder-fields.png"));
+                said.append(describe("Edit Folder, with its fields", made[0]));
+
+                SwingUtilities.invokeAndWait(() -> made[0] = editWithFields(words));
+                draw(made[0], DIALOG_WIDTH, out.resolve("bookmarks-" + language + "-6-edit-fields.png"));
+                said.append(describe("Edit Bookmark, in a folder with fields", made[0]));
+
+                int[] wide = new int[1];
+                SwingUtilities.invokeAndWait(() -> {
+                    made[0] = table(words);
+                    wide[0] = made[0].getPreferredSize().width;
+                });
+                draw(made[0], wide[0], out.resolve("bookmarks-" + language + "-7-table.png"));
+                said.append(describe("The folder table", made[0]));
+                JComponent[] menu = new JComponent[1];
+                SwingUtilities.invokeAndWait(() -> menu[0] = FolderTable.columnsMenuForStudy(made[0]));
+                said.append(describe("The table's Columns menu", menu[0]));
 
                 said.append(questions(words));
             }
@@ -227,6 +251,77 @@ public final class BookmarksSheetMain {
         BookmarkCapture.Proposal now = moonProposal();
         return new AddBookmarkDialog.Content(words, library, new AddBookmarkDialog.Editing(stored,
                 "sheet-1", now.view(), now), Subject::id);
+    }
+
+    /** An imaging folder with fields, a folder inside it with fields of its own, and what a table shows of them. */
+    private static InMemoryBookmarkLibrary imaging() {
+        AtomicInteger next = new AtomicInteger();
+        InMemoryBookmarkLibrary library = new InMemoryBookmarkLibrary(Library.empty("7.2.0"),
+                () -> "sheet-" + next.incrementAndGet());
+        try {
+            String imaging = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
+            library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Image link", FieldDefinition.LINK),
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Exposure", FieldDefinition.TEXT),
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Filter", FieldDefinition.TEXT)));
+            String mosaics = library.addFolder(imaging, 0, "Mosaics");
+            library.updateFolder(mosaics, "Mosaics", imaging, List.of(
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Panel", FieldDefinition.TEXT),
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Filter", FieldDefinition.TEXT)));
+            Library made = ((LibraryState.Available) library.state()).library();
+            List<FieldDefinition> own = ((Node.Folder) made.find(imaging).orElseThrow()).fields();
+            List<FieldDefinition> inner = ((Node.Folder) made.find(mosaics).orElseThrow()).fields();
+            Subject crescent = new Subject(Subject.Kind.DEEP_SKY, "NGC 6888");
+            library.add(imaging, 1, new BookmarkLibrary.Draft("NGC 6888", new SavedView(303.027292, 38.354944, 8),
+                    List.of(crescent), Optional.of(crescent),
+                    Optional.of(new ChartTime(Instant.parse("2026-12-12T18:40:00Z"), ChartTime.Purpose.OBSERVATION)),
+                    Optional.empty(), Optional.empty(), List.of(
+                            new FieldValue(own.get(0).id(), "https://example.org/images/ngc-6888.jpg"),
+                            new FieldValue(own.get(1).id(), "180 \u00d7 120 s"),
+                            new FieldValue(own.get(2).id(), "H\u03b1 + OIII"))));
+            Subject veil = new Subject(Subject.Kind.DEEP_SKY, "NGC 6960");
+            library.add(mosaics, 0, new BookmarkLibrary.Draft("Veil, panel 1 of 4",
+                    new SavedView(311.4, 30.7, 4), List.of(veil), Optional.of(veil),
+                    Optional.of(new ChartTime(Instant.parse("2026-10-18T21:05:00Z"), ChartTime.Purpose.OBSERVATION)),
+                    Optional.empty(), Optional.empty(), List.of(
+                            new FieldValue(own.get(1).id(), "90 \u00d7 180 s"),
+                            new FieldValue(inner.get(0).id(), "1 of 4, west"))));
+            Subject moon = new Subject(Subject.Kind.BODY, "moon");
+            library.add(imaging, 2, new BookmarkLibrary.Draft("The Moon with Venus", new SavedView(160.5, 8.2, 8),
+                    List.of(moon), Optional.of(moon),
+                    Optional.of(new ChartTime(Instant.parse("2026-08-16T05:44:00Z"), ChartTime.Purpose.EVENT)),
+                    Optional.empty(), Optional.empty(), List.of()));
+            library.add(imaging, 3, new BookmarkLibrary.Draft("Orion's sword, to frame",
+                    new SavedView(83.8, -5.4, 12), List.of(), Optional.empty(), Optional.empty(),
+                    Optional.empty(), Optional.empty(), List.of(new FieldValue(own.get(2).id(), "none"))));
+        } catch (java.io.IOException inMemory) {
+            throw new IllegalStateException(inMemory);
+        }
+        return library;
+    }
+
+    private static JComponent folderFields(InterfaceText words) {
+        InMemoryBookmarkLibrary library = imaging();
+        return BookmarksPanel.folderEditorForStudy(words, library,
+                ((LibraryState.Available) library.state()).library().folders().get(0));
+    }
+
+    private static JComponent editWithFields(InterfaceText words) {
+        InMemoryBookmarkLibrary library = imaging();
+        Library made = ((LibraryState.Available) library.state()).library();
+        Node.Bookmark stored = made.bookmarks().stream().filter(b -> b.title().equals("NGC 6888"))
+                .findFirst().orElseThrow();
+        BookmarkCapture.Proposal now = moonProposal();
+        return new AddBookmarkDialog.Content(words, library, new AddBookmarkDialog.Editing(stored,
+                made.folders().get(0).id(), now.view(), now), Subject::id);
+    }
+
+    private static JComponent table(InterfaceText words) {
+        InMemoryBookmarkLibrary library = imaging();
+        Library made = ((LibraryState.Available) library.state()).library();
+        BookmarksPanel panel = new BookmarksPanel(words, library, HOST, Subject::id);
+        return panel.tableForStudy(made.folders().get(0).id(), made.bookmarks().stream()
+                .filter(b -> b.title().equals("NGC 6888")).findFirst().orElseThrow().id());
     }
 
     private static JComponent unreadable(InterfaceText words, Path folder) {
@@ -337,6 +432,23 @@ public final class BookmarksSheetMain {
             } else if (control instanceof JTextArea area) {
                 kind = "text";
                 shown = area.getText();
+            } else if (control instanceof javax.swing.JTable table) {
+                kind = "table";
+                List<String> lines = new ArrayList<>();
+                List<String> headings = new ArrayList<>();
+                for (int c = 0; c < table.getColumnCount(); c++) {
+                    headings.add(table.getColumnName(c));
+                }
+                lines.add(String.join(" · ", headings));
+                for (int r = 0; r < table.getRowCount(); r++) {
+                    List<String> cells = new ArrayList<>();
+                    for (int c = 0; c < table.getColumnCount(); c++) {
+                        Component cellShown = table.prepareRenderer(table.getCellRenderer(r, c), r, c);
+                        cells.add(cellShown instanceof JLabel l && !l.getText().isBlank() ? l.getText() : "—");
+                    }
+                    lines.add(String.join(" · ", cells));
+                }
+                shown = String.join("\n", lines);
             } else if (control instanceof javax.swing.JTree tree) {
                 kind = "tree";
                 List<String> rowsShown = new ArrayList<>();

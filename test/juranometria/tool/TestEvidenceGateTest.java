@@ -790,7 +790,7 @@ class TestEvidenceGateTest {
                 f.routes().contains("back-door-click")).count();
         long postAction = files.stream().filter(f ->
                 f.routes().contains("back-door-commit")).count();
-        assertTrue(doClick <= 42,
+        assertTrue(doClick <= 43,
                 "doClick files shrank under #243 to menu convention"
                         + " and mechanism tests, and may not grow"
                         + " beyond them - the black-sky journey"
@@ -861,7 +861,10 @@ class TestEvidenceGateTest {
                         + " real in the companion and Solar System journeys; and"
                         + " #752's BookmarkFieldsEditorTest is a headless content"
                         + " test of the dialog content's own kind, pressing the"
-                        + " field rows' buttons where there is no window. A bound"
+                        + " field rows' buttons where there is no window; and"
+                        + " #758's FolderTableTest is the same kind for the folder"
+                        + " table's content, pressing Open, the link button and the"
+                        + " copy buttons where there is no window. A bound"
                         + " that bends when it is inconvenient is not a bound: " + doClick);
         assertTrue(postAction <= 4,
                 "postActionEvent survives only in the named mechanism"

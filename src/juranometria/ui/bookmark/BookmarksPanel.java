@@ -492,6 +492,21 @@ public final class BookmarksPanel extends JPanel {
         return tableSettings.computeIfAbsent(folderId, id -> new FolderTable.Settings());
     }
 
+    /** A folder's table with a row chosen, for photographs and studies; it follows the library until the process ends. */
+    public JComponent tableForStudy(String folderId, String chosenId) {
+        FolderTable.Content content = new FolderTable.Content(said, library, folderId, tableSource(), nameOf,
+                links, new FolderTable.Settings());
+        if (chosenId != null) {
+            content.select(chosenId);
+        }
+        return content;
+    }
+
+    /** The folder editor's content, for photographs and studies. */
+    public static JComponent folderEditorForStudy(InterfaceText said, BookmarkLibrary library, Node.Folder folder) {
+        return new FolderDialog.Content(said, library, folder);
+    }
+
     private void showTable() {
         tableFolder().ifPresent(folderId -> FolderTable.open(SwingUtilities.getWindowAncestor(this), said,
                 library, folderId, tableSource(), nameOf, links, tableSettings(folderId)));
