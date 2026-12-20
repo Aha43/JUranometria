@@ -158,6 +158,7 @@ public final class FolderTable extends JDialog {
 
         final Model model = new Model();
         final JTable table = new JTable(model);
+        private final JScrollPane scroll = new JScrollPane(table);
         final TableRowSorter<Model> sorter = new TableRowSorter<>(model);
         final JLabel head = new JLabel(" ");
         final JLabel more = new JLabel(" ");
@@ -256,9 +257,6 @@ public final class FolderTable extends JDialog {
             more.setEnabled(false);
 
             add(top, BorderLayout.NORTH);
-            JScrollPane scroll = new JScrollPane(table);
-            // Set here as well as by the table itself, so a table that is drawn without a window has its headings.
-            scroll.setColumnHeaderView(table.getTableHeader());
             add(scroll, BorderLayout.CENTER);
             add(south, BorderLayout.SOUTH);
 
@@ -673,6 +671,11 @@ public final class FolderTable extends JDialog {
                 setText(shown(value));
             }
         }
+    }
+
+    /** A table drawn without a window is given its headings here; in a window the table sets them itself. */
+    static void headingsWithoutWindow(Content content) {
+        content.scroll.setColumnHeaderView(content.table.getTableHeader());
     }
 
     /** The Columns menu of a table made by {@link BookmarksPanel#tableForStudy}, for photographs and studies. */

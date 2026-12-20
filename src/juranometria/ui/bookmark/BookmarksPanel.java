@@ -496,6 +496,7 @@ public final class BookmarksPanel extends JPanel {
     public JComponent tableForStudy(String folderId, String chosenId) {
         FolderTable.Content content = new FolderTable.Content(said, library, folderId, tableSource(), nameOf,
                 links, new FolderTable.Settings());
+        FolderTable.headingsWithoutWindow(content);
         if (chosenId != null) {
             content.select(chosenId);
         }
