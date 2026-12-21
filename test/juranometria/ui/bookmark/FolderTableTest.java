@@ -2,6 +2,7 @@ package juranometria.ui.bookmark;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dialog;
 import java.net.URI;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -347,6 +348,31 @@ class FolderTableTest {
             c.open.doClick();
             assertEquals(List.of("Crescent, first light"), opened);
             assertEquals("Opened.", c.message.getAccessibleContext().getAccessibleName());
+        });
+    }
+
+    /**
+     * Found by hand on the #758 candidate: with Edit Folder open, coming back to the application by a click on
+     * the table put the table in front of the dialog that blocked it, and nothing answered. The window order
+     * itself is checked by hand (docs/manual-tests/758-folder-table.md); this holds the setting.
+     */
+    @Test
+    void aBlockingDialogNeverBlocksTheTable() {
+        assertEquals(Dialog.ModalExclusionType.APPLICATION_EXCLUDE, FolderTable.BESIDE_DIALOGS);
+    }
+
+    @Test
+    void whileADialogBlocksTheApplicationTheTableLeavesTheChartAlone() throws Exception {
+        onEdt(() -> {
+            FolderTable.Content c = table(panel(), imaging, new FolderTable.Settings());
+            c.select(crescent);
+            c.yields = () -> true;
+            c.openChosen();
+            assertTrue(opened.isEmpty(), "the chart under an open dialog is not moved");
+
+            c.yields = () -> false;
+            c.openChosen();
+            assertEquals(List.of("Crescent, first light"), opened);
         });
     }
 

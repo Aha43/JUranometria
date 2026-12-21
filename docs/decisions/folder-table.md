@@ -78,11 +78,24 @@ with every word it says and the *Columns…* menu listed beneath it.
   column order are not kept.
 - **A folder that goes away:** the open table says the folder is no longer
   in the library and empties; it does not close itself.
+- **Blocking dialogs:** the table is never blocked by one (*Edit Folder*,
+  *Edit Bookmark*, a question). Found by hand on the first candidate: with
+  *Edit Folder* open, leaving the application and coming back by a click
+  on the table put the table in front of the dialog that blocked it, and
+  nothing answered until the table was dragged aside. macOS raises a
+  blocked window on such a click and tells the application nothing, so the
+  order cannot be put right afterwards. The table only reads, so it stays
+  in use and follows what the dialog saves. Its one act on the chart
+  yields: while a blocking dialog is open, *Open* brings that dialog
+  forward and leaves the chart alone. *Open {field}* and copying still
+  work. The order of the windows is checked by hand, in step 11 of
+  the hands-on checklist; the tests hold the setting and the yielding.
 
 Held by `FolderTableTest` (rows and order, columns and the menu, same-named
 fields, the library root, sorting with blanks last both ways, selection
 opening nothing, link and Open as separate acts, kept values, copying,
-following the library, session settings and restoring) and by the packaged
+following the library, session settings and restoring, staying in use
+beside a blocking dialog and leaving the chart alone then) and by the packaged
 journey *folder table OK* in `PackagedAcceptanceMain`, which also checks
 that the library document is byte for byte unchanged.
 

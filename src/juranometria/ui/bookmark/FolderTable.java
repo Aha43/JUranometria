@@ -2,6 +2,7 @@ package juranometria.ui.bookmark;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Toolkit;
@@ -21,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -97,8 +99,15 @@ public final class FolderTable extends JDialog {
         SortOrder order = SortOrder.DESCENDING;
     }
 
+    /** How the table window stands to blocking dialogs: outside them. */
+    static final ModalExclusionType BESIDE_DIALOGS = ModalExclusionType.APPLICATION_EXCLUDE;
+
     private FolderTable(Window owner, InterfaceText said, Content content) {
         super(owner, content.title(), ModalityType.MODELESS);
+        // A blocking dialog never blocks the table. A blocked window can still be brought in front of the
+        // dialog that blocks it, by coming back to the application with a click on it, and nothing then
+        // answers; the table only reads, so it stays in use, and its one action on the chart yields.
+        setModalExclusionType(BESIDE_DIALOGS);
         getAccessibleContext().setAccessibleName(content.title());
         getAccessibleContext().setAccessibleDescription(said.say("bookmark.table.explain"));
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -117,6 +126,17 @@ public final class FolderTable extends JDialog {
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
         setSize(Math.min(getWidth(), screen.width - 80), Math.min(getHeight(), screen.height - 120));
         setLocationRelativeTo(owner);
+    }
+
+    /** Brings an open blocking dialog forward; false when there is none. */
+    private static boolean raisedTheBlockingDialog() {
+        for (Window w : Window.getWindows()) {
+            if (w instanceof Dialog d && d.isShowing() && d.isModal()) {
+                d.toFront();
+                return true;
+            }
+        }
+        return false;
     }
 
     static void open(Window owner, InterfaceText said, BookmarkLibrary library, String folderId,
@@ -151,6 +171,8 @@ public final class FolderTable extends JDialog {
         private final BookmarkLibrary library;
         private final String folderId;
         private final Source source;
+        /** Whether a blocking dialog is open; it is then brought forward and the chart is left alone. */
+        BooleanSupplier yields = FolderTable::raisedTheBlockingDialog;
         private final Function<Subject, String> nameOf;
         private final Links links;
         private final Settings settings;
@@ -491,6 +513,9 @@ public final class FolderTable extends JDialog {
 
         /** Opens the chosen bookmark on the chart: the one act here that moves it (T-6). */
         void openChosen() {
+            if (yields.getAsBoolean()) {
+                return;
+            }
             chosen().ifPresent(r -> say(source.open(r.bookmark())));
         }
 
