@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#758](https://github.com/Aha43/JUranometria/issues/758), road [#750](https://github.com/Aha43/JUranometria/issues/750); design and rulings in [folder-table.md](../decisions/folder-table.md)  
-**Build under test:** unqualified candidate, branch `feature/758-folder-table`, commit `334c4749` (later commits change this checklist only). On the Mac: `~/juranometria-runs/j757/build/app-image/JUranometria.app`. Its *About* shows 7.2.0, because the version is not raised before the release.
+**Build under test:** unqualified candidate, branch `feature/758-folder-table`, commit `3d212d2d` (later commits change this checklist only). It replaces the first candidate, `334c4749`, on which the hidden dialog of step 11 was found by hand on 2026-12-21; steps 1 to 10 are otherwise unchanged by that fix. On the Mac: `~/juranometria-runs/j757/build/app-image/JUranometria.app`. Its *About* shows 7.2.0, because the version is not raised before the release.
 
 **Use a test library, not your own.** The command below keeps the test's bookmarks in a folder of their own, `~/juranometria-table-test`, which starts with a small imaging library made for this test. Your real bookmarks are not read or changed.
 
@@ -126,6 +126,20 @@ Words I was least sure of, for a yes or a better word: *Tiden gjelder* (for *Tim
 ## 10. The dark theme
 
 - [ ] The table, its details and the *Columns…* menu are readable in the dark theme, with nothing clipped.
+
+**Observation:**
+
+
+## 11. A dialog while the table is open
+
+On the first candidate, *Edit Folder* could end up hidden behind the table, and nothing answered until the table was dragged aside. Keep the *Imaging* table open, placed so that it covers the middle of the Controller.
+
+- [ ] On the Bookmarks tab, select *Imaging* and press *Edit…*: *Edit Folder* opens in front of the table.
+- [ ] Switch to another application, then come back by clicking on a row of the table: the table comes forward and still answers (rows can be chosen, a heading sorts, the window can be moved or closed).
+- [ ] With *Edit Folder* still open, choose a row and press *Open* in the table: *Edit Folder* comes forward and the chart does not move.
+- [ ] Click on the Controller: *Edit Folder* comes forward.
+- [ ] Change a field name in *Edit Folder* and save: the table's heading follows.
+- [ ] With no dialog open, *Open* in the table opens the bookmark on the chart as before.
 
 **Observation:**
 
