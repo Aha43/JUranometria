@@ -90,6 +90,10 @@ public final class BookmarksPanel extends JPanel {
     final JButton up;
     final JButton down;
     final JButton libraryMenu;
+    /** Opens the chosen folder's bookmarks as a table (#758). */
+    final JButton table;
+    /** What a reader arranged in each folder's table, while the application runs. */
+    private final java.util.Map<String, FolderTable.Settings> tableSettings = new java.util.HashMap<>();
     private final JPanel body;
     private final JPanel unavailable;
     private final JPanel south;
@@ -146,6 +150,7 @@ public final class BookmarksPanel extends JPanel {
         up = button("bookmark.up", () -> shift(-1));
         down = button("bookmark.down", () -> shift(1));
         libraryMenu = button("bookmark.library", this::showLibraryMenu);
+        table = button("bookmark.table", this::showTable);
         JPanel actions = new JPanel(new GridLayout(3, 1, 0, 4));
         JPanel first = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
         first.add(open);
@@ -159,6 +164,7 @@ public final class BookmarksPanel extends JPanel {
         // Controller's narrow width never hides them.
         JPanel third = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
         third.add(libraryMenu);
+        third.add(table);
         actions.add(first);
         actions.add(second);
         actions.add(third);
@@ -436,6 +442,7 @@ public final class BookmarksPanel extends JPanel {
         delete.setEnabled(available && chosen.isPresent());
         newFolder.setEnabled(available);
         libraryMenu.setEnabled(available);
+        table.setEnabled(available && tableFolder().isPresent());
         up.setEnabled(available && chosen.isPresent());
         down.setEnabled(available && chosen.isPresent());
         details.setText(chosen.map(this::describe).orElse(said.say("bookmark.details.none")));
@@ -445,6 +452,66 @@ public final class BookmarksPanel extends JPanel {
 
     /** How a link is opened: the system's browser, or a test's record. */
     Links links = Links.system();
+
+    /** The folder a table would open for: the chosen folder, or the library itself when its root is chosen. */
+    Optional<String> tableFolder() {
+        TreePath path = tree.getSelectionPath();
+        if (path == null) {
+            return Optional.empty();
+        }
+        if (path.getPathCount() == 1) {
+            return Optional.of(BookmarkLibrary.ROOT);
+        }
+        return chosen().filter(Node.Folder.class::isInstance).map(Node::id);
+    }
+
+    /** The table's view of this tab: the same details, links and Open. */
+    FolderTable.Source tableSource() {
+        return new FolderTable.Source() {
+            @Override
+            public String describe(Node node) {
+                return BookmarksPanel.this.describe(node);
+            }
+
+            @Override
+            public List<FolderTable.Link> links(Node.Bookmark bookmark) {
+                return entered(bookmark).stream()
+                        .filter(e -> e.link() && Links.address(e.value()).isPresent())
+                        .map(e -> new FolderTable.Link(e.named(), e.value())).toList();
+            }
+
+            @Override
+            public String open(Node.Bookmark bookmark) {
+                return reportWords(host.open(bookmark));
+            }
+        };
+    }
+
+    /** What a reader arranged in a folder's table this session. */
+    FolderTable.Settings tableSettings(String folderId) {
+        return tableSettings.computeIfAbsent(folderId, id -> new FolderTable.Settings());
+    }
+
+    /** A folder's table with a row chosen, for photographs and studies; it follows the library until the process ends. */
+    public JComponent tableForStudy(String folderId, String chosenId) {
+        FolderTable.Content content = new FolderTable.Content(said, library, folderId, tableSource(), nameOf,
+                links, new FolderTable.Settings());
+        FolderTable.headingsWithoutWindow(content);
+        if (chosenId != null) {
+            content.select(chosenId);
+        }
+        return content;
+    }
+
+    /** The folder editor's content, for photographs and studies. */
+    public static JComponent folderEditorForStudy(InterfaceText said, BookmarkLibrary library, Node.Folder folder) {
+        return new FolderDialog.Content(said, library, folder);
+    }
+
+    private void showTable() {
+        tableFolder().ifPresent(folderId -> FolderTable.open(SwingUtilities.getWindowAncestor(this), said,
+                library, folderId, tableSource(), nameOf, links, tableSettings(folderId)));
+    }
 
     private void showLinks(Node chosen) {
         linkRow.removeAll();

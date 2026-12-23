@@ -8783,6 +8783,7 @@ public final class PackagedAcceptanceMain {
         exportJourney(navigation);
         exportOnPaperJourney();
         bookmarkFieldsJourney();
+        folderTableJourney();
     }
 
     /**
@@ -8875,6 +8876,131 @@ public final class PackagedAcceptanceMain {
                     + " field, then 2; link, exposure and filter read back,"
                     + " kept with their labels when the folder went, and"
                     + " restored byte for byte; no link opened)");
+        } finally {
+            try (var files = java.nio.file.Files.walk(folder)) {
+                for (java.nio.file.Path p : files.sorted(
+                        java.util.Comparator.reverseOrder()).toList()) {
+                    java.nio.file.Files.deleteIfExists(p);
+                }
+            }
+        }
+    }
+
+    /**
+     * The folder table (Sprint 64, issue #758, ruled on #757), over the
+     * library as the application opens it, in a folder of its own: every
+     * bookmark of the folder and the folders inside it is a row, newest
+     * saved time first and the untimed last; the folder's fields are
+     * columns and an inner folder's field is not until asked for; the
+     * time is shown to the minute; and making the table, choosing a row
+     * and reading what it would copy open nothing and leave the document
+     * byte for byte as it was.
+     */
+    private static void folderTableJourney() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Files.createTempDirectory(
+                "juranometria-table-acceptance");
+        try {
+            juranometria.bookmark.BookmarkLibrary library =
+                    juranometria.bookmark.DocumentBookmarkLibrary.open(
+                            folder, AppInfo.version());
+            String root = juranometria.bookmark.BookmarkLibrary.ROOT;
+            String imaging = library.addFolder(root, 0, "Imaging");
+            library.updateFolder(imaging, "Imaging", root, java.util.List.of(
+                    new juranometria.bookmark.BookmarkLibrary.FieldDraft(
+                            java.util.Optional.empty(), "Exposure", "text")));
+            String mosaics = library.addFolder(imaging, 0, "Mosaics");
+            library.updateFolder(mosaics, "Mosaics", imaging,
+                    java.util.List.of(new juranometria.bookmark
+                            .BookmarkLibrary.FieldDraft(
+                                    java.util.Optional.empty(), "Panel",
+                                    "text")));
+            String exposure = fieldsOf(library, imaging).get(0).id();
+            String panel = fieldsOf(library, mosaics).get(0).id();
+            String[][] wanted = {
+                    {imaging, "Andromeda", "2026-11-02T20:56:10Z", "240"},
+                    {mosaics, "Veil", "2026-10-18T21:05:00Z", "90"},
+                    {imaging, "Heart", null, ""},
+                    {imaging, "Triangulum", "2026-12-12T18:40:50Z", "20"}};
+            String chosen = null;
+            for (String[] w : wanted) {
+                java.util.List<juranometria.bookmark.FieldValue> values =
+                        new java.util.ArrayList<>();
+                if (!w[3].isEmpty()) {
+                    values.add(new juranometria.bookmark.FieldValue(
+                            exposure, w[3]));
+                }
+                if (w[0].equals(mosaics)) {
+                    values.add(new juranometria.bookmark.FieldValue(panel,
+                            "1 of 4"));
+                }
+                chosen = library.add(w[0], Integer.MAX_VALUE,
+                        new juranometria.bookmark.BookmarkLibrary.Draft(w[1],
+                                new juranometria.bookmark.SavedView(10.7,
+                                        41.3, 8),
+                                java.util.List.of(),
+                                java.util.Optional.empty(),
+                                w[2] == null ? java.util.Optional.empty()
+                                        : java.util.Optional.of(
+                                                new juranometria.bookmark
+                                                        .ChartTime(
+                                                        java.time.Instant
+                                                                .parse(w[2]),
+                                                        juranometria.bookmark
+                                                                .ChartTime
+                                                                .Purpose
+                                                                .OBSERVATION)),
+                                java.util.Optional.empty(),
+                                java.util.Optional.empty(), values));
+            }
+            String before = java.nio.file.Files.readString(
+                    folder.resolve("bookmarks.json"));
+            java.util.List<String> opened = new java.util.ArrayList<>();
+            String[] copied = new String[1];
+            String row = chosen;
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                juranometria.ui.bookmark.BookmarksPanel tab =
+                        new juranometria.ui.bookmark.BookmarksPanel(
+                                juranometria.ui.language.InterfaceText
+                                        .forLanguage("en"), library,
+                                new juranometria.ui.bookmark.BookmarksPanel
+                                        .Host() {
+                                    @Override
+                                    public juranometria.ui.bookmark
+                                            .BookmarkOpener.Report open(
+                                            juranometria.bookmark.Node
+                                                    .Bookmark bookmark) {
+                                        opened.add(bookmark.title());
+                                        throw new IllegalStateException(
+                                                "a row opens nothing");
+                                    }
+
+                                    @Override
+                                    public juranometria.ui.bookmark
+                                            .BookmarkCapture.Proposal now() {
+                                        throw new IllegalStateException();
+                                    }
+                                }, juranometria.bookmark.Subject::id);
+                copied[0] = juranometria.ui.bookmark.FolderTable
+                        .textForStudy(tab.tableForStudy(imaging, row));
+            });
+            String expected = "Title\tTime (UTC)\tTime is\tFolder"
+                    + "\tMain object\tExposure\n"
+                    + "Triangulum\t2026-12-12 18:40\tObservation\t\t\t20\n"
+                    + "Andromeda\t2026-11-02 20:56\tObservation\t\t\t240\n"
+                    + "Veil\t2026-10-18 21:05\tObservation\tMosaics\t\t90\n"
+                    + "Heart\t\t\t\t\t\n";
+            require(expected.equals(copied[0]),
+                    "the folder table shows the subtree, newest first,"
+                            + " untimed last: " + copied[0]);
+            require(opened.isEmpty(), "choosing a row opens nothing");
+            require(java.nio.file.Files.readString(
+                            folder.resolve("bookmarks.json")).equals(before),
+                    "the table leaves the library as it was");
+            System.out.println("folder table OK (four rows across the"
+                    + " subtree, newest first and the untimed last; the"
+                    + " folder's field a column and the inner folder's not;"
+                    + " nothing opened, the library byte for byte as it"
+                    + " was)");
         } finally {
             try (var files = java.nio.file.Files.walk(folder)) {
                 for (java.nio.file.Path p : files.sorted(
