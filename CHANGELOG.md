@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [7.3.0] - 2026-12-24
+
 **A folder's bookmarks as a table (#758).** Select a folder on the
 Bookmarks tab and press *Table…*: a window lists every bookmark in the
 folder and the folders inside it, one to a row, newest first, with the
