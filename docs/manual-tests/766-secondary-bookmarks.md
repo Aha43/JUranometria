@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#766](https://github.com/Aha43/JUranometria/issues/766), road [#750](https://github.com/Aha43/JUranometria/issues/750); design and rulings in [secondary-bookmarks.md](../decisions/secondary-bookmarks.md)  
-**Build under test:** unqualified candidate, branch `feature/766-secondary-bookmarks`, commit `CANDIDATE-COMMIT` (later commits change this checklist only). On the Mac: `~/juranometria-runs/j765/build/app-image/JUranometria.app`. Its *About* shows 7.3.0, because the version is not raised before the release.
+**Build under test:** unqualified candidate, branch `feature/766-secondary-bookmarks`, commit `ff49734c` (later commits change this checklist only). On the Mac: `~/juranometria-runs/j765/build/app-image/JUranometria.app`. Its *About* shows 7.3.0, because the version is not raised before the release.
 
 **Use a test library, not your own.** The command below keeps the test's bookmarks in a folder of their own, `~/juranometria-objects-test`, which starts with a small library made for this test. Your real bookmarks are not read or changed.
 
