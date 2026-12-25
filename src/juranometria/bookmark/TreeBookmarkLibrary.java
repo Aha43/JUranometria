@@ -67,10 +67,10 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     @Override
     public void update(String bookmarkId, Draft draft) throws IOException {
         change(LibraryEdits.replace(available(), bookmarkId, old -> {
-            if (!(old instanceof Node.Bookmark)) {
+            if (!(old instanceof Node.Bookmark was)) {
                 throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
             }
-            return bookmark(bookmarkId, draft);
+            return bookmark(bookmarkId, draft).withObjects(was.objects());
         }));
     }
 
@@ -78,10 +78,10 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     public void updateAndMove(String bookmarkId, Draft draft, String parentId) throws IOException {
         Library library = available();
         Library next = LibraryEdits.replace(library, bookmarkId, old -> {
-            if (!(old instanceof Node.Bookmark)) {
+            if (!(old instanceof Node.Bookmark was)) {
                 throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
             }
-            return bookmark(bookmarkId, draft);
+            return bookmark(bookmarkId, draft).withObjects(was.objects());
         });
         if (!parentId.equals(parentOf(library, bookmarkId))) {
             next = LibraryEdits.move(next, bookmarkId, parentId, Integer.MAX_VALUE);
@@ -171,6 +171,55 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
             throw new IllegalArgumentException("a folder is removed with removeFolder and a choice");
         }
         change(LibraryEdits.remove(library, id));
+    }
+
+    @Override
+    public String addObject(String observationId, int position, ObjectDraft draft) throws IOException {
+        String id = ids.get();
+        change(LibraryEdits.replace(available(), observationId, old -> {
+            if (!(old instanceof Node.Bookmark b) || !b.canHoldObjects()) {
+                throw new IllegalArgumentException(
+                        "only a bookmark with an observation time and a place holds objects");
+            }
+            List<ObservedObject> next = new ArrayList<>(b.objects());
+            next.add(Math.max(0, Math.min(position, next.size())), object(id, draft));
+            return b.withObjects(next);
+        }));
+        return id;
+    }
+
+    @Override
+    public void updateObject(String objectId, ObjectDraft draft) throws IOException {
+        objects(objectId, (list, at) -> list.set(at, object(objectId, draft)));
+    }
+
+    @Override
+    public void moveObject(String objectId, int position) throws IOException {
+        objects(objectId, (list, at) -> {
+            ObservedObject moved = list.remove((int) at);
+            list.add(Math.max(0, Math.min(position, list.size())), moved);
+        });
+    }
+
+    @Override
+    public void removeObject(String objectId) throws IOException {
+        objects(objectId, (list, at) -> list.remove((int) at));
+    }
+
+    /** One change to the objects of the observation holding this object. */
+    private void objects(String objectId, java.util.function.BiConsumer<List<ObservedObject>, Integer> edit)
+            throws IOException {
+        Library library = available();
+        Library.Held held = library.object(objectId).orElseThrow(
+                () -> new IllegalArgumentException("no object " + objectId + " in the library"));
+        List<ObservedObject> next = new ArrayList<>(held.observation().objects());
+        edit.accept(next, next.indexOf(held.object()));
+        change(LibraryEdits.replace(library, held.observation().id(),
+                old -> ((Node.Bookmark) old).withObjects(next)));
+    }
+
+    private static ObservedObject object(String id, ObjectDraft d) {
+        return new ObservedObject(id, d.title(), d.view(), d.target(), d.note(), d.values());
     }
 
     @Override

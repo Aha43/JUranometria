@@ -1,32 +1,156 @@
-# Secondary-object bookmarks — proposal for the owner's rulings (#765)
+# Secondary-object bookmarks (#765, built in #766)
 
-**Status:** proposal, not ruled. Road [#750](https://github.com/Aha43/JUranometria/issues/750), Sprint 65.
-Study only: no production code changed. The pictures are a mock-up, drawn
-by a throwaway program. The folders, the fields, the observations and the
-inherited fields come from the real `Library`, `Node` and `FolderFields`
-classes of main `9c1776c6`. A bookmark cannot hold anything under it in
-that model, so the secondary objects are the mock program's own record,
-held beside the library. Every window, word and button is a proposal.
+**Status:** ruled by the owner on 2026-12-25 (recorded on
+[#765](https://github.com/Aha43/JUranometria/issues/765)); built in
+[#766](https://github.com/Aha43/JUranometria/issues/766). Road
+[#750](https://github.com/Aha43/JUranometria/issues/750), Sprint 65.
 
-The owner gave no starting assumptions for this sprint. Each section says
-what is proposed and section 9 lists the rulings asked, with the options.
+One frame, several things in it worth finding again. An observation - a
+bookmark with an observation time and a place - can hold **objects**: each
+has its own title, view, note and field values, and optionally the object it
+is. An object has no time and no place; it is read at its observation's.
 
-## 1. What the model holds today
+## 1. Rulings
 
-- **A bookmark is a leaf.** Only a folder has children.
-- **A bookmark already holds several subjects**, one of them the primary.
-  Opening it selects them. A subject is an identity and nothing else: it
-  has no title, no note, no view and no field values of its own.
-- **There is no image in the model.** An image is the value of a Link
-  field (`http` or `https`) that a folder defines.
-- **The time belongs to the bookmark**, with its purpose: an observation
-  or an event. So does the place.
-- **The format is version 1, or version 2 once a library holds a field.**
-  An older JUranometria refuses a newer version whole and leaves it
-  untouched; inside a version it reads, a record with a member it does not
-  know is kept exactly and shown as needing attention.
+| | ruled | in the owner's words |
+|---|---|---|
+| S-1 | Only a bookmark with an observation time **and a saved place** holds objects. It keeps both while it holds any. | "require a saved place as well as an observation time before adding the first object. A child should reopen at the observation's actual time and place." |
+| S-2 | The target is optional. | "Keep the optional target so a saved view can mark something outside the atlas catalogue." |
+| S-3 | An object keeps its own view, the chart's when it is added. | accepted as proposed |
+| S-4 | A field the object has no text for shows the observation's. An object cannot say "empty here". | accepted as proposed |
+| S-5 | The folder table keeps one row per observation. A session-only *Show objects* option gives the objects rows of their own, with the *In observation* column. | "keep the existing folder table as the default, with one row per observation. Add a session-only "Show objects" option. When enabled, show the object rows and the "In observation" column." |
+| S-6 | In the default time sort an observation's objects are directly beneath it, in their stored order. | "In the default time sort, put each observation's objects directly beneath it in their stored order. Show what happens when the reader sorts another column." |
+| S-7 | One level. Objects follow their observation. Deleting an observation says that it and its N objects are deleted together. No moving an object to another observation. | "Keep the one-level limit. For parent deletion, explicitly say that the observation and its N objects will be deleted together." |
+| S-8 | An object opens at the observation's time and place, in its own view, with only its target selected. Edits of the observation's time, place or image link are seen when its objects open. | "Check that editing the parent's time, place or image link is reflected when opening its objects." |
+| S-9 | Format version 3, from the first object, kept after the last is removed. | "upgrade to v3 with the first object and retain v3 after the last object is removed. Verify that the published 7.2.0 app refuses the v3 library and leaves it untouched. Record the 7.3.0 result separately once that build can be tested. Check export and restore, and document how to go back using a pre-upgrade export." |
+| S-10 | The interface word is *Object*. | accepted as proposed |
 
-## 2. The example
+On S-9 the owner added: "It follows the folder-fields decision: an older
+JUranometria should clearly refuse a library it can't fully represent. The
+published builds should prove that refusal and file preservation before we
+claim them."
+
+Not in this sprint: more than one level, an image stored or shown by the
+atlas, moving an object between observations or out into a folder, editing
+in the table, table export.
+
+## 2. As built
+
+**The model.** `Node.Bookmark` gains `objects`, a list of `ObservedObject`
+(id, title, view, optional target, optional note, values) in the reader's
+order. A bookmark that holds objects must have an observation time and a
+place; the record refuses to exist otherwise, so no edit can leave objects
+without them. `ObservedObject.opening(observation)` is the object as the
+chart opens it and the table lists it: the observation's time and place, the
+object's own view, its target as the one subject and main object, and the
+values it shows. Nothing of the observation is copied into the object, so an
+edit of the observation is seen by its objects at once.
+
+**On the Bookmarks tab.** An observation that holds objects opens in the
+tree like a folder and keeps its bookmark icon and its ◷. *Add Object…* is
+enabled for a chosen bookmark with an observation time and a place, and says
+why not otherwise. *Open*, *Edit…*, *Delete…* and the two arrows act on a
+chosen object: the arrows move it among the objects of its own observation.
+An object's details name its observation and mark every line taken from it:
+the time, the place, and each field the object has no text of its own for.
+*Open {field}* under an object opens the observation's link where the object
+has none of its own.
+
+**Add Object… and Edit.** The observation, its time and its place are stated
+and cannot be changed. *Object* offers the objects selected on the chart,
+the lead first, and *None: marked by its view alone*. The title is proposed
+from the chosen object and never replaces one the reader typed. The view is
+the chart's on adding; on editing the saved view stays unless *Use the
+current view instead* is ticked. A field left empty shows the observation's
+text in grey and stores nothing. When the library is still format 1 or 2 the
+dialog says, before the first object is saved, that the library can then no
+longer be opened by JUranometria 7.3 or earlier.
+
+**Editing the observation.** While it holds objects, *Include chart time*,
+*Observation time* and *Include place* are ticked and held, with the reason.
+The instant can be corrected. One box was added so that the place can be
+corrected too, which the editor had no way to do for any bookmark: *Use the
+chart's place instead*, offered only for an observation that holds objects.
+
+**Deleting.** An object: *Delete the object {title} from the observation
+{title}?* An observation that holds objects: *Delete the observation {title}
+and the N objects bookmarked in it? They are deleted together.*, confirmed
+with *Delete the observation and its objects*.
+
+**In the folder table.** As in 7.3.0 until *Show objects* is ticked, beside
+*Columns…*. Ticked, each object is a row beneath its observation and *In
+observation* is the second column, after *Title* (drawn first in the study;
+*Title* stays first because it is the one column that cannot be hidden). An
+object's row shows the observation's time, the object's target under *Main
+object*, and for each field the text the details show. The heading counts
+both: *3 bookmarks and 2 objects inside observations*. Sorted by another
+column, an object is a row among the others and *In observation* says where
+it belongs; rows that compare equal keep the first order, so with the time
+sorted either way an observation is still followed by its own objects. The
+choice lasts for the session, with the folder's other table choices.
+
+## 3. The format, older versions and the way back
+
+A bookmark gains one optional member, `objects`:
+
+```json
+"objects": [
+  { "id": "…", "title": "The little galaxy",
+    "view": { "ra": 250.08, "dec": 36.83, "field": 1 },
+    "target": { "kind": "deep-sky", "id": "NGC 6207" },
+    "note": "Edge-on, easy",
+    "values": [ { "id": "…", "value": "spindle" } ] } ]
+```
+
+An object has no `time` and no `place`. Its `id` is one of the library's
+ids. `target`, `note` and `values` are written only when present.
+
+A library becomes **version 3** in the change that first adds an object and
+stays version 3 after the last one is removed. A library that has never held
+an object is written exactly as before, byte for byte. In a version 1 or 2
+document `objects` is an unknown member, as it always was: the bookmark is
+kept exactly and shown as needing attention. A version 3 bookmark whose
+objects could not be shown - no observation time, or no place - is kept
+whole in the same way.
+
+**Older versions.** Measured on 2026-12-25 with the published 7.2.0 for
+macOS arm64 (the release's own zip, its checksum verified) and a version 3
+library written by this build: an observation with two objects, in a folder
+with fields.
+
+- 7.2.0 reports the library as written by a newer version, shows none of it
+  and accepts no change to it. Restoring from a version 3 export is refused
+  with "the file was written by a newer JUranometria (bookmark format
+  version 3)".
+- The file is left untouched: the same bytes after 7.2.0's own library code
+  opened it and was asked to change it, and after the published application
+  ran on that folder and was stopped. Nothing was added to the folder.
+- The same 7.2.0 opens the same library without objects, in version 2, and
+  changes it as before.
+
+Not looked at in that measurement: the words on 7.2.0's Bookmarks tab; the
+hands-on checklist has a step for them. **7.3.0 is not measured**: no
+published 7.3.0 build exists yet. Its result is recorded here separately
+once one can be tested.
+
+**The way back.** Export the library (*Library ▸ Export Bookmarks…*) before
+adding the first object; the dialog's notice is the moment to do it. That
+file is the library in its earlier format. *Library ▸ Restore from File…*
+with it puts the library back as it was, version included, and keeps the
+version 3 library beside it as `bookmarks-before-restore-….json`. Objects
+added after the export are not in it. An export made after the first object
+is version 3 and is refused by an older JUranometria like the library
+itself.
+
+## 4. The study the rulings were made on
+
+The pictures below are the mock-up the rulings were made on, drawn by a
+throwaway program before anything was built. Where a ruling differs from
+what is drawn, section 1 and section 2 are what was built: the table shows
+objects only with *Show objects* ticked, and *In observation* is the second
+column.
+
+### The example
 
 *Imaging* defines **Image link**, **Exposure** and **Filter**. Inside it,
 *Galaxy season 2027* defines **Notes on object**. Two wide-field
@@ -34,7 +158,7 @@ observations hold objects: *Markarian's Chain, wide field* holds three and
 *Leo Triplet* holds two. Three ordinary bookmarks stand beside them: an
 observation, an event and one with no time.
 
-## 3. What a secondary object is
+### What a secondary object is
 
 One frame, several things in it worth finding again. The observation is
 the bookmark there is today: the frame's view, time, place, image link and
@@ -57,7 +181,7 @@ observation opens still adds a subject, as today.
 
 One level: a secondary object holds nothing under it.
 
-## 4. On the Bookmarks tab
+### On the Bookmarks tab
 
 An observation with objects opens in the tree like a folder. It keeps its
 bookmark icon and its ◷.
@@ -89,7 +213,7 @@ whose time is an observation. If the reader later edits such a bookmark so
 that it no longer has an observation time, the edit is refused while it
 holds objects, with the reason. See S-1.
 
-## 5. Adding an object
+### Adding an object
 
 With the observation open on the chart, the reader selects the object,
 frames it, chooses the observation on the tab and presses *Add Object…*.
@@ -104,14 +228,14 @@ frames it, chooses the observation on the tab and presses *Add Object…*.
 - **Fields** are the ones in reach of the observation. An empty field
   shows the observation's value in grey and stores nothing.
 
-## 6. Opening an object
+### Opening an object
 
 *Open* sets the chart to the observation's time and place, shows the
 object's own view and selects its target. Nothing else of the observation
 is selected. If the target is no longer known to the atlas, the opener
 says so as it does for any subject today.
 
-## 7. In the folder table
+### In the folder table
 
 Each object is a row of its own.
 
@@ -137,95 +261,3 @@ their own: a reader can find every frame that holds M 87 by one click on
 *Open* on an object's row opens the object. *Copy Row* and *Copy Table*
 copy what is shown, the new column included.
 
-## 8. The format, and older versions
-
-Proposed stored form: an observation gains one optional member,
-`objects`, a list in the reader's order.
-
-```json
-{ "type": "bookmark", "id": "…", "title": "Markarian's Chain, wide field",
-  "view": { "ra": 186.5, "dec": 13, "field": 4 },
-  "subjects": [ { "kind": "deep-sky", "id": "NGC 4406" } ],
-  "primary": { "kind": "deep-sky", "id": "NGC 4406" },
-  "time": { "instant": "2027-03-09T22:14:00Z", "purpose": "observation" },
-  "place": { "latitude": 59.913, "longitude": 10.752 },
-  "values": [ { "field": "…", "value": "https://example.org/images/markarian-wide.jpg" } ],
-  "objects": [
-    { "id": "…", "title": "The Eyes",
-      "view": { "ra": 186.94, "dec": 13.01, "field": 0.5 },
-      "target": { "kind": "deep-sky", "id": "NGC 4438" },
-      "note": "Tidal tail just visible to the north.",
-      "values": [ { "field": "…", "value": "faint outer arms, needs more time" } ] } ] }
-```
-
-(The spelling of `place` and `values` above is illustrative; the build
-uses what version 2 writes.) An object has no `time` and no `place`.
-
-Two ways to carry it, and they differ in what 7.2.0 and 7.3.0 do:
-
-- **A. Version 3.** A library becomes version 3 in the write that first
-  adds an object, as a library became version 2 with its first field
-  (F-6). A library without objects stays what it is, byte for byte. An
-  older JUranometria then refuses the whole library and leaves it
-  untouched: nothing can be opened there until the newer version is
-  installed.
-- **B. An optional member in version 2**, as the whole-sky view was an
-  optional member in version 1. An older JUranometria keeps the library
-  usable; each observation that holds objects is kept exactly and shown as
-  needing attention, and cannot be opened there. Every other bookmark
-  works. A library with objects but no fields would have to become
-  version 2 for this.
-
-Neither loses anything. Not measured yet: both statements rest on reading
-the 7.3.0 code, not on running a published version against such a file.
-The build would measure the chosen one with the published 7.2.0.
-
-Export holds the objects; export then restore gives the identical
-document.
-
-## 9. Rulings asked
-
-- **S-1 Which bookmarks may hold objects.** (a) Only one whose time is an
-  observation; the time cannot then be removed or made an event while it
-  holds objects. (b) Any bookmark. Recommended: (a). It is what the road
-  says, and "the observation's time and place" always means something.
-- **S-2 The target.** (a) Required, and one the atlas knows: the chart's
-  selection. (b) Optional: an object the atlas does not hold is saved by
-  its view alone, and the table's *Main object* is empty for it.
-  Recommended: (b). A faint galaxy in a deep frame is exactly what a
-  reader will want to mark, and the atlas will not always hold it.
-- **S-3 The view.** Each object keeps its own view, taken from the chart
-  when it is added (as drawn), or has none and opens in the observation's
-  view with the target selected. Recommended: its own.
-- **S-4 Field values.** (a) The observation's value shows through where
-  the object has none, as drawn. (b) An object has only its own values.
-  (c) An object has none and always shows the observation's. Recommended:
-  (a). The image link is then shared without copying it, and an object can
-  still point at its own crop. One consequence to accept: an object cannot
-  say "empty here" for a field the observation has filled.
-- **S-5 The table.** (a) A row for each object, with *In observation*, as
-  drawn. (b) Objects only in the observation's details, the table as it is
-  in 7.3.0. (c) As (a), with a tick in *Columns…* to leave objects out.
-  Recommended: (a).
-- **S-6 The default order in the table.** An observation, then its objects
-  in the order of the tab, then the next row by time. Recommended as
-  drawn.
-- **S-7 Moving, copying and deleting.** Objects follow their observation;
-  deleting asks and names the count; no moving of an object between
-  observations and no turning it into an ordinary bookmark in this sprint.
-  Recommended.
-- **S-8 Opening.** The observation's time and place, the object's view,
-  the object's target selected and nothing else. Recommended.
-- **S-9 The format.** A (version 3) or B (an optional member in
-  version 2). Recommended: A. It follows F-6, and it does not leave an
-  older atlas showing a reader's best observations as records needing
-  attention. B is the gentler one for a reader who runs two versions.
-- **S-10 The word.** *Object* in the interface (*Add Object…*, *Objects
-  bookmarked in this observation*, *In observation*); "secondary-object
-  bookmark" stays a word of the road and the records. Recommended. The
-  Norwegian words come with the build's candidate, for review at the
-  hands-on checkpoint as in Sprint 64.
-
-Not in this sprint: more than one level, an image stored or shown by the
-atlas, moving an object between observations, editing in the table, table
-export.

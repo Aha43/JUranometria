@@ -28,7 +28,13 @@ public interface BookmarkLibrary {
     /** Adds a bookmark into a folder (or the root) at a position; returns its id. */
     String add(String parentId, int position, Draft draft) throws IOException;
 
-    /** Replaces a bookmark's content; its place in the tree is unchanged. */
+    /**
+     * Replaces a bookmark's content; its place in the tree is unchanged, and
+     * so are the objects it holds.
+     *
+     * @throws IllegalArgumentException if it holds objects and the draft has
+     *     no observation time or no place
+     */
     void update(String bookmarkId, Draft draft) throws IOException;
 
     /**
@@ -67,7 +73,33 @@ public interface BookmarkLibrary {
      */
     void move(String id, String newParentId, int position) throws IOException;
 
-    /** Removes a bookmark or a kept record. */
+    /**
+     * Adds an object inside an observation (#765), at a position among its
+     * objects; returns its id. The library becomes format 3 with the first.
+     *
+     * @throws IllegalArgumentException if the bookmark has no observation
+     *     time or no place
+     */
+    String addObject(String observationId, int position, ObjectDraft draft) throws IOException;
+
+    /** Replaces an object's content; its observation and its place among the objects are unchanged. */
+    void updateObject(String objectId, ObjectDraft draft) throws IOException;
+
+    /** Moves an object to a position among the objects of its own observation. */
+    void moveObject(String objectId, int position) throws IOException;
+
+    /** Removes one object from its observation. */
+    void removeObject(String objectId) throws IOException;
+
+    /** An object's content, as its editor produces it. */
+    record ObjectDraft(String title, SavedView view, Optional<Subject> target, Optional<String> note,
+                       java.util.List<FieldValue> values) {
+        public ObjectDraft {
+            values = java.util.List.copyOf(values);
+        }
+    }
+
+    /** Removes a bookmark, with the objects it holds, or a kept record. */
     void remove(String id) throws IOException;
 
     /** How a folder's removal treats what it holds (#497 ruling 5). */

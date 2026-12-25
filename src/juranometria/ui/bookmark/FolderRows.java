@@ -10,6 +10,7 @@ import juranometria.bookmark.ChartTime;
 import juranometria.bookmark.FieldDefinition;
 import juranometria.bookmark.Library;
 import juranometria.bookmark.Node;
+import juranometria.bookmark.ObservedObject;
 
 /**
  * What a folder's table lists (#757): every bookmark in the folder and in
@@ -22,10 +23,20 @@ final class FolderRows {
     private FolderRows() {
     }
 
-    /** One bookmark of the subtree; the path is empty for a bookmark directly in the opened folder. */
-    record Row(Node.Bookmark bookmark, String folderId, List<String> path) {
+    /**
+     * One row of the subtree; the path is empty for a bookmark directly in
+     * the opened folder. For an object inside an observation (#765) the
+     * bookmark is the object as it opens - the observation's time and place,
+     * its own view and target, the values it shows - and {@code held} says
+     * which object of which observation it is.
+     */
+    record Row(Node.Bookmark bookmark, String folderId, List<String> path, Optional<Library.Held> held) {
         Row {
             path = List.copyOf(path);
+        }
+
+        Row(Node.Bookmark bookmark, String folderId, List<String> path) {
+            this(bookmark, folderId, path, Optional.empty());
         }
     }
 
@@ -47,12 +58,37 @@ final class FolderRows {
 
     /** The rows in the table's first order: newest saved time first, untimed last, otherwise as the library has them. */
     static List<Row> rows(Library library, String folderId) {
+        return rows(library, folderId, false);
+    }
+
+    /**
+     * The rows, with or without the objects inside the observations (S-5):
+     * with them, each observation is followed by its objects in their stored
+     * order (S-6).
+     */
+    static List<Row> rows(Library library, String folderId, boolean objects) {
         List<Row> out = new ArrayList<>();
         children(library, folderId).ifPresent(children -> collect(children, folderId, List.of(), out));
         out.sort(Comparator.comparing((Row r) -> r.bookmark().time().isEmpty())
                 .thenComparing(r -> r.bookmark().time().map(ChartTime::instant).orElse(null),
                         Comparator.nullsLast(Comparator.reverseOrder())));
-        return out;
+        if (!objects) {
+            return out;
+        }
+        List<Row> all = new ArrayList<>();
+        for (Row r : out) {
+            all.add(r);
+            for (ObservedObject o : r.bookmark().objects()) {
+                all.add(new Row(o.opening(r.bookmark()), r.folderId(), r.path(),
+                        Optional.of(new Library.Held(r.bookmark(), o))));
+            }
+        }
+        return all;
+    }
+
+    /** How many objects the observations of the subtree hold. */
+    static int objects(Library library, String folderId) {
+        return rows(library, folderId).stream().mapToInt(r -> r.bookmark().objects().size()).sum();
     }
 
     private static void collect(List<Node> nodes, String folderId, List<String> path, List<Row> out) {
