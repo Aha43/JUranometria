@@ -19,6 +19,9 @@ these are original words written for this application.
 and *Edit* and *Details* where they now name the fields; and
 the words of the folder table (#758). Surfaces 5 to 7 and
 the Columns menu show them, over an imaging folder.
+The words for objects inside an observation (#766) are
+not reviewed either. Surfaces 8 to 12 show them, over one
+observation of M 13 that holds three objects.
 
 ## English (`en`)
 
@@ -37,6 +40,7 @@ the Columns menu show them, over an imaging folder.
 | button | Move down | Move down | Moves the chosen bookmark or folder one place later in its folder; nothing it holds changes. |
 | button | Library | Library | Opens the library menu: Export Bookmarks... writes every bookmark to a file you choose; Restore from File... replaces your bookmarks with an exported file, keeping the current ones. |
 | button | Table... | Table | Opens a window listing every bookmark in the chosen folder and the folders inside it, one to a row, newest first, with the folder's fields as columns. Choose Bookmarks itself for the whole library. |
+| button | Add Object... | Add an object to the observation | An object is added inside an observation: a bookmark that keeps an observation time and a place. Choose one, or edit a bookmark to include both. |
 
 ### Add Bookmark...
 
@@ -187,6 +191,7 @@ the Columns menu show them, over an imaging folder.
 | kind | shown | spoken as | explained as |
 |---|---|---|---|
 | label | Imaging: 4 bookmarks in this folder and the folders inside it | Imaging: 4 bookmarks in this folder and the folders inside it | — |
+| button | Show objects | Show the objects inside observations | Ticked, every object bookmarked inside an observation has a row of its own, under its observation when the table is sorted by time, and the column In observation names where it belongs. It lasts until you quit JUranometria. |
 | button | Columns... | Columns | Opens the list of columns: the table's own, this folder's fields, and the fields of the folders inside it. What you choose lasts until you quit JUranometria. |
 | table | Title · Time (UTC) · Time is · Folder · Main object · Image link · Exposure · Filter / NGC 6888 · 2026-12-12 18:40 · Observation · — · NGC 6888 · https://example.org/images/ngc-6888.jpg · 180 × 120 s · Hα + OIII / Veil, panel 1 of 4 · 2026-10-18 21:05 · Observation · Mosaics · NGC 6960 · — · 90 × 180 s · — / The Moon with Venus · 2026-08-16 05:44 · Event · — · moon · — · — · — / Orion's sword, to frame · — · — · — · — · — · — · none | Bookmarks of the folder | One row for each bookmark. Choosing a row shows its details below and never moves the chart; Enter or Open opens it. Click a heading to sort by that column, and again to turn the order; rows with nothing in the column stay last. |
 | label | 2 more fields are defined in folders inside this one. Columns... shows them. | 2 more fields are defined in folders inside this one. Columns... shows them. | — |
@@ -215,6 +220,143 @@ the Columns menu show them, over an imaging folder.
 | button | Filter | Filter | Ticked, the table shows the column Filter. |
 | button | Show the First Columns Again | Show the First Columns Again | Shows the columns the table opened with, newest first. |
 
+### The Bookmarks tab, on an object inside an observation
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| tree | Bookmarks · Imaging · M 13, wide field  ◷ · The little galaxy · IC 4617 · The propeller · Andromeda, wide  ◷ · Crescent, to frame | Your bookmarks | Your bookmarks and folders under Bookmarks. Choosing one shows its details without opening it; Enter or Open opens it, Delete asks before deleting. A clock marks a bookmark with a saved time; a warning sign marks a record this version cannot use. |
+| text | The little galaxy / In the observation: M 13, wide field / Object: NGC 6207 / View: centre 16h 43.1m, +36° 50′, field 1° / Observation time: 2027-05-14 22:30:00 UTC (the observation's) / Place: latitude 59.913°, longitude 10.752° east (the observation's) / Image link: https://example.org/images/m13-wide.jpg (the observation's) / Exposure: 60 × 120 s (the observation's) / Notes on object: spindle / Edge-on, easy. | Details of the chosen bookmark | What the chosen bookmark holds: its view, objects, time, place, fields and note. |
+| button | Open Image link | Open the link Image link in the browser | Hands the address to the browser of your system. JUranometria itself does not go online. |
+| label | — | — | — |
+| button | Open | Open the bookmark | Opens the chosen bookmark: its view, and its saved time and place if it has them; its main object is selected. Your chart options stay as they are. |
+| button | Edit... | Edit | Changes the chosen bookmark's title, folder, objects, main object, time, place, fields or note, or a folder's name, place and fields. |
+| button | Delete... | Delete | Deletes the chosen bookmark or folder after asking. Deleting a folder keeps what it holds unless you choose to delete that too. |
+| button | New Folder... | New folder | Makes a new folder in the chosen folder, or beside the chosen bookmark. |
+| button | Move up | Move up | Moves the chosen bookmark or folder one place earlier in its folder; nothing it holds changes. |
+| button | Move down | Move down | Moves the chosen bookmark or folder one place later in its folder; nothing it holds changes. |
+| button | Library | Library | Opens the library menu: Export Bookmarks... writes every bookmark to a file you choose; Restore from File... replaces your bookmarks with an exported file, keeping the current ones. |
+| button | Table... | Table | Opens a window listing every bookmark in the chosen folder and the folders inside it, one to a row, newest first, with the folder's fields as columns. Choose Bookmarks itself for the whole library. |
+| button | Add Object... | Add an object to the observation | An object is added inside an observation: a bookmark that keeps an observation time and a place. Choose one, or edit a bookmark to include both. |
+
+### Add Object..., the first in a library
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | In the observation | In the observation | — |
+| label | M 13, wide field | In the observation M 13, wide field | — |
+| label | Time and place | Time and place | — |
+| label | 2027-05-14 22:30:00 UTC, latitude 59.913°, longitude 10.752° east (the observation's) | Time and place 2027-05-14 22:30:00 UTC, latitude 59.913°, longitude 10.752° east (the observation's) | — |
+| label | Object | Object | — |
+| selector | Subject[kind=DEEP_SKY, id=NGC 6207] · Optional.empty | The object this is | The object selected when this opens, chosen from the chart's selection. None marks something the atlas does not hold by its view alone. |
+| button | — | — | Which selected object this is, or none |
+| label | View | View | — |
+| label | centre 16h 43.1m, +36° 50′, field 1° (the chart now) | View centre 16h 43.1m, +36° 50′, field 1° (the chart now) | — |
+| label | Title | Title | — |
+| field | NGC 6207 | Title of the object | The name the object is listed under, inside its observation. It is your text and is kept as you type it. |
+| label | Note | Note | — |
+| text | — | Note on the object | An optional note in your own words about this object, kept exactly as you write it. |
+| label | Fields. Left empty, a field shows the observation's text. | Fields. Left empty, a field shows the observation's text. | — |
+| label | Fields from Imaging | Fields from Imaging | — |
+| label | Image link | Image link | — |
+| field | — | Image link | Optional text for this object alone. Left empty, nothing is stored and the object shows the observation's text: https://example.org/images/m13-wide.jpg |
+| button | Open Link | Open the link Image link in the browser | Only an address beginning with https:// or http:// can be opened. The text is kept all the same. |
+| label | Exposure | Exposure | — |
+| field | — | Exposure | Optional text for this object alone. Left empty, nothing is stored and the object shows the observation's text: 60 × 120 s |
+| label | Notes on object | Notes on object | — |
+| field | — | Notes on object | Optional text for a field the folder Imaging defines, kept with this bookmark as you write it. |
+| label | <html><body style='width: 330px'>Once saved with an object inside an observation, this bookmark library can no longer be opened by JUranometria 7.3 or earlier.</body></html> | Once saved with an object inside an observation, this bookmark library can no longer be opened by JUranometria 7.3 or earlier. | — |
+| label | — | — | — |
+| button | Cancel | Cancel | Closes this window and leaves the observation as it was. |
+| button | Add | Save the object | Saves the object inside its observation and closes this window. |
+
+### Edit Object
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | In the observation | In the observation | — |
+| label | M 13, wide field | In the observation M 13, wide field | — |
+| label | Time and place | Time and place | — |
+| label | 2027-05-14 22:30:00 UTC, latitude 59.913°, longitude 10.752° east (the observation's) | Time and place 2027-05-14 22:30:00 UTC, latitude 59.913°, longitude 10.752° east (the observation's) | — |
+| label | Object | Object | — |
+| selector | Subject[kind=DEEP_SKY, id=NGC 6207] · Optional.empty | The object this is | The object selected when this opens, chosen from the chart's selection. None marks something the atlas does not hold by its view alone. |
+| button | — | — | Which selected object this is, or none |
+| label | View | View | — |
+| label | centre 16h 43.1m, +36° 50′, field 1° | View centre 16h 43.1m, +36° 50′, field 1° | — |
+| button | Use the current view instead: centre 16h 43.1m, +36° 50′, field 1° | Use the current view instead | Ticked, the object keeps the chart's present centre and field instead of the ones it was saved with. |
+| label | Title | Title | — |
+| field | The little galaxy | Title of the object | The name the object is listed under, inside its observation. It is your text and is kept as you type it. |
+| label | Note | Note | — |
+| text | Edge-on, easy. | Note on the object | An optional note in your own words about this object, kept exactly as you write it. |
+| label | Fields. Left empty, a field shows the observation's text. | Fields. Left empty, a field shows the observation's text. | — |
+| label | Fields from Imaging | Fields from Imaging | — |
+| label | Image link | Image link | — |
+| field | — | Image link | Optional text for this object alone. Left empty, nothing is stored and the object shows the observation's text: https://example.org/images/m13-wide.jpg |
+| button | Open Link | Open the link Image link in the browser | Only an address beginning with https:// or http:// can be opened. The text is kept all the same. |
+| label | Exposure | Exposure | — |
+| field | — | Exposure | Optional text for this object alone. Left empty, nothing is stored and the object shows the observation's text: 60 × 120 s |
+| label | Notes on object | Notes on object | — |
+| field | spindle | Notes on object | Optional text for a field the folder Imaging defines, kept with this bookmark as you write it. |
+| label | — | — | — |
+| button | Cancel | Cancel | Closes this window and leaves the observation as it was. |
+| button | Save | Save the object | Saves the object inside its observation and closes this window. |
+
+### Edit Bookmark, on an observation that holds objects
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Title | Title | — |
+| field | M 13, wide field | Bookmark title | The name the bookmark is listed under. It is your text and is kept as you type it. |
+| label | Folder | Folder | — |
+| selector | Bookmarks · Bookmarks ▸ Imaging | Folder | The folder the bookmark is added to, at its end; Bookmarks itself is the top of the library. |
+| button | — | — | Where the bookmark is kept |
+| label | The view is always saved: centre 16h 41.7m, +36° 28′, field 2° | The view is always saved: centre 16h 41.7m, +36° 28′, field 2° | — |
+| button | Use the current view instead: centre 16h 43.1m, +36° 50′, field 1° | Use the current view instead | Ticked, the bookmark keeps the chart's present centre and field instead of the ones it was saved with. |
+| button | Use the current selection instead (1 objects) | Use the current selection instead | Ticked, the bookmark's objects become the ones selected on the chart now, in their order, with the selection's lead proposed as the main object; unticked, the saved objects come back. |
+| label | Objects, in your order | Objects, in your order | — |
+| button | Move up | Move the object up | Moves the chosen object one place earlier in the bookmark's order. |
+| button | Move down | Move the object down | Moves the chosen object one place later in the bookmark's order. |
+| button | Remove | Remove the object | Leaves the chosen object out of the bookmark; the chart's selection is not changed. |
+| label | Main object | Main object | — |
+| selector | Optional.empty · Subject[kind=DEEP_SKY, id=NGC 6205] | Main object | The one object selected when the bookmark opens, or None to leave the selection as it is then. It does not change the objects' order. |
+| button | — | — | The object selected when the bookmark opens |
+| button | Include chart time | Include chart time | The objects bookmarked in this observation are read at its observation time and its place, so both stay while it holds any. The instant can still be corrected. |
+| field | 2027-05-14 22:30:00 | Chart time, UTC | The chart's time is proposed; type another to keep, such as your camera's time of an observation, in UTC as 2026-11-02 20:56:48 (seconds may be left out). |
+| label | UTC | UTC | — |
+| button | Event time | Event time | The objects bookmarked in this observation are read at its observation time and its place, so both stay while it holds any. The instant can still be corrected. |
+| button | Observation time | Observation time | The objects bookmarked in this observation are read at its observation time and its place, so both stay while it holds any. The instant can still be corrected. |
+| button | Include place: latitude 59.913°, longitude 10.752° east | Include place, latitude 59.913°, longitude 10.752° east | The objects bookmarked in this observation are read at its observation time and its place, so both stay while it holds any. The instant can still be corrected. |
+| button | Use the chart's place instead: latitude 60.500°, longitude 9.100° east | Use the chart's place instead | Ticked, the observation keeps the chart's present place instead of the one it was saved with. The objects in it open at the new place. |
+| label | Fields from Imaging | Fields from Imaging | — |
+| label | Image link | Image link | — |
+| field | https://example.org/images/m13-wide.jpg | Image link | Optional web address for a link field the folder Imaging defines. Any other text is kept as you write it, but cannot be opened. |
+| button | Open Link | Open the link Image link in the browser | Hands the address to the browser of your system. JUranometria itself does not go online. |
+| label | Exposure | Exposure | — |
+| field | 60 × 120 s | Exposure | Optional text for a field the folder Imaging defines, kept with this bookmark as you write it. |
+| label | Notes on object | Notes on object | — |
+| field | — | Notes on object | Optional text for a field the folder Imaging defines, kept with this bookmark as you write it. |
+| label | Note | Note | — |
+| text | Clear, no Moon. | Note | An optional note in your own words, kept exactly as you write it. |
+| label | — | — | — |
+| button | Cancel | Cancel | Closes this window without saving a bookmark. |
+| button | Save | Add the bookmark | Saves the bookmark to your library and closes this window. |
+
+### The folder table, showing objects
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Imaging: 3 bookmarks and 3 objects inside observations, in this folder and the folders inside it | Imaging: 3 bookmarks and 3 objects inside observations, in this folder and the folders inside it | — |
+| button | Show objects | Show the objects inside observations | Ticked, every object bookmarked inside an observation has a row of its own, under its observation when the table is sorted by time, and the column In observation names where it belongs. It lasts until you quit JUranometria. |
+| button | Columns... | Columns | Opens the list of columns: the table's own, this folder's fields, and the fields of the folders inside it. What you choose lasts until you quit JUranometria. |
+| table | Title · In observation · Time (UTC) · Time is · Folder · Main object · Image link · Exposure · Notes on object / M 13, wide field · — · 2027-05-14 22:30 · Observation · — · NGC 6205 · https://example.org/images/m13-wide.jpg · 60 × 120 s · — / The little galaxy · M 13, wide field · 2027-05-14 22:30 · Observation · — · NGC 6207 · https://example.org/images/m13-wide.jpg · 60 × 120 s · spindle / IC 4617 · M 13, wide field · 2027-05-14 22:30 · Observation · — · IC 4617 · https://example.org/images/m13-wide.jpg · 60 × 120 s · — / The propeller · M 13, wide field · 2027-05-14 22:30 · Observation · — · — · https://example.org/images/m13-wide.jpg · 60 × 120 s · — / Andromeda, wide · — · 2026-11-02 20:56 · Observation · — · — · — · 240 × 30 s · — / Crescent, to frame · — · — · — · — · — · — · — · — | Bookmarks of the folder | One row for each bookmark. Choosing a row shows its details below and never moves the chart; Enter or Open opens it. Click a heading to sort by that column, and again to turn the order; rows with nothing in the column stay last. |
+| label | — | — | — |
+| text | The little galaxy / In the observation: M 13, wide field / Object: NGC 6207 / View: centre 16h 43.1m, +36° 50′, field 1° / Observation time: 2027-05-14 22:30:00 UTC (the observation's) / Place: latitude 59.913°, longitude 10.752° east (the observation's) / Image link: https://example.org/images/m13-wide.jpg (the observation's) / Exposure: 60 × 120 s (the observation's) / Notes on object: spindle / Edge-on, easy. | Details of the chosen bookmark | What the chosen row's bookmark holds, as on the Bookmarks tab: its view, objects, time, place, fields, anything kept for a removed field, and note. |
+| button | Open Image link | Open the link Image link in the browser | Hands the address to the browser of your system. JUranometria itself does not go online. |
+| label | — | — | — |
+| button | Open | Open the chosen bookmark | Opens the chosen row's bookmark on the chart. Choosing a row only shows its details; nothing moves until you press Open. |
+| button | Copy Row | Copy the chosen row | Copies the chosen row's shown columns, in the order shown, as text separated by tabs. |
+| button | Copy Table | Copy the table | Copies the headings and every row, with the shown columns in the order shown and the rows as sorted now, as text separated by tabs. |
+| button | Close | Close the table | Closes the table. Your bookmarks are not changed by it. |
+
 ### Questions and reports
 
 | when | words |
@@ -222,6 +364,9 @@ the Columns menu show them, over an imaging folder.
 | deleting a bookmark | Delete the bookmark NGC 6888? |
 | deleting a folder | Delete the folder Sky events? Counting every folder inside it, it holds 3 bookmarks, 2 folders and 0 records needing attention. |
 |  | Delete the folder, keep what it holds · Delete the folder and everything in it · Cancel |
+| deleting an object inside an observation | Delete the object The propeller from the observation M 13, wide field? |
+| deleting an observation that holds objects | Delete the observation M 13, wide field and the 2 objects bookmarked in it? They are deleted together. |
+|  | Delete the observation and its objects · Cancel |
 | the library menu | Export Bookmarks... · Restore from File... |
 | an export's suggested name | JUranometria bookmarks 2026-11-03.json |
 | exporting over a file | JUranometria bookmarks.json already exists. Replace it? |
@@ -258,6 +403,7 @@ the Columns menu show them, over an imaging folder.
 | button | Flytt ned | Flytt ned | Flytter det valgte bokmerket eller mappen ett trinn senere i mappen sin; ingenting det inneholder endres. |
 | button | Bibliotek | Bibliotek | Åpner bibliotekmenyen: Eksporter bokmerker... skriver alle bokmerkene til en fil du velger; Gjenopprett fra fil... erstatter bokmerkene dine med en eksportert fil og beholder de nåværende. |
 | button | Tabell... | Tabell | Åpner et vindu som viser hvert bokmerke i den valgte mappen og mappene i den, ett per rad, nyeste først, med mappens felt som kolonner. Velg selve Bokmerker for hele biblioteket. |
+| button | Legg til objekt... | Legg til et objekt i observasjonen | Et objekt legges til i en observasjon: et bokmerke som har både observasjonstid og sted. Velg et slikt, eller rediger et bokmerke slik at det får begge. |
 
 ### Add Bookmark...
 
@@ -408,6 +554,7 @@ the Columns menu show them, over an imaging folder.
 | kind | shown | spoken as | explained as |
 |---|---|---|---|
 | label | Imaging: 4 bokmerker i denne mappen og mappene i den | Imaging: 4 bokmerker i denne mappen og mappene i den | — |
+| button | Vis objekter | Vis objektene i observasjonene | Avkrysset får hvert objekt som er bokmerket i en observasjon, en egen rad, under observasjonen når tabellen er sortert etter tid, og kolonnen I observasjon sier hvor det hører hjemme. Det varer til du avslutter JUranometria. |
 | button | Kolonner... | Kolonner | Åpner listen over kolonner: tabellens egne, denne mappens felt og feltene i mappene inne i den. Det du velger, varer til du avslutter JUranometria. |
 | table | Tittel · Tid (UTC) · Tiden gjelder · Mappe · Hovedobjekt · Image link · Exposure · Filter / NGC 6888 · 2026-12-12 18:40 · Observasjon · — · NGC 6888 · https://example.org/images/ngc-6888.jpg · 180 × 120 s · Hα + OIII / Veil, panel 1 of 4 · 2026-10-18 21:05 · Observasjon · Mosaics · NGC 6960 · — · 90 × 180 s · — / The Moon with Venus · 2026-08-16 05:44 · Hendelse · — · moon · — · — · — / Orion's sword, to frame · — · — · — · — · — · — · none | Bokmerkene i mappen | Én rad for hvert bokmerke. Å velge en rad viser detaljene nedenfor og flytter aldri kartet; Enter eller Åpne åpner det. Klikk på en overskrift for å sortere etter den kolonnen, og en gang til for å snu rekkefølgen; rader uten noe i kolonnen blir stående sist. |
 | label | 2 felt til er definert i mapper inne i denne. Kolonner... viser dem. | 2 felt til er definert i mapper inne i denne. Kolonner... viser dem. | — |
@@ -436,6 +583,143 @@ the Columns menu show them, over an imaging folder.
 | button | Filter | Filter | Avkrysset viser tabellen kolonnen Filter. |
 | button | Vis de første kolonnene igjen | Vis de første kolonnene igjen | Viser kolonnene tabellen åpnet med, nyeste først. |
 
+### The Bookmarks tab, on an object inside an observation
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| tree | Bokmerker · Imaging · M 13, wide field  ◷ · The little galaxy · IC 4617 · The propeller · Andromeda, wide  ◷ · Crescent, to frame | Bokmerkene dine | Bokmerkene og mappene dine under Bokmerker. Å velge ett viser detaljene uten å åpne det; Enter eller Åpne åpner det, Delete spør før sletting. En klokke merker et bokmerke med lagret tid; et varselsymbol merker en oppføring denne versjonen ikke kan bruke. |
+| text | The little galaxy / I observasjonen: M 13, wide field / Objekt: NGC 6207 / Utsnitt: sentrum 16h 43.1m, +36° 50′, synsfelt 1° / Observasjonstid: 2027-05-14 22:30:00 UTC (observasjonens) / Sted: bredde 59.913°, lengde 10.752° øst (observasjonens) / Image link: https://example.org/images/m13-wide.jpg (observasjonens) / Exposure: 60 × 120 s (observasjonens) / Notes on object: spindle / Edge-on, easy. | Detaljer om det valgte bokmerket | Hva det valgte bokmerket inneholder: utsnitt, objekter, tid, sted, felt og notat. |
+| button | Åpne Image link | Åpne lenken Image link i nettleseren | Gir adressen til nettleseren i systemet ditt. JUranometria går ikke selv på nett. |
+| label | — | — | — |
+| button | Åpne | Åpne bokmerket | Åpner det valgte bokmerket: utsnittet, og lagret tid og sted hvis det har dem; hovedobjektet velges. Kartvalgene dine forblir som de er. |
+| button | Rediger... | Rediger | Endrer det valgte bokmerkets tittel, mappe, objekter, hovedobjekt, tid, sted, felt eller notat, eller en mappes navn, plassering og felt. |
+| button | Slett... | Slett | Sletter det valgte bokmerket eller mappen etter å ha spurt. Å slette en mappe beholder det den inneholder, med mindre du velger å slette det også. |
+| button | Ny mappe... | Ny mappe | Lager en ny mappe i den valgte mappen, eller ved siden av det valgte bokmerket. |
+| button | Flytt opp | Flytt opp | Flytter det valgte bokmerket eller mappen ett trinn tidligere i mappen sin; ingenting det inneholder endres. |
+| button | Flytt ned | Flytt ned | Flytter det valgte bokmerket eller mappen ett trinn senere i mappen sin; ingenting det inneholder endres. |
+| button | Bibliotek | Bibliotek | Åpner bibliotekmenyen: Eksporter bokmerker... skriver alle bokmerkene til en fil du velger; Gjenopprett fra fil... erstatter bokmerkene dine med en eksportert fil og beholder de nåværende. |
+| button | Tabell... | Tabell | Åpner et vindu som viser hvert bokmerke i den valgte mappen og mappene i den, ett per rad, nyeste først, med mappens felt som kolonner. Velg selve Bokmerker for hele biblioteket. |
+| button | Legg til objekt... | Legg til et objekt i observasjonen | Et objekt legges til i en observasjon: et bokmerke som har både observasjonstid og sted. Velg et slikt, eller rediger et bokmerke slik at det får begge. |
+
+### Add Object..., the first in a library
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | I observasjonen | I observasjonen | — |
+| label | M 13, wide field | I observasjonen M 13, wide field | — |
+| label | Tid og sted | Tid og sted | — |
+| label | 2027-05-14 22:30:00 UTC, bredde 59.913°, lengde 10.752° øst (observasjonens) | Tid og sted 2027-05-14 22:30:00 UTC, bredde 59.913°, lengde 10.752° øst (observasjonens) | — |
+| label | Objekt | Objekt | — |
+| selector | Subject[kind=DEEP_SKY, id=NGC 6207] · Optional.empty | Objektet dette er | Objektet som blir valgt når dette åpnes, valgt blant kartets valgte objekter. Ingen markerer noe atlaset ikke har, bare med utsnittet. |
+| button | — | — | Hvilket valgt objekt dette er, eller ingen |
+| label | Utsnitt | Utsnitt | — |
+| label | sentrum 16h 43.1m, +36° 50′, synsfelt 1° (kartet nå) | Utsnitt sentrum 16h 43.1m, +36° 50′, synsfelt 1° (kartet nå) | — |
+| label | Tittel | Tittel | — |
+| field | NGC 6207 | Objektets tittel | Navnet objektet står oppført under, inne i observasjonen. Det er din tekst og beholdes slik du skriver den. |
+| label | Notat | Notat | — |
+| text | — | Notat om objektet | Et valgfritt notat med dine egne ord om dette objektet, beholdt nøyaktig slik du skriver det. |
+| label | Felt. Et tomt felt viser observasjonens tekst. | Felt. Et tomt felt viser observasjonens tekst. | — |
+| label | Felt fra Imaging | Felt fra Imaging | — |
+| label | Image link | Image link | — |
+| field | — | Image link | Valgfri tekst for bare dette objektet. Står feltet tomt, lagres ingenting, og objektet viser observasjonens tekst: https://example.org/images/m13-wide.jpg |
+| button | Åpne lenke | Åpne lenken Image link i nettleseren | Bare en adresse som begynner med https:// eller http:// kan åpnes. Teksten beholdes likevel. |
+| label | Exposure | Exposure | — |
+| field | — | Exposure | Valgfri tekst for bare dette objektet. Står feltet tomt, lagres ingenting, og objektet viser observasjonens tekst: 60 × 120 s |
+| label | Notes on object | Notes on object | — |
+| field | — | Notes on object | Valgfri tekst for et felt som mappen Imaging definerer, lagret med dette bokmerket slik du skriver den. |
+| label | <html><body style='width: 330px'>Når biblioteket er lagret med et objekt i en observasjon, kan det ikke lenger åpnes av JUranometria 7.3 eller tidligere.</body></html> | Når biblioteket er lagret med et objekt i en observasjon, kan det ikke lenger åpnes av JUranometria 7.3 eller tidligere. | — |
+| label | — | — | — |
+| button | Avbryt | Avbryt | Lukker dette vinduet og lar observasjonen være som den var. |
+| button | Legg til | Lagre objektet | Lagrer objektet i observasjonen og lukker dette vinduet. |
+
+### Edit Object
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | I observasjonen | I observasjonen | — |
+| label | M 13, wide field | I observasjonen M 13, wide field | — |
+| label | Tid og sted | Tid og sted | — |
+| label | 2027-05-14 22:30:00 UTC, bredde 59.913°, lengde 10.752° øst (observasjonens) | Tid og sted 2027-05-14 22:30:00 UTC, bredde 59.913°, lengde 10.752° øst (observasjonens) | — |
+| label | Objekt | Objekt | — |
+| selector | Subject[kind=DEEP_SKY, id=NGC 6207] · Optional.empty | Objektet dette er | Objektet som blir valgt når dette åpnes, valgt blant kartets valgte objekter. Ingen markerer noe atlaset ikke har, bare med utsnittet. |
+| button | — | — | Hvilket valgt objekt dette er, eller ingen |
+| label | Utsnitt | Utsnitt | — |
+| label | sentrum 16h 43.1m, +36° 50′, synsfelt 1° | Utsnitt sentrum 16h 43.1m, +36° 50′, synsfelt 1° | — |
+| button | Bruk utsnittet nå i stedet: sentrum 16h 43.1m, +36° 50′, synsfelt 1° | Bruk utsnittet nå i stedet | Avkrysset beholder objektet kartets sentrum og synsfelt nå, i stedet for dem det ble lagret med. |
+| label | Tittel | Tittel | — |
+| field | The little galaxy | Objektets tittel | Navnet objektet står oppført under, inne i observasjonen. Det er din tekst og beholdes slik du skriver den. |
+| label | Notat | Notat | — |
+| text | Edge-on, easy. | Notat om objektet | Et valgfritt notat med dine egne ord om dette objektet, beholdt nøyaktig slik du skriver det. |
+| label | Felt. Et tomt felt viser observasjonens tekst. | Felt. Et tomt felt viser observasjonens tekst. | — |
+| label | Felt fra Imaging | Felt fra Imaging | — |
+| label | Image link | Image link | — |
+| field | — | Image link | Valgfri tekst for bare dette objektet. Står feltet tomt, lagres ingenting, og objektet viser observasjonens tekst: https://example.org/images/m13-wide.jpg |
+| button | Åpne lenke | Åpne lenken Image link i nettleseren | Bare en adresse som begynner med https:// eller http:// kan åpnes. Teksten beholdes likevel. |
+| label | Exposure | Exposure | — |
+| field | — | Exposure | Valgfri tekst for bare dette objektet. Står feltet tomt, lagres ingenting, og objektet viser observasjonens tekst: 60 × 120 s |
+| label | Notes on object | Notes on object | — |
+| field | spindle | Notes on object | Valgfri tekst for et felt som mappen Imaging definerer, lagret med dette bokmerket slik du skriver den. |
+| label | — | — | — |
+| button | Avbryt | Avbryt | Lukker dette vinduet og lar observasjonen være som den var. |
+| button | Lagre | Lagre objektet | Lagrer objektet i observasjonen og lukker dette vinduet. |
+
+### Edit Bookmark, on an observation that holds objects
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Tittel | Tittel | — |
+| field | M 13, wide field | Bokmerkets tittel | Navnet bokmerket står oppført under. Det er din tekst og beholdes slik du skriver den. |
+| label | Mappe | Mappe | — |
+| selector | Bokmerker · Bokmerker ▸ Imaging | Mappe | Mappen bokmerket legges til i, sist; Bokmerker er toppen av biblioteket. |
+| button | — | — | Hvor bokmerket oppbevares |
+| label | Utsnittet lagres alltid: sentrum 16h 41.7m, +36° 28′, synsfelt 2° | Utsnittet lagres alltid: sentrum 16h 41.7m, +36° 28′, synsfelt 2° | — |
+| button | Bruk utsnittet nå i stedet: sentrum 16h 43.1m, +36° 50′, synsfelt 1° | Bruk utsnittet nå i stedet | Avkrysset beholder bokmerket kartets nåværende sentrum og synsfelt i stedet for dem det ble lagret med. |
+| button | Bruk utvalget nå i stedet (1 objekter) | Bruk utvalget nå i stedet | Avkrysset blir bokmerkets objekter de som er valgt på kartet nå, i sin rekkefølge, med utvalgets ledende objekt foreslått som hovedobjekt; uten avkrysning kommer de lagrede objektene tilbake. |
+| label | Objekter, i din rekkefølge | Objekter, i din rekkefølge | — |
+| button | Flytt opp | Flytt objektet opp | Flytter det valgte objektet ett trinn tidligere i bokmerkets rekkefølge. |
+| button | Flytt ned | Flytt objektet ned | Flytter det valgte objektet ett trinn senere i bokmerkets rekkefølge. |
+| button | Fjern | Fjern objektet | Utelater det valgte objektet fra bokmerket; kartets utvalg endres ikke. |
+| label | Hovedobjekt | Hovedobjekt | — |
+| selector | Optional.empty · Subject[kind=DEEP_SKY, id=NGC 6205] | Hovedobjekt | Det ene objektet som velges når bokmerket åpnes, eller Ingen for å la utvalget være som det er da. Det endrer ikke objektenes rekkefølge. |
+| button | — | — | Objektet som velges når bokmerket åpnes |
+| button | Ta med karttiden | Ta med karttiden | Objektene som er bokmerket i denne observasjonen, leses ved dens observasjonstid og sted, så begge blir stående så lenge den inneholder noen. Selve tidspunktet kan fortsatt rettes. |
+| field | 2027-05-14 22:30:00 | Karttid, UTC | Kartets tid er foreslått; skriv en annen for å lagre den, som kameraets tid for en observasjon, i UTC som 2026-11-02 20:56:48 (sekundene kan utelates). |
+| label | UTC | UTC | — |
+| button | Hendelsestid | Hendelsestid | Objektene som er bokmerket i denne observasjonen, leses ved dens observasjonstid og sted, så begge blir stående så lenge den inneholder noen. Selve tidspunktet kan fortsatt rettes. |
+| button | Observasjonstid | Observasjonstid | Objektene som er bokmerket i denne observasjonen, leses ved dens observasjonstid og sted, så begge blir stående så lenge den inneholder noen. Selve tidspunktet kan fortsatt rettes. |
+| button | Ta med stedet: bredde 59.913°, lengde 10.752° øst | Ta med stedet, bredde 59.913°, lengde 10.752° øst | Objektene som er bokmerket i denne observasjonen, leses ved dens observasjonstid og sted, så begge blir stående så lenge den inneholder noen. Selve tidspunktet kan fortsatt rettes. |
+| button | Bruk kartets sted i stedet: bredde 60.500°, lengde 9.100° øst | Bruk kartets sted i stedet | Avkrysset beholder observasjonen kartets sted nå, i stedet for det den ble lagret med. Objektene i den åpnes på det nye stedet. |
+| label | Felt fra Imaging | Felt fra Imaging | — |
+| label | Image link | Image link | — |
+| field | https://example.org/images/m13-wide.jpg | Image link | Valgfri nettadresse for et lenkefelt som mappen Imaging definerer. Annen tekst beholdes slik du skriver den, men kan ikke åpnes. |
+| button | Åpne lenke | Åpne lenken Image link i nettleseren | Gir adressen til nettleseren i systemet ditt. JUranometria går ikke selv på nett. |
+| label | Exposure | Exposure | — |
+| field | 60 × 120 s | Exposure | Valgfri tekst for et felt som mappen Imaging definerer, lagret med dette bokmerket slik du skriver den. |
+| label | Notes on object | Notes on object | — |
+| field | — | Notes on object | Valgfri tekst for et felt som mappen Imaging definerer, lagret med dette bokmerket slik du skriver den. |
+| label | Notat | Notat | — |
+| text | Clear, no Moon. | Notat | Et valgfritt notat med dine egne ord, beholdt nøyaktig slik du skriver det. |
+| label | — | — | — |
+| button | Avbryt | Avbryt | Lukker dette vinduet uten å lagre et bokmerke. |
+| button | Lagre | Legg til bokmerket | Lagrer bokmerket i biblioteket ditt og lukker dette vinduet. |
+
+### The folder table, showing objects
+
+| kind | shown | spoken as | explained as |
+|---|---|---|---|
+| label | Imaging: 3 bokmerker og 3 objekter i observasjoner, i denne mappen og mappene i den | Imaging: 3 bokmerker og 3 objekter i observasjoner, i denne mappen og mappene i den | — |
+| button | Vis objekter | Vis objektene i observasjonene | Avkrysset får hvert objekt som er bokmerket i en observasjon, en egen rad, under observasjonen når tabellen er sortert etter tid, og kolonnen I observasjon sier hvor det hører hjemme. Det varer til du avslutter JUranometria. |
+| button | Kolonner... | Kolonner | Åpner listen over kolonner: tabellens egne, denne mappens felt og feltene i mappene inne i den. Det du velger, varer til du avslutter JUranometria. |
+| table | Tittel · I observasjon · Tid (UTC) · Tiden gjelder · Mappe · Hovedobjekt · Image link · Exposure · Notes on object / M 13, wide field · — · 2027-05-14 22:30 · Observasjon · — · NGC 6205 · https://example.org/images/m13-wide.jpg · 60 × 120 s · — / The little galaxy · M 13, wide field · 2027-05-14 22:30 · Observasjon · — · NGC 6207 · https://example.org/images/m13-wide.jpg · 60 × 120 s · spindle / IC 4617 · M 13, wide field · 2027-05-14 22:30 · Observasjon · — · IC 4617 · https://example.org/images/m13-wide.jpg · 60 × 120 s · — / The propeller · M 13, wide field · 2027-05-14 22:30 · Observasjon · — · — · https://example.org/images/m13-wide.jpg · 60 × 120 s · — / Andromeda, wide · — · 2026-11-02 20:56 · Observasjon · — · — · — · 240 × 30 s · — / Crescent, to frame · — · — · — · — · — · — · — · — | Bokmerkene i mappen | Én rad for hvert bokmerke. Å velge en rad viser detaljene nedenfor og flytter aldri kartet; Enter eller Åpne åpner det. Klikk på en overskrift for å sortere etter den kolonnen, og en gang til for å snu rekkefølgen; rader uten noe i kolonnen blir stående sist. |
+| label | — | — | — |
+| text | The little galaxy / I observasjonen: M 13, wide field / Objekt: NGC 6207 / Utsnitt: sentrum 16h 43.1m, +36° 50′, synsfelt 1° / Observasjonstid: 2027-05-14 22:30:00 UTC (observasjonens) / Sted: bredde 59.913°, lengde 10.752° øst (observasjonens) / Image link: https://example.org/images/m13-wide.jpg (observasjonens) / Exposure: 60 × 120 s (observasjonens) / Notes on object: spindle / Edge-on, easy. | Detaljer om det valgte bokmerket | Hva bokmerket i den valgte raden inneholder, som i fanen Bokmerker: utsnitt, objekter, tid, sted, felt, det som er beholdt for et fjernet felt, og notat. |
+| button | Åpne Image link | Åpne lenken Image link i nettleseren | Gir adressen til nettleseren i systemet ditt. JUranometria går ikke selv på nett. |
+| label | — | — | — |
+| button | Åpne | Åpne det valgte bokmerket | Åpner bokmerket i den valgte raden på kartet. Å velge en rad viser bare detaljene; ingenting flytter seg før du trykker Åpne. |
+| button | Kopier rad | Kopier den valgte raden | Kopierer de viste kolonnene i den valgte raden, i rekkefølgen de vises, som tekst atskilt med tabulatorer. |
+| button | Kopier tabell | Kopier tabellen | Kopierer overskriftene og alle radene, med de viste kolonnene i rekkefølgen de vises og radene slik de er sortert nå, som tekst atskilt med tabulatorer. |
+| button | Lukk | Lukk tabellen | Lukker tabellen. Den endrer ikke bokmerkene dine. |
+
 ### Questions and reports
 
 | when | words |
@@ -443,6 +727,9 @@ the Columns menu show them, over an imaging folder.
 | deleting a bookmark | Slette bokmerket NGC 6888? |
 | deleting a folder | Slette mappen Sky events? Medregnet alle mapper inni den, inneholder den 3 bokmerker, 2 mapper og 0 oppføringer som trenger tilsyn. |
 |  | Slett mappen, behold det den inneholder · Slett mappen og alt i den · Avbryt |
+| deleting an object inside an observation | Slette objektet The propeller fra observasjonen M 13, wide field? |
+| deleting an observation that holds objects | Slette observasjonen M 13, wide field og 2 objekter som er bokmerket i den? De slettes sammen. |
+|  | Slett observasjonen og objektene · Avbryt |
 | the library menu | Eksporter bokmerker... · Gjenopprett fra fil... |
 | an export's suggested name | JUranometria-bokmerker 2026-11-03.json |
 | exporting over a file | JUranometria bookmarks.json finnes allerede. Erstatte den? |

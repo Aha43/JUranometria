@@ -300,7 +300,10 @@ make import-solar-system                   # verifies the pins, proves the excer
   folder; **Edit…** on a folder gives its bookmarks fields of your own,
   such as an image link or an exposure, and **Table…** lists a
   folder's bookmarks in rows with those fields as columns, to sort and
-  copy; **Library → Export Bookmarks…** and **Restore from File…**
+  copy. A bookmark that keeps an observation time and a place can hold
+  the objects in its frame: **Add Object…** bookmarks one thing inside
+  it, with a title, view and note of its own, read at the observation's
+  time and place. **Library → Export Bookmarks…** and **Restore from File…**
   carry it between machines, and a restore keeps the previous library
   beside it.
 - **Guide a drag.** **Controls → Chart → Pointer navigation** keeps a

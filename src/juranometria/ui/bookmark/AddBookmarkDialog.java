@@ -111,6 +111,8 @@ public final class AddBookmarkDialog extends JDialog {
         final JRadioButton event;
         final JRadioButton observation;
         final JCheckBox place;
+        /** For an observation that holds objects: takes the chart's place now in place of the stored one. */
+        final JCheckBox placeNow;
         final JTextArea note;
         final JButton add;
         final JLabel status;
@@ -328,6 +330,16 @@ public final class AddBookmarkDialog extends JDialog {
             Explain.control(place, said.say("bookmark.add.place.hover"), said.say("bookmark.add.place.explain"));
             c.gridy++;
             form.add(place, c);
+            String latNow = degrees(editing.map(e -> e.now().place().latitudeDegrees()).orElse(0.0));
+            String lonNow = degrees(editing.map(e -> e.now().place().eastLongitudeDegrees()).orElse(0.0));
+            placeNow = new JCheckBox(said.say("bookmark.edit.placeNow.label", latNow, lonNow));
+            placeNow.getAccessibleContext().setAccessibleName(said.say("bookmark.edit.placeNow.a11y"));
+            Explain.control(placeNow, said.say("bookmark.edit.placeNow.hover"),
+                    said.say("bookmark.edit.placeNow.explain"));
+            if (editing.filter(e -> !e.bookmark().objects().isEmpty()).isPresent()) {
+                c.gridy++;
+                form.add(placeNow, c);
+            }
 
             fields = new FieldsSection(said, links, this::say,
                     editing.map(e -> e.bookmark().values()).orElse(List.of()));
@@ -383,6 +395,16 @@ public final class AddBookmarkDialog extends JDialog {
             fieldsFollow();
             folder.addActionListener(e -> fieldsFollow());
             purposeFollows();
+            if (editing.filter(e -> !e.bookmark().objects().isEmpty()).isPresent()) {
+                // An observation that holds objects keeps its observation
+                // time and its place (#765, S-1): the objects are read at
+                // them. The instant itself can still be corrected.
+                for (JComponent kept : List.of(time, place, event, observation)) {
+                    kept.setEnabled(false);
+                    Explain.control(kept, said.say("bookmark.edit.holdsObjects.hover"),
+                            said.say("bookmark.edit.holdsObjects.explain"));
+                }
+            }
             refuseIfUnavailable();
         }
 
@@ -500,7 +522,8 @@ public final class AddBookmarkDialog extends JDialog {
             juranometria.bookmark.SavedView view = editing.isPresent() && currentView.isSelected()
                     ? editing.get().currentView() : proposal.view();
             BookmarkCapture.Proposal at = new BookmarkCapture.Proposal(view, proposal.subjects(),
-                    proposal.primary(), typed, proposal.timeTicked(), proposal.place());
+                    proposal.primary(), typed, proposal.timeTicked(),
+                    editing.isPresent() && placeNow.isSelected() ? editing.get().now().place() : proposal.place());
             return Optional.of(draftFrom(at));
         }
 

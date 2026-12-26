@@ -60,16 +60,27 @@ final class FieldsSection extends JScrollPane {
     /** The buttons of the kept rows and the links, by field. */
     final Map<String, JButton> removes = new LinkedHashMap<>();
     final Map<String, JButton> opens = new LinkedHashMap<>();
+    /**
+     * For an object inside an observation (#765, S-4): the observation's
+     * text by field. An empty row shows it in grey and stores nothing.
+     */
+    private final Map<String, String> through;
     private Library library;
     private String folderId;
     private Runnable resized = () -> { };
 
     FieldsSection(InterfaceText said, Links links, java.util.function.Consumer<String> say,
                   List<FieldValue> values) {
+        this(said, links, say, values, Map.of());
+    }
+
+    FieldsSection(InterfaceText said, Links links, java.util.function.Consumer<String> say,
+                  List<FieldValue> values, Map<String, String> through) {
         super(VERTICAL_SCROLLBAR_AS_NEEDED, HORIZONTAL_SCROLLBAR_NEVER);
         this.said = said;
         this.links = links;
         this.say = say;
+        this.through = Map.copyOf(through);
         setViewportView(rows);
         setBorder(BorderFactory.createEmptyBorder());
         getVerticalScrollBar().setUnitIncrement(16);
@@ -153,6 +164,42 @@ final class FieldsSection extends JScrollPane {
     }
 
     private JTextField row(String name, String spoken, String value, JPanel ends, GridBagConstraints c) {
+        return row(name, spoken, value, ends, c, null);
+    }
+
+    /** A text field that shows grey words while it is empty; they are no part of its text. */
+    private static final class Shaded extends JTextField {
+
+        private static final long serialVersionUID = 1L;
+
+        private final String shade;
+
+        Shaded(String value, int columns, String shade) {
+            super(value, columns);
+            this.shade = shade;
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g) {
+            super.paintComponent(g);
+            if (getText().isEmpty()) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                        java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setColor(getDisabledTextColor());
+                g2.setFont(getFont());
+                java.awt.Insets in = getInsets();
+                java.awt.FontMetrics fm = g2.getFontMetrics();
+                g2.clipRect(in.left, in.top, getWidth() - in.left - in.right, getHeight() - in.top - in.bottom);
+                g2.drawString(shade, in.left, in.top + (getHeight() - in.top - in.bottom - fm.getHeight()) / 2
+                        + fm.getAscent());
+                g2.dispose();
+            }
+        }
+    }
+
+    private JTextField row(String name, String spoken, String value, JPanel ends, GridBagConstraints c,
+                           String shade) {
         JLabel label = new JLabel(name);
         Dimension wanted = label.getPreferredSize();
         if (wanted.width > LABEL_MOST) {
@@ -165,7 +212,7 @@ final class FieldsSection extends JScrollPane {
         c.weightx = 0;
         c.insets = new Insets(2, 0, 2, 6);
         rows.add(label, c);
-        JTextField text = new JTextField(value, 14);
+        JTextField text = shade == null ? new JTextField(value, 14) : new Shaded(value, 14, shade);
         text.setCaretPosition(0);
         text.getAccessibleContext().setAccessibleName(spoken);
         label.setLabelFor(text);
@@ -194,9 +241,16 @@ final class FieldsSection extends JScrollPane {
         FieldDefinition d = f.field();
         String value = Optional.ofNullable(held.get(d.id())).map(FieldValue::value).orElse("");
         JButton open = d.isLink() ? openButton(d.id(), f.named()) : null;
-        JTextField text = row(d.name(), f.named(), value, open == null ? null : ends(open), c);
-        Explain.control(text, said.say(d.isLink() ? "bookmark.fields.link.hover" : "bookmark.fields.text.hover"),
-                said.say(d.isLink() ? "bookmark.fields.link.explain" : "bookmark.fields.text.explain", f.folder()));
+        String taken = through.get(d.id());
+        JTextField text = row(d.name(), f.named(), value, open == null ? null : ends(open), c, taken);
+        if (taken != null) {
+            Explain.control(text, said.say("bookmark.object.field.hover"),
+                    said.say("bookmark.object.field.explain", taken));
+        } else {
+            Explain.control(text, said.say(d.isLink() ? "bookmark.fields.link.hover" : "bookmark.fields.text.hover"),
+                    said.say(d.isLink() ? "bookmark.fields.link.explain" : "bookmark.fields.text.explain",
+                            f.folder()));
+        }
         typed.put(d.id(), text);
         shown.put(d.id(), text.getText());
         if (open != null) {

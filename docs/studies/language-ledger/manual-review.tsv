@@ -231,4 +231,5 @@ d6b41956de543870	bookmark/BookmarkDocument.java	name	declared name used, but nev
 70d2c93f8925a633	bookmark/BookmarkDocument.java	type	declared name used, but never at a known sink	identifier	a key of a folder's field in the bookmark document (#752); no language changes it
 c7ee58ead2564d73	bookmark/FieldDefinition.java	text	declared name has no use in this file	identifier	the stored token of a text field's type (#752); the interface names the type in its own words
 8010ba63f4518a86	bookmark/FieldDefinition.java	link	declared name used, but never at a known sink	identifier	the stored token of a link field's type (#752); the interface names the type in its own words
-9a8d8458b6ad30de	ui/bookmark/FolderTable.java	field:	declared name used, but never at a known sink	identifier	the prefix of a field column's key in the folder table's session settings (#758); never shown, the heading is the field's own name
+f6e302e178f95d30	ui/bookmark/FolderTable.java	field:	declared name used, but never at a known sink	identifier	the prefix of a field column's key in the folder table's session settings (#758); never shown, the heading is the field's own name
+64ae75a1d9214f7f	bookmark/BookmarkDocument.java	id	declared name used, but never at a known sink	identifier	a key of an object inside an observation in the bookmark document (#766); no language changes it

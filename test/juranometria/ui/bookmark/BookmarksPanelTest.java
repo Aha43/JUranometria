@@ -306,7 +306,7 @@ class BookmarksPanelTest {
     @Test
     void aNewerLibraryIsSaidToBeSoAndNothingCanBeDone() throws Exception {
         Files.writeString(folder.resolve("bookmarks.json"),
-                "{\"format\": \"juranometria-bookmarks\", \"version\": 3, \"writtenBy\": \"9.0.0\", \"root\": []}");
+                "{\"format\": \"juranometria-bookmarks\", \"version\": 99, \"writtenBy\": \"9.0.0\", \"root\": []}");
         BookmarksPanel p = panel(DocumentBookmarkLibrary.open(folder, "t"), new Host());
         SwingUtilities.invokeAndWait(() -> {
             assertFalse(p.newFolder.isEnabled());

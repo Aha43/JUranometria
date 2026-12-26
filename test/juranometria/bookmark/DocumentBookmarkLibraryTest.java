@@ -163,7 +163,7 @@ class DocumentBookmarkLibraryTest {
         assertEquals("not json", Files.readString(kept), "the damaged document kept");
         assertEquals(1, bookmarks(damaged));
         Files.writeString(folder.resolve("bookmarks.json"),
-                document().replace("\"version\": 1", "\"version\": 3"));
+                document().replace("\"version\": 1", "\"version\": 99"));
         DocumentBookmarkLibrary newer = open();
         assertThrows(IllegalStateException.class, () -> newer.restoreFrom(exported), "a newer document is never written");
     }
@@ -179,10 +179,10 @@ class DocumentBookmarkLibraryTest {
     @Test
     void aNewerDocumentIsNeverWritten() throws Exception {
         open().add(BookmarkLibrary.ROOT, 0, draft("A"));
-        String newer = document().replace("\"version\": 1", "\"version\": 3");
+        String newer = document().replace("\"version\": 1", "\"version\": 99");
         Files.writeString(folder.resolve("bookmarks.json"), newer);
         DocumentBookmarkLibrary lib = open();
-        assertEquals(3, assertInstanceOf(LibraryState.Newer.class, lib.state()).version());
+        assertEquals(99, assertInstanceOf(LibraryState.Newer.class, lib.state()).version());
         assertThrows(IllegalStateException.class, () -> lib.add(BookmarkLibrary.ROOT, 0, draft("B")));
         assertEquals(newer, document());
     }
@@ -215,7 +215,7 @@ class DocumentBookmarkLibraryTest {
         assertInstanceOf(BookmarkLibrary.RestoreSummary.Refused.class, lib.inspect(foreign));
         assertThrows(IOException.class, () -> lib.restoreFrom(foreign));
         Path newer = elsewhere.resolve("newer.json");
-        Files.writeString(newer, before.replace("\"version\": 1", "\"version\": 3"));
+        Files.writeString(newer, before.replace("\"version\": 1", "\"version\": 99"));
         assertTrue(((BookmarkLibrary.RestoreSummary.Refused) lib.inspect(newer)).reason().contains("newer"));
         assertEquals(before, document());
     }

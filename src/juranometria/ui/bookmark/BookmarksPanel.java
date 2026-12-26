@@ -40,6 +40,7 @@ import juranometria.bookmark.ChartTime;
 import juranometria.bookmark.Library;
 import juranometria.bookmark.LibraryState;
 import juranometria.bookmark.Node;
+import juranometria.bookmark.ObservedObject;
 import juranometria.bookmark.Subject;
 import juranometria.ui.Explain;
 import juranometria.ui.language.InterfaceText;
@@ -92,6 +93,8 @@ public final class BookmarksPanel extends JPanel {
     final JButton libraryMenu;
     /** Opens the chosen folder's bookmarks as a table (#758). */
     final JButton table;
+    /** Adds an object inside the chosen observation (#766). */
+    final JButton addObject;
     /** What a reader arranged in each folder's table, while the application runs. */
     private final java.util.Map<String, FolderTable.Settings> tableSettings = new java.util.HashMap<>();
     private final JPanel body;
@@ -122,7 +125,8 @@ public final class BookmarksPanel extends JPanel {
         tree.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                if (e.getClickCount() == 2 && chosen().orElse(null) instanceof Node.Bookmark) {
+                if (e.getClickCount() == 2
+                        && (chosen().orElse(null) instanceof Node.Bookmark || chosenObject().isPresent())) {
                     openChosen();
                 }
             }
@@ -151,6 +155,7 @@ public final class BookmarksPanel extends JPanel {
         down = button("bookmark.down", () -> shift(1));
         libraryMenu = button("bookmark.library", this::showLibraryMenu);
         table = button("bookmark.table", this::showTable);
+        addObject = button("bookmark.object.add", this::addObject);
         JPanel actions = new JPanel(new GridLayout(3, 1, 0, 4));
         JPanel first = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
         first.add(open);
@@ -165,6 +170,7 @@ public final class BookmarksPanel extends JPanel {
         JPanel third = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
         third.add(libraryMenu);
         third.add(table);
+        third.add(addObject);
         actions.add(first);
         actions.add(second);
         actions.add(third);
@@ -211,7 +217,8 @@ public final class BookmarksPanel extends JPanel {
         removeAll();
         switch (library.state()) {
             case LibraryState.Available a -> {
-                String chosenId = chosen().map(Node::id).orElse(null);
+                String chosenId = chosen().map(Node::id)
+                        .or(() -> chosenObject().map(h -> h.object().id())).orElse(null);
                 Set<String> expanded = expandedIds();
                 boolean first = tree.getRowCount() <= 1 && expanded.isEmpty();
                 DefaultMutableTreeNode root = new DefaultMutableTreeNode(said.say("bookmark.root"));
@@ -221,7 +228,7 @@ public final class BookmarksPanel extends JPanel {
                     TreePath path = tree.getPathForRow(row);
                     Object node = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
                     if (path.getPathCount() == 1 || first
-                            || (node instanceof Node.Folder f && expanded.contains(f.id()))) {
+                            || (node instanceof Node n && expanded.contains(n.id()))) {
                         tree.expandRow(row);
                     }
                 }
@@ -382,10 +389,16 @@ public final class BookmarksPanel extends JPanel {
 
     private static void fill(DefaultMutableTreeNode parent, List<Node> nodes) {
         for (Node n : nodes) {
-            DefaultMutableTreeNode child = new DefaultMutableTreeNode(n, n instanceof Node.Folder);
+            boolean holds = n instanceof Node.Folder || n instanceof Node.Bookmark b && !b.objects().isEmpty();
+            DefaultMutableTreeNode child = new DefaultMutableTreeNode(n, holds);
             parent.add(child);
             if (n instanceof Node.Folder f) {
                 fill(child, f.children());
+            } else if (n instanceof Node.Bookmark b) {
+                // An observation opens like a folder onto the objects bookmarked in it (#765).
+                for (ObservedObject o : b.objects()) {
+                    child.add(new DefaultMutableTreeNode(new Library.Held(b, o), false));
+                }
             }
         }
     }
@@ -395,8 +408,8 @@ public final class BookmarksPanel extends JPanel {
         for (int row = 0; row < tree.getRowCount(); row++) {
             TreePath path = tree.getPathForRow(row);
             Object node = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
-            if (node instanceof Node.Folder f && tree.isExpanded(path)) {
-                out.add(f.id());
+            if (node instanceof Node n && !(node instanceof Node.Kept) && tree.isExpanded(path)) {
+                out.add(n.id());
             }
         }
         return out;
@@ -413,7 +426,8 @@ public final class BookmarksPanel extends JPanel {
         java.util.Enumeration<javax.swing.tree.TreeNode> all = root.depthFirstEnumeration();
         while (all.hasMoreElements()) {
             DefaultMutableTreeNode n = (DefaultMutableTreeNode) all.nextElement();
-            if (n.getUserObject() instanceof Node node && node.id().equals(id)) {
+            if (n.getUserObject() instanceof Node node && node.id().equals(id)
+                    || n.getUserObject() instanceof Library.Held held && held.object().id().equals(id)) {
                 TreePath path = new TreePath(n.getPath());
                 tree.expandPath(path.getParentPath());
                 tree.setSelectionPath(path);
@@ -433,21 +447,39 @@ public final class BookmarksPanel extends JPanel {
         return node instanceof Node n ? Optional.of(n) : Optional.empty();
     }
 
+    /** The chosen object inside an observation; empty for anything else. */
+    Optional<Library.Held> chosenObject() {
+        TreePath path = tree.getSelectionPath();
+        if (path == null) {
+            return Optional.empty();
+        }
+        Object node = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+        return node instanceof Library.Held h ? Optional.of(h) : Optional.empty();
+    }
+
     private void chosenChanged() {
         Optional<Node> chosen = chosen();
+        Optional<Library.Held> object = chosenObject();
         boolean available = library.state() instanceof LibraryState.Available;
-        open.setEnabled(available && chosen.orElse(null) instanceof Node.Bookmark);
+        open.setEnabled(available && (chosen.orElse(null) instanceof Node.Bookmark || object.isPresent()));
         edit.setEnabled(available && (chosen.orElse(null) instanceof Node.Bookmark
-                || chosen.orElse(null) instanceof Node.Folder));
-        delete.setEnabled(available && chosen.isPresent());
+                || chosen.orElse(null) instanceof Node.Folder || object.isPresent()));
+        delete.setEnabled(available && (chosen.isPresent() || object.isPresent()));
         newFolder.setEnabled(available);
         libraryMenu.setEnabled(available);
         table.setEnabled(available && tableFolder().isPresent());
-        up.setEnabled(available && chosen.isPresent());
-        down.setEnabled(available && chosen.isPresent());
-        details.setText(chosen.map(this::describe).orElse(said.say("bookmark.details.none")));
+        up.setEnabled(available && (chosen.isPresent() || object.isPresent()));
+        down.setEnabled(available && (chosen.isPresent() || object.isPresent()));
+        // An object is added to an observation: a bookmark with an observation time and a place (S-1).
+        boolean observation = chosen.orElse(null) instanceof Node.Bookmark b && b.canHoldObjects();
+        addObject.setEnabled(available && observation);
+        String why = observation ? "bookmark.object.add" : "bookmark.object.add.needs";
+        Explain.dynamic(addObject, said.say(why + ".hover"), said.say(why + ".explain"));
+        details.setText(object.map(this::describe)
+                .or(() -> chosen.map(this::describe)).orElse(said.say("bookmark.details.none")));
         details.setCaretPosition(0);
-        showLinks(chosen.orElse(null));
+        showLinks(object.map(this::linksOf).orElseGet(() -> chosen.orElse(null) instanceof Node.Bookmark b
+                ? linksOf(b.values(), parentOf(b.id())) : List.of()));
     }
 
     /** How a link is opened: the system's browser, or a test's record. */
@@ -469,20 +501,22 @@ public final class BookmarksPanel extends JPanel {
     FolderTable.Source tableSource() {
         return new FolderTable.Source() {
             @Override
-            public String describe(Node node) {
-                return BookmarksPanel.this.describe(node);
+            public String describe(FolderRows.Row row) {
+                return row.held().map(BookmarksPanel.this::describe)
+                        .orElseGet(() -> BookmarksPanel.this.describe(row.bookmark()));
             }
 
             @Override
-            public List<FolderTable.Link> links(Node.Bookmark bookmark) {
-                return entered(bookmark).stream()
-                        .filter(e -> e.link() && Links.address(e.value()).isPresent())
+            public List<FolderTable.Link> links(FolderRows.Row row) {
+                return row.held().map(BookmarksPanel.this::linksOf)
+                        .orElseGet(() -> linksOf(row.bookmark().values(), row.folderId())).stream()
                         .map(e -> new FolderTable.Link(e.named(), e.value())).toList();
             }
 
             @Override
-            public String open(Node.Bookmark bookmark) {
-                return reportWords(host.open(bookmark));
+            public String open(FolderRows.Row row) {
+                // An object's row holds it as it opens: the observation's time and place, its own view (S-8).
+                return reportWords(host.open(row.bookmark()));
             }
         };
     }
@@ -503,6 +537,19 @@ public final class BookmarksPanel extends JPanel {
         return content;
     }
 
+    /** A folder's table with Show objects ticked and a row chosen, for photographs and studies. */
+    public JComponent tableWithObjectsForStudy(String folderId, String chosenId) {
+        FolderTable.Settings settings = new FolderTable.Settings();
+        settings.objects = true;
+        FolderTable.Content content = new FolderTable.Content(said, library, folderId, tableSource(), nameOf,
+                links, settings);
+        FolderTable.headingsWithoutWindow(content);
+        if (chosenId != null) {
+            content.select(chosenId);
+        }
+        return content;
+    }
+
     /** The folder editor's content, for photographs and studies. */
     public static JComponent folderEditorForStudy(InterfaceText said, BookmarkLibrary library, Node.Folder folder) {
         return new FolderDialog.Content(said, library, folder);
@@ -513,52 +560,63 @@ public final class BookmarksPanel extends JPanel {
                 library, folderId, tableSource(), nameOf, links, tableSettings(folderId)));
     }
 
-    private void showLinks(Node chosen) {
+    /** The links among these values that can be opened. */
+    private List<Entered> linksOf(List<juranometria.bookmark.FieldValue> values, String folderId) {
+        return entered(values, folderId).stream()
+                .filter(e -> e.link() && Links.address(e.value()).isPresent()).toList();
+    }
+
+    /** An object's links: its own, and its observation's where it has none (S-4). */
+    private List<Entered> linksOf(Library.Held held) {
+        return linksOf(held.object().shown(held.observation()), parentOf(held.observation().id()));
+    }
+
+    private void showLinks(List<Entered> shown) {
         linkRow.removeAll();
-        if (chosen instanceof Node.Bookmark b) {
-            for (Entered e : entered(b)) {
-                if (!e.link() || Links.address(e.value()).isEmpty()) {
-                    continue;
+        for (Entered e : shown) {
+            JButton open = new JButton(said.say("bookmark.fields.openNamed.label", e.named()));
+            open.getAccessibleContext().setAccessibleName(said.say("bookmark.fields.open.a11y", e.named()));
+            FieldsSection.offer(said, links, open, e.value());
+            open.addActionListener(pressed -> links.open(Links.address(e.value()).orElseThrow(), taken -> {
+                if (!taken) {
+                    say(said.say("bookmark.fields.open.failed"));
                 }
-                JButton open = new JButton(said.say("bookmark.fields.openNamed.label", e.named()));
-                open.getAccessibleContext().setAccessibleName(said.say("bookmark.fields.open.a11y", e.named()));
-                FieldsSection.offer(said, links, open, e.value());
-                open.addActionListener(pressed -> links.open(Links.address(e.value()).orElseThrow(), taken -> {
-                    if (!taken) {
-                        say(said.say("bookmark.fields.open.failed"));
-                    }
-                }));
-                JPanel row = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
-                row.add(open);
-                linkRow.add(row);
-            }
+            }));
+            JPanel row = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+            row.add(open);
+            linkRow.add(row);
         }
         linkRow.setVisible(linkRow.getComponentCount() > 0);
         linkRow.revalidate();
         linkRow.repaint();
     }
 
-    /** One text a bookmark holds for a field: its name as shown, and whether it is a link. */
-    private record Entered(String named, String value, boolean link) {
+    /** One text held for a field: the field, its name as shown, and whether it is a link. */
+    private record Entered(String fieldId, String named, String value, boolean link) {
     }
 
     /** The bookmark's texts: its folders' fields in their order, then what it keeps besides. */
     private List<Entered> entered(Node.Bookmark b) {
-        if (b.values().isEmpty() || !(library.state() instanceof LibraryState.Available a)) {
+        return entered(b.values(), parentOf(b.id()));
+    }
+
+    /** These texts as a bookmark in this folder shows them. */
+    private List<Entered> entered(List<juranometria.bookmark.FieldValue> values, String folderId) {
+        if (values.isEmpty() || !(library.state() instanceof LibraryState.Available a)) {
             return List.of();
         }
         List<Entered> out = new ArrayList<>();
         java.util.Map<String, juranometria.bookmark.FieldValue> left = new java.util.LinkedHashMap<>();
-        b.values().forEach(v -> left.put(v.fieldId(), v));
-        for (FolderFields.InReach f : FolderFields.in(a.library(), parentOf(b.id()), said.say("bookmark.root"))) {
+        values.forEach(v -> left.put(v.fieldId(), v));
+        for (FolderFields.InReach f : FolderFields.in(a.library(), folderId, said.say("bookmark.root"))) {
             juranometria.bookmark.FieldValue v = left.remove(f.field().id());
             if (v != null) {
-                out.add(new Entered(f.named(), v.value(), f.field().isLink()));
+                out.add(new Entered(v.fieldId(), f.named(), v.value(), f.field().isLink()));
             }
         }
         for (juranometria.bookmark.FieldValue v : left.values()) {
             Optional<juranometria.bookmark.FieldValue.Last> last = FolderFields.label(a.library(), v);
-            out.add(new Entered(said.say("bookmark.details.kept.field",
+            out.add(new Entered(v.fieldId(), said.say("bookmark.details.kept.field",
                     FolderFields.keptName(a.library(), v, left.values(),
                             said.say("bookmark.fields.unnamed"))), v.value(),
                     last.filter(l -> l.type().equals(juranometria.bookmark.FieldDefinition.LINK)).isPresent()));
@@ -595,11 +653,45 @@ public final class BookmarksPanel extends JPanel {
                 b.place().ifPresent(p -> lines.add(said.say("bookmark.details.place",
                         String.format(Locale.ROOT, "%.3f°", p.latitudeDegrees()),
                         String.format(Locale.ROOT, "%.3f°", p.eastLongitudeDegrees()))));
+                if (!b.objects().isEmpty()) {
+                    lines.add(said.say("bookmark.details.objects", b.objects().size()));
+                }
                 entered(b).forEach(e -> lines.add(e.named() + ": " + e.value()));
                 b.note().ifPresent(lines::add);
                 yield String.join("\n", lines);
             }
         };
+    }
+
+    /**
+     * The details of an object inside an observation: every line it takes
+     * from the observation - the time, the place, and each field it has no
+     * text of its own for - says so.
+     */
+    String describe(Library.Held held) {
+        ObservedObject o = held.object();
+        Node.Bookmark in = held.observation();
+        List<String> lines = new ArrayList<>();
+        lines.add(o.title());
+        lines.add(said.say("bookmark.details.object.in", in.title()));
+        lines.add(o.target().map(t -> said.say("bookmark.details.object.target", nameOf.apply(t)))
+                .orElse(said.say("bookmark.details.object.noTarget")));
+        lines.add(o.view().wholeSky()
+                ? said.say("bookmark.view.wholeSky")
+                : said.say("bookmark.details.view",
+                        juranometria.chart.SkyFormat.formatRa(o.view().raDegrees()) + ", "
+                                + juranometria.chart.SkyFormat.formatDec(o.view().decDegrees()),
+                        field(o.view().fieldWidthDegrees())));
+        in.time().ifPresent(t -> lines.add(said.say("bookmark.details.object.time", WHEN.format(t.instant()))));
+        in.place().ifPresent(p -> lines.add(said.say("bookmark.details.object.place",
+                String.format(Locale.ROOT, "%.3f°", p.latitudeDegrees()),
+                String.format(Locale.ROOT, "%.3f°", p.eastLongitudeDegrees()))));
+        for (Entered e : entered(o.shown(in), parentOf(in.id()))) {
+            lines.add(o.takes(e.fieldId()) ? said.say("bookmark.details.object.taken", e.named(), e.value())
+                    : e.named() + ": " + e.value());
+        }
+        o.note().ifPresent(lines::add);
+        return String.join("\n", lines);
     }
 
     private static String field(double degrees) {
@@ -608,11 +700,26 @@ public final class BookmarksPanel extends JPanel {
 
     /** Opens the chosen bookmark and says what became of its subjects. */
     void openChosen() {
+        Optional<Library.Held> object = chosenObject();
+        if (object.isPresent()) {
+            // The observation's time and place, the object's own view, its target selected (S-8).
+            say(reportWords(host.open(object.get().object().opening(object.get().observation()))));
+            return;
+        }
         if (!(chosen().orElse(null) instanceof Node.Bookmark b)) {
             return;
         }
         BookmarkOpener.Report report = host.open(b);
         say(reportWords(report));
+    }
+
+    /** Adds an object inside the chosen observation, from the chart as it stands. */
+    void addObject() {
+        if (!(chosen().orElse(null) instanceof Node.Bookmark b) || !b.canHoldObjects()) {
+            return;
+        }
+        ObjectDialog.add(SwingUtilities.getWindowAncestor(this), said, library, b, parentOf(b.id()),
+                host.now(), nameOf).ifPresent(this::select);
     }
 
     /** The open report, in the interface's words. */
@@ -639,6 +746,14 @@ public final class BookmarksPanel extends JPanel {
     private void editChosen() {
         Optional<Node> chosen = chosen();
         Window owner = SwingUtilities.getWindowAncestor(this);
+        Optional<Library.Held> object = chosenObject();
+        if (object.isPresent()) {
+            String id = object.get().object().id();
+            ObjectDialog.edit(owner, said, library, object.get(), parentOf(object.get().observation().id()),
+                    host.now(), nameOf);
+            select(id);
+            return;
+        }
         if (chosen.orElse(null) instanceof Node.Bookmark b) {
             BookmarkCapture.Proposal now = host.now();
             AddBookmarkDialog.edit(owner, said, library,
@@ -658,7 +773,9 @@ public final class BookmarksPanel extends JPanel {
         }
         Optional<Node> chosen = chosen();
         String parent = chosen.orElse(null) instanceof Node.Folder f ? f.id()
-                : chosen.map(n -> parentOf(n.id())).orElse(BookmarkLibrary.ROOT);
+                : chosen.map(n -> parentOf(n.id()))
+                        .or(() -> chosenObject().map(h -> parentOf(h.observation().id())))
+                        .orElse(BookmarkLibrary.ROOT);
         try {
             String id = library.addFolder(parent, Integer.MAX_VALUE, title.strip());
             SwingUtilities.invokeLater(() -> select(id));
@@ -670,11 +787,32 @@ public final class BookmarksPanel extends JPanel {
     /** Deletes the chosen entry after asking; a folder's contents are kept unless deletion is chosen. */
     void deleteChosen() {
         Optional<Node> chosen = chosen();
+        Optional<Library.Held> object = chosenObject();
+        if (object.isPresent()) {
+            Object[] options = {said.say("bookmark.delete.confirm"), said.say("bookmark.add.cancel.label")};
+            try {
+                if (asker.ask(this, said.say("bookmark.delete.object.question", object.get().object().title(),
+                        object.get().observation().title()), said.say("bookmark.delete.title"), options) == 0) {
+                    library.removeObject(object.get().object().id());
+                }
+            } catch (IOException | IllegalArgumentException | IllegalStateException refused) {
+                say(said.say("bookmark.refused.notsaved", refused.getMessage()));
+            }
+            return;
+        }
         if (chosen.isEmpty()) {
             return;
         }
         try {
-            if (chosen.get() instanceof Node.Folder f) {
+            if (chosen.get() instanceof Node.Bookmark b && !b.objects().isEmpty()) {
+                // The objects go with their observation (S-7): said, with the count, before anything is deleted.
+                Object[] options = {said.say("bookmark.delete.observation.confirm"),
+                        said.say("bookmark.add.cancel.label")};
+                if (asker.ask(this, said.say("bookmark.delete.observation.question", b.title(),
+                        b.objects().size()), said.say("bookmark.delete.title"), options) == 0) {
+                    library.remove(b.id());
+                }
+            } else if (chosen.get() instanceof Node.Folder f) {
                 Object[] options = {said.say("bookmark.delete.folder.keep"),
                         said.say("bookmark.delete.folder.all"), said.say("bookmark.add.cancel.label")};
                 Library inside = new Library("", f.children());
@@ -711,6 +849,23 @@ public final class BookmarksPanel extends JPanel {
     /** Moves the chosen entry within its folder; package-visible for tests. */
     void shift(int by) {
         Optional<Node> chosen = chosen();
+        Optional<Library.Held> object = chosenObject();
+        if (object.isPresent()) {
+            // An object moves among the objects of its own observation, and nowhere else (S-7).
+            String id = object.get().object().id();
+            List<ObservedObject> all = object.get().observation().objects();
+            int to = all.indexOf(object.get().object()) + by;
+            if (to < 0 || to >= all.size()) {
+                return;
+            }
+            try {
+                library.moveObject(id, to);
+                SwingUtilities.invokeLater(() -> select(id));
+            } catch (IOException | IllegalArgumentException | IllegalStateException refused) {
+                say(said.say("bookmark.refused.notsaved", refused.getMessage()));
+            }
+            return;
+        }
         if (chosen.isEmpty() || !(library.state() instanceof LibraryState.Available a)) {
             return;
         }
@@ -772,10 +927,12 @@ public final class BookmarksPanel extends JPanel {
                 case Node.Folder f -> f.title();
                 case Node.Bookmark b -> b.title() + (b.time().isPresent() ? "  ◷" : "");
                 case Node.Kept k -> "⚠ " + said.say("bookmark.kept.name") + " - " + said.say("bookmark.kept.attention");
+                case Library.Held h -> h.object().title();
                 default -> String.valueOf(node);
             };
             Component c = super.getTreeCellRendererComponent(t, shown, selected, expanded,
-                    node instanceof Node.Bookmark || node instanceof Node.Kept, row, focused);
+                    node instanceof Node.Bookmark || node instanceof Node.Kept || node instanceof Library.Held,
+                    row, focused);
             if (node instanceof Node.Folder || !(node instanceof Node)) {
                 setIcon(expanded ? getOpenIcon() : getClosedIcon());
             }

@@ -76,14 +76,14 @@ public final class FolderTable extends JDialog {
 
     /** What the table needs from the Bookmarks tab, so both say the same of a bookmark. */
     interface Source {
-        /** A bookmark's details, in the interface's words. */
-        String describe(Node node);
+        /** A row's details, in the interface's words: a bookmark's, or an object's inside an observation. */
+        String describe(FolderRows.Row row);
 
-        /** The bookmark's links that can be opened: the field's name as shown, and its text. */
-        List<Link> links(Node.Bookmark bookmark);
+        /** The row's links that can be opened: the field's name as shown, and its text. */
+        List<Link> links(FolderRows.Row row);
 
-        /** Opens the bookmark on the chart and says what became of it. */
-        String open(Node.Bookmark bookmark);
+        /** Opens the row's bookmark or object on the chart and says what became of it. */
+        String open(FolderRows.Row row);
     }
 
     /** One link a bookmark holds. */
@@ -97,6 +97,8 @@ public final class FolderTable extends JDialog {
         /** The column sorted by, and its direction. */
         String sortedBy = Content.TIME;
         SortOrder order = SortOrder.DESCENDING;
+        /** Whether the objects inside the observations have rows of their own (#765, S-5); off at first. */
+        boolean objects;
     }
 
     /** How the table window stands to blocking dialogs: outside them. */
@@ -155,9 +157,10 @@ public final class FolderTable extends JDialog {
         private static final long serialVersionUID = 1L;
 
         /** The table's own columns; a column's key is its name here. */
-        private enum Own { TITLE, TIME, TIME_IS, FOLDER, MAIN }
+        private enum Own { TITLE, IN_OBSERVATION, TIME, TIME_IS, FOLDER, MAIN }
 
         static final String TITLE = Own.TITLE.name();
+        static final String IN_OBSERVATION = Own.IN_OBSERVATION.name();
         static final String TIME = Own.TIME.name();
         static final String TIME_IS = Own.TIME_IS.name();
         static final String FOLDER = Own.FOLDER.name();
@@ -188,6 +191,8 @@ public final class FolderTable extends JDialog {
         final JTextArea details = new JTextArea(6, 60);
         final JPanel linkRow = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
         final JButton columns;
+        /** Gives the objects inside the observations rows of their own, for the session (#765). */
+        final javax.swing.JCheckBox showObjects;
         final JButton open;
         final JButton copyRow;
         final JButton copyTable;
@@ -247,9 +252,18 @@ public final class FolderTable extends JDialog {
             copyTable = button("bookmark.table.copyTable", this::copyAll);
             close = button("bookmark.table.close", () -> done.run());
 
+            showObjects = new javax.swing.JCheckBox(said.say("bookmark.table.objects.label"), settings.objects);
+            showObjects.getAccessibleContext().setAccessibleName(said.say("bookmark.table.objects.a11y"));
+            Explain.control(showObjects, said.say("bookmark.table.objects.hover"),
+                    said.say("bookmark.table.objects.explain"));
+            showObjects.addActionListener(e -> showObjects(showObjects.isSelected()));
+
             JPanel top = new JPanel(new BorderLayout(8, 0));
             top.add(head, BorderLayout.CENTER);
-            top.add(columns, BorderLayout.EAST);
+            JPanel choices = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
+            choices.add(showObjects);
+            choices.add(columns);
+            top.add(choices, BorderLayout.EAST);
 
             details.setEditable(false);
             details.setLineWrap(true);
@@ -317,8 +331,11 @@ public final class FolderTable extends JDialog {
                         : ((Node.Folder) l.find(folderId).orElseThrow()).title();
                 here = FolderFields.in(l, folderId, said.say("bookmark.root"));
                 below = FolderRows.below(l, folderId);
-                rows = FolderRows.rows(l, folderId);
-                head.setText(said.say("bookmark.table.head", folderTitle, rows.size()));
+                rows = FolderRows.rows(l, folderId, settings.objects);
+                int objects = settings.objects ? FolderRows.objects(l, folderId) : 0;
+                head.setText(settings.objects
+                        ? said.say("bookmark.table.head.objects", folderTitle, rows.size() - objects, objects)
+                        : said.say("bookmark.table.head", folderTitle, rows.size()));
             } else {
                 here = List.of();
                 below = List.of();
@@ -327,6 +344,7 @@ public final class FolderTable extends JDialog {
             retitled.accept(title());
             head.getAccessibleContext().setAccessibleName(head.getText());
             columns.setEnabled(there);
+            showObjects.setEnabled(there);
             copyTable.setEnabled(there);
             arrange(rows);
             if (chosenId != null) {
@@ -361,7 +379,7 @@ public final class FolderTable extends JDialog {
 
         /** The first columns: Title, the time, what the time is, the folder, the main object, and the folder's fields. */
         private Set<String> firstColumns() {
-            Set<String> first = new LinkedHashSet<>(List.of(TITLE, TIME, TIME_IS, FOLDER, MAIN));
+            Set<String> first = new LinkedHashSet<>(List.of(TITLE, IN_OBSERVATION, TIME, TIME_IS, FOLDER, MAIN));
             here.forEach(f -> first.add(FIELD + f.field().id()));
             return first;
         }
@@ -376,6 +394,11 @@ public final class FolderTable extends JDialog {
         private List<Column> offer() {
             List<Column> out = new ArrayList<>();
             out.add(new Column(TITLE, said.say("bookmark.table.column.title"), r -> r.bookmark().title()));
+            if (settings.objects) {
+                // Only while objects have rows: it says which observation each is in, however the rows are sorted.
+                out.add(new Column(IN_OBSERVATION, said.say("bookmark.table.column.inObservation"),
+                        r -> r.held().map(h -> h.observation().title()).orElse("")));
+            }
             out.add(new Column(TIME, said.say("bookmark.table.column.time"),
                     r -> r.bookmark().time().<Object>map(ChartTime::instant).orElse("")));
             out.add(new Column(TIME_IS, said.say("bookmark.table.column.timeIs"),
@@ -490,11 +513,11 @@ public final class FolderTable extends JDialog {
             Optional<FolderRows.Row> row = chosen();
             open.setEnabled(row.isPresent());
             copyRow.setEnabled(row.isPresent());
-            details.setText(row.map(r -> source.describe(r.bookmark())).orElse(said.say("bookmark.table.details.none")));
+            details.setText(row.map(source::describe).orElse(said.say("bookmark.table.details.none")));
             details.setCaretPosition(0);
             linkRow.removeAll();
             row.ifPresent(r -> {
-                for (Link link : source.links(r.bookmark())) {
+                for (Link link : source.links(r)) {
                     JButton go = new JButton(said.say("bookmark.fields.openNamed.label", link.named()));
                     go.getAccessibleContext().setAccessibleName(said.say("bookmark.fields.open.a11y", link.named()));
                     FieldsSection.offer(said, links, go, link.value());
@@ -516,7 +539,7 @@ public final class FolderTable extends JDialog {
             if (yields.getAsBoolean()) {
                 return;
             }
-            chosen().ifPresent(r -> say(source.open(r.bookmark())));
+            chosen().ifPresent(r -> say(source.open(r)));
         }
 
         private void say(String sentence) {
@@ -577,6 +600,22 @@ public final class FolderTable extends JDialog {
             Explain.selfExplanatory(item, said.say("bookmark.table.columns.item.explain", heading));
             item.addActionListener(e -> show(key, item.isSelected()));
             return item;
+        }
+
+        /**
+         * Gives the objects rows of their own, or takes them away, for the
+         * session. The column that names their observation comes with them
+         * and goes with them; it can be hidden like any other.
+         */
+        void showObjects(boolean on) {
+            settings.objects = on;
+            if (on && settings.shown != null) {
+                settings.shown.add(IN_OBSERVATION);
+            }
+            if (showObjects.isSelected() != on) {
+                showObjects.setSelected(on);
+            }
+            refresh();
         }
 
         /** Shows or hides a column for the session (T-9); Title stays. */

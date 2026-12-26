@@ -28,9 +28,11 @@ public final class BookmarkDocument {
      * for a library that has never held a field, and version 2 for one that
      * has (#753, F-6; {@link Library#format()}): version 2 adds a folder's
      * {@code fields} and a bookmark's {@code values}, which in a version-1
-     * document are unknown members, as they always were.
+     * document are unknown members, as they always were. In the same way it
+     * writes version 3 for a library that has held an object inside an
+     * observation (#765, S-9): version 3 adds a bookmark's {@code objects}.
      */
-    public static final int VERSION = Library.WITH_FIELDS;
+    public static final int VERSION = Library.WITH_OBJECTS;
 
     private BookmarkDocument() {
     }
@@ -81,7 +83,7 @@ public final class BookmarkDocument {
             return new NotOurs("the document has no root list");
         }
         return new Usable(new Library(version, writtenBy,
-                nodes(root, new HashSet<>(), version >= Library.WITH_FIELDS)));
+                nodes(root, new HashSet<>(), version)));
     }
 
     /** The canonical text of a library. */
@@ -99,15 +101,17 @@ public final class BookmarkDocument {
         return new Json.Obj(envelope);
     }
 
-    private static List<Node> nodes(Json.Arr array, Set<String> seen, boolean fielded) {
+    private static List<Node> nodes(Json.Arr array, Set<String> seen, int version) {
         List<Node> out = new ArrayList<>();
         for (Json.Value item : array.items()) {
-            out.add(node(item, seen, fielded));
+            out.add(node(item, seen, version));
         }
         return out;
     }
 
-    private static Node node(Json.Value item, Set<String> seen, boolean fielded) {
+    private static Node node(Json.Value item, Set<String> seen, int version) {
+        boolean fielded = version >= Library.WITH_FIELDS;
+        boolean holding = version >= Library.WITH_OBJECTS;
         List<String> why = new ArrayList<>();
         if (!(item instanceof Json.Obj o)) {
             return new Node.Kept("", item, List.of("a record that is not an object"));
@@ -135,15 +139,21 @@ public final class BookmarkDocument {
             if (!why.isEmpty()) {
                 return new Node.Kept(id, item, why);
             }
-            return new Node.Folder(id, title.get(), fields, nodes(kids, seen, fielded));
+            return new Node.Folder(id, title.get(), fields, nodes(kids, seen, version));
         }
         if (!type.equals("bookmark")) {
             why.add(type.isEmpty() ? "no type" : "an unknown type \"" + type + "\"");
             return new Node.Kept(id, item, why);
         }
-        unknownKeys(m, fielded ? Set.of("type", "id", "title", "view", "subjects", "primary",
-                "time", "place", "note", "values") : Set.of("type", "id", "title", "view", "subjects",
-                "primary", "time", "place", "note"), why);
+        Set<String> known = new HashSet<>(Set.of("type", "id", "title", "view", "subjects",
+                "primary", "time", "place", "note"));
+        if (fielded) {
+            known.add("values");
+        }
+        if (holding) {
+            known.add("objects");
+        }
+        unknownKeys(m, known, why);
         List<FieldValue> values = fielded ? values(m.get("values"), why) : List.of();
         Optional<String> title = text(m, "title").filter(t -> !t.isBlank());
         if (title.isEmpty()) {
@@ -191,10 +201,62 @@ public final class BookmarkDocument {
                 && (time.isEmpty() || place.isEmpty())) {
             why.add("a whole-sky bookmark without its chart time and place");
         }
+        List<ObservedObject> objects = holding ? objects(m.get("objects"), seen, why) : List.of();
+        // Objects are read at their observation's time and place (#765,
+        // S-1): a record holding them without both could not show them.
+        if (!objects.isEmpty() && !Node.Bookmark.canHoldObjects(time, place)) {
+            why.add("objects in a bookmark without an observation time and a place");
+        }
         if (!why.isEmpty() || view.isEmpty()) {
             return new Node.Kept(id, item, why);
         }
-        return new Node.Bookmark(id, title.get(), view.get(), subjects, primary, time, place, note, values);
+        return new Node.Bookmark(id, title.get(), view.get(), subjects, primary, time, place, note, values,
+                objects);
+    }
+
+    private static List<ObservedObject> objects(Json.Value json, Set<String> seen, List<String> why) {
+        List<ObservedObject> out = new ArrayList<>();
+        if (json == null) {
+            return out;
+        }
+        if (!(json instanceof Json.Arr list) || list.items().isEmpty()) {
+            why.add("objects that are not a list with something in it");
+            return out;
+        }
+        for (Json.Value item : list.items()) {
+            if (!(item instanceof Json.Obj o)) {
+                why.add("an object that is not a record");
+                continue;
+            }
+            Map<String, Json.Value> m = o.members();
+            int before = why.size();
+            unknownKeys(m, Set.of("id", "title", "view", "target", "note", "values"), why);
+            String id = text(m, "id").orElse("");
+            if (id.isBlank()) {
+                why.add("an object with no id");
+            } else if (!seen.add(id)) {
+                why.add("the id " + id + " twice");
+            }
+            Optional<String> title = text(m, "title").filter(t -> !t.isBlank());
+            if (title.isEmpty()) {
+                why.add("an object with no title");
+            }
+            Optional<SavedView> view = view(m.get("view"), why);
+            Optional<Subject> target = m.containsKey("target") ? subject(m.get("target"), why) : Optional.empty();
+            Optional<String> note = Optional.empty();
+            if (m.containsKey("note")) {
+                if (m.get("note") instanceof Json.Str s) {
+                    note = Optional.of(s.value());
+                } else {
+                    why.add("a note that is not text");
+                }
+            }
+            List<FieldValue> values = values(m.get("values"), why);
+            if (why.size() == before && view.isPresent()) {
+                out.add(new ObservedObject(id, title.get(), view.get(), target, note, values));
+            }
+        }
+        return out;
     }
 
     private static List<FieldDefinition> fields(Json.Value json, Set<String> seen, List<String> why) {
@@ -407,17 +469,7 @@ public final class BookmarkDocument {
                 m.put("type", new Json.Str("bookmark"));
                 m.put("id", new Json.Str(b.id()));
                 m.put("title", new Json.Str(b.title()));
-                Map<String, Json.Value> v = new LinkedHashMap<>();
-                if (b.view().wholeSky()) {
-                    // The one optional member (#687, B-2); no centre
-                    // and no field are written, because none is stored.
-                    v.put("mode", new Json.Str(SavedView.WHOLE_SKY_MODE));
-                } else {
-                    v.put("ra", Json.Num.of(b.view().raDegrees()));
-                    v.put("dec", Json.Num.of(b.view().decDegrees()));
-                    v.put("field", Json.Num.of(b.view().fieldWidthDegrees()));
-                }
-                m.put("view", new Json.Obj(v));
+                m.put("view", viewJson(b.view()));
                 if (!b.subjects().isEmpty()) {
                     List<Json.Value> s = new ArrayList<>();
                     for (Subject subject : b.subjects()) {
@@ -440,22 +492,56 @@ public final class BookmarkDocument {
                 });
                 b.note().ifPresent(n -> m.put("note", new Json.Str(n)));
                 if (!b.values().isEmpty()) {
-                    List<Json.Value> vs = new ArrayList<>();
-                    for (FieldValue value : b.values()) {
-                        Map<String, Json.Value> vm = new LinkedHashMap<>();
-                        vm.put("id", new Json.Str(value.fieldId()));
-                        value.last().ifPresent(l -> {
-                            vm.put("name", new Json.Str(l.name()));
-                            vm.put("type", new Json.Str(l.type()));
-                        });
-                        vm.put("value", new Json.Str(value.value()));
-                        vs.add(new Json.Obj(vm));
+                    m.put("values", valuesJson(b.values()));
+                }
+                if (!b.objects().isEmpty()) {
+                    List<Json.Value> os = new ArrayList<>();
+                    for (ObservedObject object : b.objects()) {
+                        Map<String, Json.Value> om = new LinkedHashMap<>();
+                        om.put("id", new Json.Str(object.id()));
+                        om.put("title", new Json.Str(object.title()));
+                        om.put("view", viewJson(object.view()));
+                        object.target().ifPresent(t -> om.put("target", subjectJson(t)));
+                        object.note().ifPresent(n -> om.put("note", new Json.Str(n)));
+                        if (!object.values().isEmpty()) {
+                            om.put("values", valuesJson(object.values()));
+                        }
+                        os.add(new Json.Obj(om));
                     }
-                    m.put("values", new Json.Arr(vs));
+                    m.put("objects", new Json.Arr(os));
                 }
                 yield new Json.Obj(m);
             }
         };
+    }
+
+    private static Json.Value viewJson(SavedView view) {
+        Map<String, Json.Value> v = new LinkedHashMap<>();
+        if (view.wholeSky()) {
+            // The one optional member (#687, B-2); no centre
+            // and no field are written, because none is stored.
+            v.put("mode", new Json.Str(SavedView.WHOLE_SKY_MODE));
+        } else {
+            v.put("ra", Json.Num.of(view.raDegrees()));
+            v.put("dec", Json.Num.of(view.decDegrees()));
+            v.put("field", Json.Num.of(view.fieldWidthDegrees()));
+        }
+        return new Json.Obj(v);
+    }
+
+    private static Json.Value valuesJson(List<FieldValue> values) {
+        List<Json.Value> vs = new ArrayList<>();
+        for (FieldValue value : values) {
+            Map<String, Json.Value> vm = new LinkedHashMap<>();
+            vm.put("id", new Json.Str(value.fieldId()));
+            value.last().ifPresent(l -> {
+                vm.put("name", new Json.Str(l.name()));
+                vm.put("type", new Json.Str(l.type()));
+            });
+            vm.put("value", new Json.Str(value.value()));
+            vs.add(new Json.Obj(vm));
+        }
+        return new Json.Arr(vs);
     }
 
     private static Json.Value subjectJson(Subject s) {

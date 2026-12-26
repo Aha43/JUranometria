@@ -8784,6 +8784,7 @@ public final class PackagedAcceptanceMain {
         exportOnPaperJourney();
         bookmarkFieldsJourney();
         folderTableJourney();
+        observedObjectsJourney();
     }
 
     /**
@@ -8884,6 +8885,217 @@ public final class PackagedAcceptanceMain {
                 }
             }
         }
+    }
+
+    /**
+     * Objects inside an observation (Sprint 65, issue #766, ruled on #765),
+     * through the library as the application opens it, in a folder of its
+     * own: a bookmark without a place refuses an object and the library
+     * stays format 2; the first object makes it format 3; an object comes
+     * back after a restart, reads its time, its place and the fields it has
+     * no text for from its observation, and sees a correction of the
+     * observation's time; the folder table lists objects only when asked;
+     * the library stays format 3 when the last object is removed; and an
+     * export made before the first object restores format 2.
+     */
+    private static void observedObjectsJourney() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Files.createTempDirectory(
+                "juranometria-objects-acceptance");
+        try {
+            java.nio.file.Path document = folder.resolve("bookmarks.json");
+            juranometria.bookmark.BookmarkLibrary library =
+                    juranometria.bookmark.DocumentBookmarkLibrary.open(
+                            folder, AppInfo.version());
+            String root = juranometria.bookmark.BookmarkLibrary.ROOT;
+            String imaging = library.addFolder(root, 0, "Imaging");
+            library.updateFolder(imaging, "Imaging", root, java.util.List.of(
+                    new juranometria.bookmark.BookmarkLibrary.FieldDraft(
+                            java.util.Optional.empty(), "Image link", "link"),
+                    new juranometria.bookmark.BookmarkLibrary.FieldDraft(
+                            java.util.Optional.empty(), "Notes on object",
+                            "text")));
+            String link = fieldsOf(library, imaging).get(0).id();
+            String notes = fieldsOf(library, imaging).get(1).id();
+            juranometria.bookmark.Subject cluster =
+                    new juranometria.bookmark.Subject(
+                            juranometria.bookmark.Subject.Kind.DEEP_SKY,
+                            "NGC 6205");
+            juranometria.bookmark.Subject galaxy =
+                    new juranometria.bookmark.Subject(
+                            juranometria.bookmark.Subject.Kind.DEEP_SKY,
+                            "NGC 6207");
+            java.util.Optional<juranometria.bookmark.ChartTime> when =
+                    java.util.Optional.of(new juranometria.bookmark.ChartTime(
+                            java.time.Instant.parse("2027-05-14T22:30:00Z"),
+                            juranometria.bookmark.ChartTime.Purpose
+                                    .OBSERVATION));
+            juranometria.bookmark.Place place =
+                    new juranometria.bookmark.Place(59.913, 10.752);
+            java.util.List<juranometria.bookmark.FieldValue> photo =
+                    java.util.List.of(new juranometria.bookmark.FieldValue(
+                            link, "https://example.org/m13-wide.jpg"));
+            juranometria.bookmark.SavedView wide =
+                    new juranometria.bookmark.SavedView(250.423458,
+                            36.461306, 2);
+            String observation = library.add(imaging, 0,
+                    new juranometria.bookmark.BookmarkLibrary.Draft(
+                            "M 13, wide field", wide,
+                            java.util.List.of(cluster),
+                            java.util.Optional.of(cluster), when,
+                            java.util.Optional.of(place),
+                            java.util.Optional.empty(), photo));
+            String placeless = library.add(imaging, 1,
+                    new juranometria.bookmark.BookmarkLibrary.Draft(
+                            "Andromeda, wide", wide, java.util.List.of(),
+                            java.util.Optional.empty(), when,
+                            java.util.Optional.empty(),
+                            java.util.Optional.empty(), java.util.List.of()));
+            java.nio.file.Path export = folder.resolve("before-objects.json");
+            library.exportTo(export);
+            String before = java.nio.file.Files.readString(document);
+            juranometria.bookmark.BookmarkLibrary.ObjectDraft little =
+                    new juranometria.bookmark.BookmarkLibrary.ObjectDraft(
+                            "The little galaxy",
+                            new juranometria.bookmark.SavedView(250.765625,
+                                    36.832417, 1),
+                            java.util.Optional.of(galaxy),
+                            java.util.Optional.empty(),
+                            java.util.List.of(
+                                    new juranometria.bookmark.FieldValue(
+                                            notes, "spindle")));
+            boolean refused = false;
+            try {
+                library.addObject(placeless, 0, little);
+            } catch (IllegalArgumentException | IllegalStateException no) {
+                refused = true;
+            }
+            require(refused && java.nio.file.Files.readString(document)
+                            .equals(before) && before.contains(
+                                    "\"version\": 2,"),
+                    "a bookmark without a place holds no object, and the"
+                            + " library stays format 2");
+            String object = library.addObject(observation, 0, little);
+            require(java.nio.file.Files.readString(document)
+                            .contains("\"version\": 3,"),
+                    "the first object makes the library format 3");
+
+            juranometria.bookmark.BookmarkLibrary again =
+                    juranometria.bookmark.DocumentBookmarkLibrary.open(
+                            folder, AppInfo.version());
+            juranometria.bookmark.Library.Held held = heldOf(again, object);
+            juranometria.bookmark.Node.Bookmark opens =
+                    held.object().opening(held.observation());
+            require(opens.time().equals(when)
+                            && opens.place().equals(
+                                    java.util.Optional.of(place))
+                            && opens.primary().equals(
+                                    java.util.Optional.of(galaxy))
+                            && opens.subjects().equals(
+                                    java.util.List.of(galaxy))
+                            && opens.view().equals(little.view()),
+                    "the next start reads the object at its observation's"
+                            + " time and place, in its own view, with its"
+                            + " own target: " + opens);
+            require(held.object().shown(held.observation()).equals(
+                            java.util.List.of(little.values().get(0),
+                                    photo.get(0))),
+                    "the object shows its own text and the observation's"
+                            + " link: "
+                            + held.object().shown(held.observation()));
+            java.util.Optional<juranometria.bookmark.ChartTime> later =
+                    java.util.Optional.of(new juranometria.bookmark.ChartTime(
+                            java.time.Instant.parse("2027-05-14T23:05:00Z"),
+                            juranometria.bookmark.ChartTime.Purpose
+                                    .OBSERVATION));
+            again.update(observation,
+                    new juranometria.bookmark.BookmarkLibrary.Draft(
+                            "M 13, wide field", wide,
+                            java.util.List.of(cluster),
+                            java.util.Optional.of(cluster), later,
+                            java.util.Optional.of(place),
+                            java.util.Optional.empty(), photo));
+            held = heldOf(again, object);
+            require(held.object().opening(held.observation()).time()
+                            .equals(later),
+                    "a corrected observation time is the object's too");
+
+            String[] rows = new String[2];
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                juranometria.ui.bookmark.BookmarksPanel tab =
+                        new juranometria.ui.bookmark.BookmarksPanel(
+                                juranometria.ui.language.InterfaceText
+                                        .forLanguage("en"), again,
+                                new juranometria.ui.bookmark.BookmarksPanel
+                                        .Host() {
+                                    @Override
+                                    public juranometria.ui.bookmark
+                                            .BookmarkOpener.Report open(
+                                            juranometria.bookmark.Node
+                                                    .Bookmark bookmark) {
+                                        throw new IllegalStateException(
+                                                "a row opens nothing");
+                                    }
+
+                                    @Override
+                                    public juranometria.ui.bookmark
+                                            .BookmarkCapture.Proposal now() {
+                                        throw new IllegalStateException();
+                                    }
+                                }, juranometria.bookmark.Subject::id);
+                rows[0] = juranometria.ui.bookmark.FolderTable
+                        .textForStudy(tab.tableForStudy(imaging, null));
+                rows[1] = juranometria.ui.bookmark.FolderTable
+                        .textForStudy(tab.tableWithObjectsForStudy(imaging,
+                                null));
+            });
+            String head = "\tTime (UTC)\tTime is\tFolder\tMain object"
+                    + "\tImage link\tNotes on object\n";
+            String m13 = "\t2027-05-14 23:05\tObservation\t\tNGC 6205"
+                    + "\thttps://example.org/m13-wide.jpg\t\n";
+            String andromeda = "Andromeda, wide\t2027-05-14 22:30"
+                    + "\tObservation\t\t\t\t\n";
+            require(rows[0].equals("Title" + head + "M 13, wide field" + m13
+                            + andromeda),
+                    "the folder table is one row to a bookmark until asked: "
+                            + rows[0]);
+            require(rows[1].equals("Title\tIn observation" + head
+                            + "M 13, wide field\t" + m13
+                            + "The little galaxy\tM 13, wide field"
+                            + "\t2027-05-14 23:05\tObservation\t\tNGC 6207"
+                            + "\thttps://example.org/m13-wide.jpg\tspindle\n"
+                            + "Andromeda, wide\t\t2027-05-14 22:30"
+                            + "\tObservation\t\t\t\t\n"),
+                    "asked, the table lists the object beneath its"
+                            + " observation: " + rows[1]);
+
+            again.removeObject(object);
+            require(java.nio.file.Files.readString(document)
+                            .contains("\"version\": 3,"),
+                    "the library stays format 3 after its last object");
+            again.restoreFrom(export);
+            require(java.nio.file.Files.readString(document).equals(before),
+                    "an export made before the first object restores the"
+                            + " earlier document");
+            System.out.println("observed objects OK (no object without a"
+                    + " place; format 3 from the first object and after"
+                    + " the last; an object read back at its observation's"
+                    + " time and place, with the observation's link and a"
+                    + " corrected time; a table row only when asked; the"
+                    + " earlier export restored format 2)");
+        } finally {
+            try (var files = java.nio.file.Files.walk(folder)) {
+                for (java.nio.file.Path p : files.sorted(
+                        java.util.Comparator.reverseOrder()).toList()) {
+                    java.nio.file.Files.deleteIfExists(p);
+                }
+            }
+        }
+    }
+
+    private static juranometria.bookmark.Library.Held heldOf(
+            juranometria.bookmark.BookmarkLibrary library, String id) {
+        return ((juranometria.bookmark.LibraryState.Available)
+                library.state()).library().object(id).orElseThrow();
     }
 
     /**

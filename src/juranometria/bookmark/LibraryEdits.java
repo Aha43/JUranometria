@@ -171,7 +171,9 @@ final class LibraryEdits {
                 f.fields().forEach(d -> inside.add(d.id()));
                 out.add(f.withChildren(settled(f.children(), inside, known)));
             } else if (n instanceof Node.Bookmark b) {
-                out.add(b.withValues(b.values().stream().map(v -> settled(v, reach, known)).toList()));
+                out.add(b.withValues(b.values().stream().map(v -> settled(v, reach, known)).toList())
+                        .withObjects(b.objects().stream().map(o -> o.withValues(
+                                o.values().stream().map(v -> settled(v, reach, known)).toList())).toList()));
             } else {
                 out.add(n);
             }

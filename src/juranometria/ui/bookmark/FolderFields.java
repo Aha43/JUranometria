@@ -95,12 +95,15 @@ final class FolderFields {
         Set<String> defined = new HashSet<>(library.fields().keySet());
         Map<String, Removed> out = new LinkedHashMap<>();
         for (Node.Bookmark b : new Library("", folder.children()).bookmarks()) {
-            for (FieldValue v : b.values()) {
+            // A bookmark counts once, for its own text or for an object's inside it (#765).
+            Map<String, FieldValue.Last> kept = new LinkedHashMap<>();
+            for (FieldValue v : everyValue(b)) {
                 if (!defined.contains(v.fieldId()) && v.last().isPresent()) {
-                    out.merge(v.fieldId(), new Removed(v.fieldId(), v.last().get(), 1),
-                            (a, one) -> new Removed(a.id(), a.last(), a.bookmarks() + 1));
+                    kept.putIfAbsent(v.fieldId(), v.last().get());
                 }
             }
+            kept.forEach((id, last) -> out.merge(id, new Removed(id, last, 1),
+                    (a, one) -> new Removed(a.id(), a.last(), a.bookmarks() + 1)));
         }
         return List.copyOf(out.values());
     }
@@ -112,6 +115,13 @@ final class FolderFields {
             return 0;
         }
         return (int) new Library("", folder.children()).bookmarks().stream()
-                .filter(b -> b.values().stream().anyMatch(v -> v.fieldId().equals(fieldId))).count();
+                .filter(b -> everyValue(b).stream().anyMatch(v -> v.fieldId().equals(fieldId))).count();
+    }
+
+    /** A bookmark's own values and those of the objects it holds. */
+    private static List<FieldValue> everyValue(Node.Bookmark b) {
+        List<FieldValue> out = new ArrayList<>(b.values());
+        b.objects().forEach(o -> out.addAll(o.values()));
+        return out;
     }
 }

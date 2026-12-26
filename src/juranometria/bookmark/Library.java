@@ -16,6 +16,11 @@ import java.util.Optional;
  * until it first holds a field or a field's value, and in format 2 from
  * then on - also after the last field is removed. A library without fields
  * is therefore written exactly as every earlier JUranometria wrote it.
+ *
+ * <p>In the same way (#765, ruled S-9) a library becomes format 3 in the
+ * change that first puts an object inside an observation, and stays format
+ * 3 after the last object is removed. A library that never held an object
+ * is written exactly as before.
  */
 public record Library(int format, String writtenBy, List<Node> root) {
 
@@ -23,6 +28,8 @@ public record Library(int format, String writtenBy, List<Node> root) {
     public static final int PLAIN = 1;
     /** The format that holds folder fields and their values. */
     public static final int WITH_FIELDS = 2;
+    /** The format that holds objects inside observations. */
+    public static final int WITH_OBJECTS = 3;
 
     /** A library with nothing in it, as a new profile starts. */
     public static Library empty(String writtenBy) {
@@ -40,6 +47,9 @@ public record Library(int format, String writtenBy, List<Node> root) {
         if (format < WITH_FIELDS && holdsFields(root)) {
             format = WITH_FIELDS;
         }
+        if (format < WITH_OBJECTS && holdsObjects(root)) {
+            format = WITH_OBJECTS;
+        }
     }
 
     /** The same library holding other entries; its format is never lowered. */
@@ -55,11 +65,43 @@ public record Library(int format, String writtenBy, List<Node> root) {
     private static boolean holdsFields(List<Node> nodes) {
         for (Node n : nodes) {
             if (n instanceof Node.Folder f && (!f.fields().isEmpty() || holdsFields(f.children()))
-                    || n instanceof Node.Bookmark b && !b.values().isEmpty()) {
+                    || n instanceof Node.Bookmark b && (!b.values().isEmpty()
+                    || b.objects().stream().anyMatch(o -> !o.values().isEmpty()))) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean holdsObjects(List<Node> nodes) {
+        for (Node n : nodes) {
+            if (n instanceof Node.Folder f && holdsObjects(f.children())
+                    || n instanceof Node.Bookmark b && !b.objects().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** An object and the observation that holds it. */
+    public record Held(Node.Bookmark observation, ObservedObject object) {
+    }
+
+    /** The object with this id, with its observation. */
+    public Optional<Held> object(String id) {
+        for (Node.Bookmark b : bookmarks()) {
+            for (ObservedObject o : b.objects()) {
+                if (o.id().equals(id)) {
+                    return Optional.of(new Held(b, o));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** How many objects the library's observations hold. */
+    public int objects() {
+        return bookmarks().stream().mapToInt(b -> b.objects().size()).sum();
     }
 
     /** Every bookmark, depth first in the user's order. */
