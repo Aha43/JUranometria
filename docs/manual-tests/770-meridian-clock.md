@@ -94,7 +94,7 @@ Frame the southern sky again at 120°. Tick *Clock mode*.
 With *Clock mode* running, open the *Solar System* tab and compute a table (for example the Moon for the chart time).
 
 - [ ] After the next two clock steps the table's rows are unchanged. Its own line says what time it was computed for; the clock did not recompute it.
-- [ ] *File ▸ Export Sheet…*: export a PDF while the clock runs. The time printed in the sheet's Place and Time box is one instant, and the stars on the sheet are where the screen had them at that instant. Note the time on the sheet and the time in the box on screen just before you pressed *Export*.
+- [ ] *Export Chart Sheet…* in the menu: export a PDF while the clock runs. The time printed in the sheet's Place and Time box is one instant, and the stars on the sheet are where the screen had them at that instant. Note the time on the sheet and the time in the box on screen just before you pressed *Export*.
 - [ ] The exported sheet has no *Centre on zenith* line, no *Meridian kept fixed* line and no *Clock mode* line.
 - [ ] After the export the clock is still running.
 
