@@ -5,6 +5,13 @@
 [#766](https://github.com/Aha43/JUranometria/issues/766). Road
 [#750](https://github.com/Aha43/JUranometria/issues/750), Sprint 65.
 
+**Accepted by hand** on 2026-12-26: the owner's verdict on the packaged
+candidate `ff49734c` is PASS on macOS, Apple silicon, recorded in
+[766-secondary-bookmarks.md](../manual-tests/766-secondary-bookmarks.md).
+The behaviour as tested stands, including the three points where the build
+differs from the study's drawings: the place of *In observation*, the box
+for the chart's place, and what opening an object without a target selects.
+
 One frame, several things in it worth finding again. An observation - a
 bookmark with an observation time and a place - can hold **objects**: each
 has its own title, view, note and field values, and optionally the object it
@@ -55,6 +62,12 @@ An object's details name its observation and mark every line taken from it:
 the time, the place, and each field the object has no text of its own for.
 *Open {field}* under an object opens the observation's link where the object
 has none of its own.
+
+**Opening an object.** The chart goes to the observation's time and place
+and the object's view. An object with a target has that target selected, and
+nothing else. An object without one, marked by its view alone, leaves the
+chart's selection as it was, as a bookmark without a main object does; the
+owner accepted this as tested.
 
 **Add Object… and Edit.** The observation, its time and its place are stated
 and cannot be changed. *Object* offers the objects selected on the chart,

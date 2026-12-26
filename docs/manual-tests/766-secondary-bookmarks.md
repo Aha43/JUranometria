@@ -1,8 +1,8 @@
 # Hands-on test — #766 Objects inside an observation
 
-**Status:** not yet tested  
-**Tester:**  
-**Date:**  
+**Status:** PASS on macOS, Apple silicon — the owner's verdict of 2026-12-26, recorded on the owner's instruction  
+**Tester:** the owner  
+**Date:** 2026-12-26 (the day the verdict was given)  
 **Issue:** [#766](https://github.com/Aha43/JUranometria/issues/766), road [#750](https://github.com/Aha43/JUranometria/issues/750); design and rulings in [secondary-bookmarks.md](../decisions/secondary-bookmarks.md)  
 **Build under test:** unqualified candidate, branch `feature/766-secondary-bookmarks`, commit `ff49734c` (later commits change this checklist only). On the Mac: `~/juranometria-runs/j765/build/app-image/JUranometria.app`. Its *About* shows 7.3.0, because the version is not raised before the release.
 
@@ -16,6 +16,8 @@ JAVA_TOOL_OPTIONS="-Djuranometria.bookmarks.dir=$HOME/juranometria-objects-test"
 
 The two objects the test adds are both in the atlas: the galaxy **NGC 6207** and the faint galaxy **IC 4617**, between it and the cluster. A third, in step 4, is something the atlas does not hold.
 
+**How this record was filled in.** The owner tested the candidate by hand and gave the verdict and three observations in the working session; they are quoted under *Verdict* and written under the steps they belong to. A box is ticked only where the owner reported that one check. Every other box is left unticked and its step says *no individual observation reported*: those steps are covered by the owner's overall verdict, not by a record of each check. Nothing here was observed by anyone but the owner.
+
 Tick a box only after observing the expected behaviour. Write what you saw under **Observation**, including anything unexpected, with a screenshot for a failed check. Do not troubleshoot during the test. A step you skip stays unticked; say so at the end.
 
 ## Platforms tested
@@ -24,7 +26,7 @@ Fill in one row for each platform actually used; leave the others as *not tested
 
 | platform | version and machine | steps done | *Open Image link* opened the browser |
 |---|---|---|---|
-| macOS, Apple silicon | | | |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | not reported step by step; overall verdict PASS | not reported |
 | macOS, Intel | not tested | | |
 | Windows | not tested | | |
 | Linux | not tested | | |
@@ -33,12 +35,11 @@ Fill in one row for each platform actually used; leave the others as *not tested
 
 - [ ] On the Bookmarks tab a new button, *Add Object…*, is beside *Table…*.
 - [ ] With *Crescent, to frame* chosen it is disabled, and its hover says to choose a bookmark with an observation time and a place.
-- [ ] With *Andromeda, wide* chosen (an observation time, no place) it is disabled too.
+- [x] With *Andromeda, wide* chosen (an observation time, no place) it is disabled too.
 - [ ] With *M 13, wide field* chosen it is enabled.
 - [ ] *Library ▸ Export Bookmarks…*: save the file as `before-objects.json` on the Desktop. Step 11 uses it.
 
-**Observation:**
-
+**Observation:** The owner: "the disabled Add Object… action on Andromeda, wide makes sense because that bookmark has no saved place." The other checks of this step: no individual observation reported.
 
 ## 2. The first object: NGC 6207
 
@@ -48,12 +49,11 @@ Choose *M 13, wide field* and press *Open*. Search for **NGC 6207**, so that it 
 - [ ] *Object* says NGC 6207, and *Title* proposes its name.
 - [ ] *View* is the chart as it stands now.
 - [ ] Under *Fields*, *Image link* and *Exposure* show the observation's text in grey. Clicking into one shows it is empty.
-- [ ] A line says that once saved with an object, the library can no longer be opened by JUranometria 7.3 or earlier.
+- [x] A line says that once saved with an object, the library can no longer be opened by JUranometria 7.3 or earlier.
 - [ ] Give it the title *The little galaxy*, write a note, type `spindle` in *Notes on object*, leave the other fields empty, and press *Add*.
 - [ ] In the tree *M 13, wide field* now opens like a folder, with *The little galaxy* under it, chosen.
 
-**Observation:**
-
+**Observation:** The owner: "I checked the first-object library warning in a separate disposable library." That check was made in a library of the owner's own making, not in `~/juranometria-objects-test`. The other checks of this step: no individual observation reported.
 
 ## 3. The second object: IC 4617
 
@@ -63,8 +63,7 @@ Search for **IC 4617**, frame it, choose *M 13, wide field* and press *Add Objec
 - [ ] Clear the title and press *Add*: nothing is added, and the window says an object needs a title.
 - [ ] Type a title and press *Add*: the object is second under the observation.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 4. An object the atlas does not hold
 
@@ -74,8 +73,7 @@ Click empty sky so that nothing is selected, frame a spot inside the cluster, ch
 - [ ] Give it the title *The propeller* and press *Add*: it is third under the observation.
 - [ ] Select two objects on the chart and press *Add Object…* again: *Object* offers both and *None*. Press *Cancel*: nothing is added.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 5. Details
 
@@ -85,8 +83,7 @@ Click empty sky so that nothing is selected, frame a spot inside the cluster, ch
 - [ ] *Open Image link* is offered under the details, and opens the observation's photo address in your browser. The chart does not move.
 - [ ] With *The propeller* chosen, *Details* says *No object: marked by its view alone*.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 6. Opening
 
@@ -98,8 +95,7 @@ First move the chart somewhere else, and in Place and Time set another time.
 - [ ] *Open* on *M 13, wide field* itself is as before: its own view, with M 13 selected.
 - [ ] Your own place in Place and Time is unchanged after quitting and starting again (check at the end, with step 11).
 
-**Observation:**
-
+**Observation:** No individual observation reported. The owner accepted the candidate's behaviour as tested, "including the current selection behavior when opening a targetless child": opening an object without a target shows its view and leaves the chart's selection as it was.
 
 ## 7. Editing the observation is seen by its objects
 
@@ -111,8 +107,7 @@ Choose *M 13, wide field* and press *Edit…*.
 - [ ] *Open* on it sets the chart to 23:05:00.
 - [ ] *Edit…* on the observation again offers *Use the chart's place instead*. Tick it and *Save*: the objects' details show the chart's place. (Set a different place in Place and Time first to see a difference.)
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 8. Editing and ordering an object
 
@@ -122,8 +117,7 @@ Choose *M 13, wide field* and press *Edit…*.
 - [ ] *Edit…* with *Use the current view instead* ticked takes the chart's view; without it the saved view stays.
 - [ ] The two arrows move the chosen object up and down among the three. At the top or the bottom nothing happens: an object does not leave its observation.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 9. The folder table
 
@@ -142,8 +136,7 @@ Choose *Imaging* and press *Table…*.
 - [ ] Close the table and open it again for *Imaging*: *Show objects* is still ticked.
 - [ ] Untick *Show objects*: three rows again, and the column is gone.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 10. Moving and deleting
 
@@ -152,8 +145,7 @@ Choose *Imaging* and press *Table…*.
 - [ ] *Delete…* on *The propeller* asks *Delete the object The propeller from the observation M 13, wide field?* Confirm: only that object is gone.
 - [ ] *Delete…* on *M 13, wide field* says that the observation and the 2 objects bookmarked in it are deleted together. Press *Cancel*: nothing is deleted.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 11. The format, an older version, and the way back
 
@@ -175,8 +167,7 @@ JAVA_TOOL_OPTIONS="-Djuranometria.bookmarks.dir=$HOME/juranometria-objects-test"
 - [ ] *Library ▸ Restore from File…* with `before-objects.json`: the summary is read, and after *Replace* the library is as it was in step 1, with no objects. The message names the file the previous library was kept as.
 - [ ] Quit. The `grep` command above now prints `"version": 2`, and the folder holds a `bookmarks-before-restore-….json` with the objects in it.
 
-**Observation:**
-
+**Observation:** No individual observation reported.
 
 ## 12. Norwegian wording
 
@@ -248,13 +239,14 @@ The Norwegian words below are new and have **not** been reviewed. Set the interf
 
 - [ ] The words read naturally. Note any you would change, with the word you want.
 
-**Observation:**
-
+**Observation:** No individual observation reported. The Norwegian words remain unreviewed.
 
 ## Verdict
 
 - [ ] Every step above was done, or the skipped ones are named here.
 
-**Skipped or failed:**
+**Skipped or failed:** None reported as failed. Which steps were done was not reported step by step, so the box above is left unticked. Not reported at all: step 11's optional look at the published 7.2.0, step 12's Norwegian wording, and whether *Open Image link* opened the browser. Not tested: macOS on Intel, Windows, Linux.
 
-**Overall:**
+**Overall:** PASS on macOS, Apple silicon. The owner, 2026-12-26:
+
+> I accept the #766 packaged candidate at `ff49734c`. My Mac hands-on verdict is PASS. The secondary-object workflow worked well, I checked the first-object library warning in a separate disposable library, and the disabled Add Object… action on Andromeda, wide makes sense because that bookmark has no saved place.
