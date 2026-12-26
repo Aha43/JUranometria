@@ -1,7 +1,8 @@
 # A fixed meridian and Clock mode for observing (#764)
 
-**Status: a proposal, stopped for the owner's rulings.** No production code
-is written. The pictures are mock-ups: the charts are drawn by the
+**Status: ruled on 2026-12-26.** The owner accepted M-1 to M-15 as
+proposed, with one change of wording recorded under "The rulings" below.
+The build has its own issue; nothing here is built by this record. The pictures are mock-ups: the charts are drawn by the
 application's own classes, and the lower-right box and the control panel are
 drawn over them by a throwaway study program kept outside the repository.
 Every number below is measured with that program on the application's
@@ -9,6 +10,37 @@ classes at main `67cc5e50`; none is from memory.
 
 No milestone and no release number are assigned. The 7.3.0 publication hold
 is separate and untouched.
+
+## The rulings
+
+Accepted by the owner on 2026-12-26: **M-1 to M-15 as written below**, with
+this wording for the alignment.
+
+- *Keep meridian fixed* promises that the drawn meridian crosses the centre
+  of the chart and stays aligned as time advances. On the north-up page the
+  line is described as **nearly vertical**, never as vertical or upright:
+  the measured lean is 0.14° to 0.25° south of the zenith and 0.53° at 75°
+  on the northern side. No page rotation is introduced.
+- The alignment is to the **drawn meridian of date**. On entry the centre
+  keeps its declination and slides onto the line. Afterwards the centre's
+  altitude on the meridian is held as the chart time or the place changes.
+- With the switch on and the clock off, dragging moves along the meridian
+  and zooming is about the centre. Clock mode holds panning and zooming,
+  updates at once on entry, and reads the actual clock every 30 seconds.
+  Selecting and inspecting stay available. The stop rules stand as
+  proposed: an explicit time edit, opening a bookmark, a navigation, and
+  the whole sky.
+- At the build checkpoint the framing is verified at 120°, in a narrow
+  field and near the pole, and the transition into the whole sky is tested
+  in the application, since the study did not draw it.
+- The hands-on checklist uses the external-monitor workflow and checks that
+  the meridian stays centred while the stars visibly move, that an explicit
+  time edit stops the clock, that an export uses one chart instant, and
+  that clock ticks leave open table results alone.
+- The release number stays open.
+
+Where the text below says "upright" or "straight", read it under this
+wording: the line crosses the centre and is nearly vertical.
 
 ## The workflow this is for
 
@@ -168,7 +200,7 @@ ecliptic north up, and the local meridian is a curve on it.
 4. **Straight within the lean measured above**, at most about a pixel
    south of the zenith. The rule does not rotate the page to remove it.
 
-## Rulings asked for
+## The rulings as proposed and accepted
 
 ### Centre on zenith in the chart box
 
