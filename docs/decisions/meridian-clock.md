@@ -83,8 +83,9 @@ The study stopped at 75° and its "0.53° near the pole" understated what
 lies beyond: the pole of date stands 0.15° from the J2000 pole, and that
 is a larger angle the nearer the centre is to it. The line always
 crosses the page centre. Within about five degrees of the pole it is no
-longer nearly vertical. The build does nothing about this; it is put to
-the owner at the build checkpoint.
+longer nearly vertical. The build does nothing about this. The owner accepted the
+measured lean as built on 2026-12-26, with the figures kept in the
+record.
 
 ## The workflow this is for
 
