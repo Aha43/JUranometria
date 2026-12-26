@@ -102,6 +102,9 @@ public final class CompanionSheetMain {
      * with its instant applied, Mercury, Venus, Moon and Jupiter collapsed.
      * "collapsed" collapses Place and Time.
      */
+    /** The state that keeps the meridian fixed and runs the clock (#770). */
+    private static final String CLOCK = "clock";
+
     private static final List<State> STATES = List.of(
             new State("open", false, false, null, false, false, false, false),
             new State("dark", true, false, null, false, false, false, false),
@@ -114,7 +117,10 @@ public final class CompanionSheetMain {
             new State("jupiter-open", false, true, null, false, true, true, false),
             // #525: the Emphasis group open on the Chart tab, the grid raised
             // through it - the one authority the toolbar's popup reads too.
-            new State("emphasis-open", false, true, null, false, false, false, true));
+            new State("emphasis-open", false, true, null, false, false, false, true),
+            // #770: Place and Time open with the meridian kept fixed and
+            // Clock mode running - both boxes set and the line under them.
+            new State(CLOCK, false, false, null, false, false, false, false));
 
     private CompanionSheetMain() {
     }
@@ -247,8 +253,29 @@ public final class CompanionSheetMain {
                 // Place and Time directly after Chart controls, then
                 // Emphasis (#525) introduced collapsed over the same chart:
                 // the application's order since #675 (stage 3).
+                // The two session switches (#770) as the application's
+                // Controller holds them, over this window's own chart
+                // controls and a ticker that never fires: the photograph
+                // is of the frozen instant.
+                new juranometria.ui.ChartModuleHost(chart,
+                        new juranometria.chart.SelectionModel(),
+                        request -> navigation.recenter(request.centre()))
+                        .attach(module);
+                juranometria.ui.placeandtime.MeridianHold hold =
+                        new juranometria.ui.placeandtime.MeridianHold(
+                                navigation, module,
+                                () -> PlaceAndTimeSheetMain.WHEN,
+                                (period, read) -> () -> { }, () -> false);
                 panel[0] = new PlaceAndTimePanel(module, store,
-                        () -> PlaceAndTimeSheetMain.WHEN, words);
+                        hold::readClock, words, hold);
+                if (state.name().equals(CLOCK)) {
+                    hold.fix(true);
+                    hold.clock(true);
+                    if (!hold.running()) {
+                        throw new IllegalStateException(
+                                "the clock state did not start the clock");
+                    }
+                }
                 window[0].addSection("placeandtime",
                         words.say("placeandtime.title"), panel[0]);
                 juranometria.ui.EmphasisControls emphasis =

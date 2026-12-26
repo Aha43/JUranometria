@@ -20,7 +20,7 @@ that finds the bytes unchanged keeps the date they already carried, and the
 contract's check only ever reads this file: a timestamp refreshed by a gate
 that merely passed would date the check rather than the decision.
 
-**1101 promoted artifacts.**
+**1103 promoted artifacts.**
 
 | artifact | sha256 | recorded | environment | generator |
 |---|---|---|---|---|
@@ -456,22 +456,24 @@ that merely passed would date the check rather than the decision.
 | `docs/studies/interface-language/chartoptions-nb-NO-2.png` | `9c2f4bee083d19b92e96258573ea4f1c689ab0c659633e78626d72b24cfc8b4c` | 2026-10-18 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/chartoptions-nb-NO-3.png` | `7bcaf6c3c622cb9dab0a6d60ff3c0bb8446f61c2a8e7085d8c11573293314065` | 2026-10-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/chartoptions-nb-NO-4.png` | `8debb498b08afcd8082821937c280bd1435129a00fcfa19923aa22a431a93f37` | 2026-11-17 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-en-1-open.png` | `d18c9ceb7e7b8cef9fc66cb83643f453fd6c513c47c341d453ebedeb15fed250` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-en-2-dark.png` | `7547345197ef66caeda3798f2cf00c997b8bca39462fec3fde6740f5120b44ff` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-en-1-open.png` | `207b7aa4450ceb8569fe6202776b6296da7f98cc86fe14fc942f3d1674130182` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-en-2-dark.png` | `d4ab416b0d401801188f09aac27cd75f7692dff696257cd530d844d1885feea5` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-en-3-collapsed.png` | `535db4b8686024e73c5d4e19363ea43e48ec834df1b183415d4d4c9f9c43a586` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-en-4-refused.png` | `07f323d91a427c11abb34d00ae4261c49d753ba29a81cb5dff0abbd9c9c10c8d` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-en-4-refused.png` | `d1fcd7a1fcd990db856547b3fb742fd9a0ce6eedecb8ebea3202aec4d4a2f994` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-en-5-deep-sky-open.png` | `41d134287d22a345172cdaf1caca9c35828c260ec1218680a14cc969cbcccb93` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-en-6-solar-system-open.png` | `1cdc01d6b27a5db796c2bdfc17cc09f93677e4df169c91ac0763a174b35588cb` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-en-7-jupiter-open.png` | `203ad5668a139eb7de491fc9c288e7e678ccbabfcaca1f20c30c6f6fe8eb2ddd` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-en-8-emphasis-open.png` | `7f179ad562d3d638c2a6ec63aaaeba123c77f20a3075c66b302b66b0e1915964` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-nb-NO-1-open.png` | `8bdc2212d59b629aef2ec8e5c4ec7c440eed1532f0cda9f6c90a85a0c9ccfaed` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-nb-NO-2-dark.png` | `963fd9f71d56aae9850d0a949d74114b69ed662ef3e87073852d7dbc97a76885` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-en-8-emphasis-open.png` | `f2a59d7688d4796abc63ec07d6946af48b53b4f90e6a8a86bf69df081fcbb50e` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-en-9-clock.png` | `528780a54909df613b82c658d72a5262ec284a5185f6537e28915f51fb9fd201` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-nb-NO-1-open.png` | `0ea6ad25dee441fa55e979aaa7519dab276ffc8b829530a7321bf1bcc90a1d37` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-nb-NO-2-dark.png` | `165da707f24e70170dac76639e206ddbfd739992830d3a61badc04113ecbc254` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-nb-NO-3-collapsed.png` | `bee0fba56921ff917fb7315be9f571a3f14aef97b262b61ad6e08ea2cdc0a0ce` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-nb-NO-4-refused.png` | `b79ed181c03eb3c8560d24f1bf9f2e6b9214446a5e3e5fe3eab7d4005e6ab4e1` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-nb-NO-4-refused.png` | `a5196244b4e6dc95482738d2f51b3d0ce7cd3612546b05c65a358d9e3875b89d` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-nb-NO-5-deep-sky-open.png` | `e6eea39c4a77c4d60933c39687ab358de55190ebdf6b465315da57d6a45436f2` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-nb-NO-6-solar-system-open.png` | `0923dae38c6681c68364fb9e7ddac702446a4289602f1f10471e894bea04898a` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/companion-nb-NO-7-jupiter-open.png` | `f7f6c1fd05ee0f481b7d96f09eb499c01c2f1d8813476e0db18c35c5b7bc2524` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/companion-nb-NO-8-emphasis-open.png` | `ba2e67aa63de3d0cab201b605c6f84708d68983ff412cabffbcbdd98cbf7bc1d` | 2026-12-14 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-nb-NO-8-emphasis-open.png` | `b35d116fc12a94db29bac519399042ace3166269c45a7d71b429aa3968b3a1f0` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/companion-nb-NO-9-clock.png` | `e1f116fbaf23f3440bcb252af4d00969648d714537b63a9f46120e433f8cfef4` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/export-en-1-svg-a4.png` | `6ce18ad81ff2b3aeef3faab2ab3b69f3e563c44107431ac47f9653ff04cd14f1` | 2026-12-13 | Mac OS X aarch64, Java 21.0.13.1 | various |
 | `docs/studies/interface-language/export-en-2-pdf-letter.png` | `048e0f80b773f5e5cd7d4f4d91eb1061a90a27fd389eef845085b12b5541689f` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/export-en-3-png-a4.png` | `4f16c6f242269895583a3cad764d9495e542cc13072d9e0557008500f8e3159f` | 2026-12-13 | Mac OS X aarch64, Java 21.0.13.1 | various |
@@ -546,18 +548,18 @@ that merely passed would date the check rather than the decision.
 | `docs/studies/interface-language/page-en-nbsky.png` | `189b264163081de1397541042ff3c47e61d55d66985f948377c9c66f4aa1c950` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/page-nb-latin.png` | `d27e3bbbea60cb7f62fff61c333a59186fa727e65266a9f7d9c3b09199383b41` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/page-nb-nbsky.png` | `d2e9fb54db7cebe44fc0febdc8ed3b9dd0d2584932aff8f26bcce807569a8234` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-en-1-default.png` | `36e07a6d9f82004bd38c0d1edf4d5488de4ba0e164b399564bb09cb1e2eb283e` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-en-2-oslo.png` | `5096d1739049aed38aa64f9bd44e56a88ba4a42c161cb3f47e0d7179425b8a4c` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-en-3-santiago.png` | `4cc72cc73da44795cea4b88f2fe214a2feb884e959a27b4e1f9465c3bf4daeaf` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-en-4-lines-off.png` | `af8d7460628da120d584f595aeaab8f20f25664490538d1c15a5471f0b5874df` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-en-5-lines-on.png` | `184c1838d2cf457a43a8238dcad9bb943b413671ba80f2b0b4d2b0d49d508043` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-en-6-dark.png` | `8c2dc6867ed5891184c9268c012fb29af1b527c351337981cce0684a074767ed` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-nb-NO-10-lines-off.png` | `4d80e4a77af676766b5f502b46b13702054a6eddf8f1f76e72ddad7172328780` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-nb-NO-11-lines-on.png` | `b3c810a7de70664b96f3aebea6695f44930de69da87f9cf7d49815fa29a67945` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-nb-NO-12-dark.png` | `63468f3d33efe5c9f7116812616b99eabd9886eea958744e28244e58dc0ca63a` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-nb-NO-7-default.png` | `54058bdea948f94736f961b88f78f0f108ca3ba5d137c54c97edf3b02ce3a871` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-nb-NO-8-oslo.png` | `f18df5277db383c2d0d58d10aa17bd2a01a4bd42e96a5507c530a06feee2791b` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/placeandtime-nb-NO-9-santiago.png` | `f09ef5bc3dd97f4bda2d4ee686ef70b57c546d8275485e59688eeecfb39fc7ef` | 2026-10-25 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-en-1-default.png` | `6cff090de7bd889cc353073286a4c9878e05728c9ee0c4f015a5b87fe7a1fbd8` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-en-2-oslo.png` | `e6d8a087a33ad50826494e225c09a7cee36284fa8f25665363a9759f52883f00` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-en-3-santiago.png` | `08148b88491cf3415f0e31a4f64a7daa4441d2d27a34ee963c991f626dafbf6b` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-en-4-lines-off.png` | `0292bc696f24f757bc2283da14a5ccdd49653a227ac7a5756cf3cb850b7eaa2a` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-en-5-lines-on.png` | `1f056d415bafc9b8ca554526584ae7bda56c64ce9079fbeaa84810ce8797b602` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-en-6-dark.png` | `399e965c1424e758a0f69bbeb3cc293ff84299b98a6a835d2910b25821fd0986` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-nb-NO-10-lines-off.png` | `c94131afcb65e2d53fd8d83d6680ef48832aee1f96e8d1ed1df25bed8e9737a0` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-nb-NO-11-lines-on.png` | `f2b9623ba57e83946c33456299ec89cac616211e4dbf47ecf4afc4346c83995c` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-nb-NO-12-dark.png` | `bfe862ad49e93169e436b460e8ac86676071b742acba5c978c36fe9153e2d8d2` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-nb-NO-7-default.png` | `a0dee65629b598c166e8930c30929dcf3fadd7cf48e48177d8e153be17456f32` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-nb-NO-8-oslo.png` | `e47fb945c17d9ca2f434d69a7a6c98aa8f90155581e265995915f4246b050edd` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/placeandtime-nb-NO-9-santiago.png` | `af52ab3962442290b0b4f91369e4b1075f7754e0ffb179599c7774fa066c0492` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/settings-en.png` | `98d250329502a5b2243399049bce296178c76c59290c4f8f1a12463de79fc75f` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/settings-nb-NO.png` | `697f8eea0a3ec238cf6ff7cfb16362bf26f33d488697a7a0685e667136bbb44f` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/suntable-en-1-instant.png` | `16c21343f6e63b04f69da87115ad93a6ff5608d9975e2d9b409a30256475246d` | 2026-10-31 | Mac OS X aarch64, Java 21.0.12.1 | various |

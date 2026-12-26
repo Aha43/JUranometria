@@ -56,7 +56,7 @@ The released default: the equator at Greenwich. Neutral, and honest about being 
 
 ![](placeandtime-en-1-default.png)
 
-Packed 420 × 334 px, `en`.
+Packed 420 × 351 px, `en`.
 
 | channel | words |
 |---|---|
@@ -73,7 +73,7 @@ Packed 420 × 334 px, `en`.
 | shown or hovered | Local sidereal time |
 | shown or hovered | 09:26 |
 | shown or hovered | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date |
-| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks. |
+| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | shown or hovered | Meridian |
 | shown or hovered | Draw the great circle through both celestial poles and your zenith (⌘K then R) |
 | shown or hovered | Mathematical horizon |
@@ -96,7 +96,7 @@ Packed 420 × 334 px, `en`.
 | spoken | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | spoken | Local sidereal time |
 | spoken | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| spoken | The chart is drawn for that instant and stays there. Nothing ticks. |
+| spoken | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | spoken | Show Meridian |
 | spoken | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | spoken | Show Mathematical horizon |
@@ -108,9 +108,9 @@ Packed 420 × 334 px, `en`.
 | spoken | Subdue below horizon |
 | spoken | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
 | spoken | Update to now |
-| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | spoken | Centre on zenith |
-| spoken | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| spoken | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
 | access letters | L G U S M H Z A B N C |
 
 
@@ -120,7 +120,7 @@ East longitude is positive. The number and its sign are notation and are identic
 
 ![](placeandtime-en-2-oslo.png)
 
-Packed 420 × 334 px, `en`.
+Packed 420 × 351 px, `en`.
 
 | channel | words |
 |---|---|
@@ -138,7 +138,7 @@ Packed 420 × 334 px, `en`.
 | shown or hovered | Local sidereal time |
 | shown or hovered | 10:09 |
 | shown or hovered | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date |
-| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks. |
+| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | shown or hovered | Meridian |
 | shown or hovered | Draw the great circle through both celestial poles and your zenith (⌘K then R) |
 | shown or hovered | Mathematical horizon |
@@ -161,7 +161,7 @@ Packed 420 × 334 px, `en`.
 | spoken | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | spoken | Local sidereal time |
 | spoken | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| spoken | The chart is drawn for that instant and stays there. Nothing ticks. |
+| spoken | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | spoken | Show Meridian |
 | spoken | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | spoken | Show Mathematical horizon |
@@ -173,9 +173,9 @@ Packed 420 × 334 px, `en`.
 | spoken | Subdue below horizon |
 | spoken | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
 | spoken | Update to now |
-| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | spoken | Centre on zenith |
-| spoken | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| spoken | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
 | access letters | L G U S M H Z A B N C |
 
 
@@ -185,7 +185,7 @@ South latitude and west longitude are negative. A translation that rendered a mi
 
 ![](placeandtime-en-3-santiago.png)
 
-Packed 420 × 334 px, `en`.
+Packed 420 × 351 px, `en`.
 
 | channel | words |
 |---|---|
@@ -203,7 +203,7 @@ Packed 420 × 334 px, `en`.
 | shown or hovered | Local sidereal time |
 | shown or hovered | 04:44 |
 | shown or hovered | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date |
-| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks. |
+| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | shown or hovered | Meridian |
 | shown or hovered | Draw the great circle through both celestial poles and your zenith (⌘K then R) |
 | shown or hovered | Mathematical horizon |
@@ -226,7 +226,7 @@ Packed 420 × 334 px, `en`.
 | spoken | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | spoken | Local sidereal time |
 | spoken | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| spoken | The chart is drawn for that instant and stays there. Nothing ticks. |
+| spoken | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | spoken | Show Meridian |
 | spoken | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | spoken | Show Mathematical horizon |
@@ -238,9 +238,9 @@ Packed 420 × 334 px, `en`.
 | spoken | Subdue below horizon |
 | spoken | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
 | spoken | Update to now |
-| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | spoken | Centre on zenith |
-| spoken | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| spoken | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
 | access letters | L G U S M H Z A B N C |
 
 
@@ -250,7 +250,7 @@ All three switches clear. The words do not change with the switch - a checkbox s
 
 ![](placeandtime-en-4-lines-off.png)
 
-Packed 420 × 334 px, `en`.
+Packed 420 × 351 px, `en`.
 
 | channel | words |
 |---|---|
@@ -268,7 +268,7 @@ Packed 420 × 334 px, `en`.
 | shown or hovered | Local sidereal time |
 | shown or hovered | 10:09 |
 | shown or hovered | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date |
-| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks. |
+| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | shown or hovered | Meridian |
 | shown or hovered | Draw the great circle through both celestial poles and your zenith (⌘K then R) |
 | shown or hovered | Mathematical horizon |
@@ -291,7 +291,7 @@ Packed 420 × 334 px, `en`.
 | spoken | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | spoken | Local sidereal time |
 | spoken | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| spoken | The chart is drawn for that instant and stays there. Nothing ticks. |
+| spoken | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | spoken | Show Meridian |
 | spoken | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | spoken | Show Mathematical horizon |
@@ -303,9 +303,9 @@ Packed 420 × 334 px, `en`.
 | spoken | Subdue below horizon |
 | spoken | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
 | spoken | Update to now |
-| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | spoken | Centre on zenith |
-| spoken | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| spoken | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
 | access letters | L G U S M H Z A B N C |
 
 
@@ -315,7 +315,7 @@ All three set, the zenith included. The zenith has no keystroke of its own and i
 
 ![](placeandtime-en-5-lines-on.png)
 
-Packed 420 × 334 px, `en`.
+Packed 420 × 351 px, `en`.
 
 | channel | words |
 |---|---|
@@ -333,7 +333,7 @@ Packed 420 × 334 px, `en`.
 | shown or hovered | Local sidereal time |
 | shown or hovered | 10:09 |
 | shown or hovered | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date |
-| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks. |
+| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | shown or hovered | Meridian |
 | shown or hovered | Draw the great circle through both celestial poles and your zenith (⌘K then R) |
 | shown or hovered | Mathematical horizon |
@@ -356,7 +356,7 @@ Packed 420 × 334 px, `en`.
 | spoken | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | spoken | Local sidereal time |
 | spoken | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| spoken | The chart is drawn for that instant and stays there. Nothing ticks. |
+| spoken | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | spoken | Show Meridian |
 | spoken | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | spoken | Show Mathematical horizon |
@@ -368,9 +368,9 @@ Packed 420 × 334 px, `en`.
 | spoken | Subdue below horizon |
 | spoken | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
 | spoken | Update to now |
-| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | spoken | Centre on zenith |
-| spoken | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| spoken | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
 | access letters | L G U S M H Z A B N C |
 
 
@@ -391,7 +391,7 @@ easiest to get wrong.
 
 ![](placeandtime-en-6-dark.png)
 
-Packed 420 × 334 px, `en`.
+Packed 420 × 351 px, `en`.
 
 | channel | words |
 |---|---|
@@ -409,7 +409,7 @@ Packed 420 × 334 px, `en`.
 | shown or hovered | Local sidereal time |
 | shown or hovered | 10:09 |
 | shown or hovered | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date |
-| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks. |
+| shown or hovered | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | shown or hovered | Meridian |
 | shown or hovered | Draw the great circle through both celestial poles and your zenith (⌘K then R) |
 | shown or hovered | Mathematical horizon |
@@ -432,7 +432,7 @@ Packed 420 × 334 px, `en`.
 | spoken | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | spoken | Local sidereal time |
 | spoken | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| spoken | The chart is drawn for that instant and stays there. Nothing ticks. |
+| spoken | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. |
 | spoken | Show Meridian |
 | spoken | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | spoken | Show Mathematical horizon |
@@ -444,9 +444,9 @@ Packed 420 × 334 px, `en`.
 | spoken | Subdue below horizon |
 | spoken | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
 | spoken | Update to now |
-| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| spoken | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | spoken | Centre on zenith |
-| spoken | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| spoken | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
 | access letters | L G U S M H Z A B N C |
 
 
@@ -481,7 +481,7 @@ The released default: the equator at Greenwich. Neutral, and honest about being 
 
 ![](placeandtime-nb-NO-7-default.png)
 
-Packed 420 × 334 px, `nb-NO`.
+Packed 420 × 351 px, `nb-NO`.
 
 | channel | words |
 |---|---|
@@ -498,7 +498,7 @@ Packed 420 × 334 px, `nb-NO`.
 | shown or hovered | Lokal stjernetid |
 | shown or hovered | 09:26 |
 | shown or hovered | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato |
-| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | shown or hovered | Meridian |
 | shown or hovered | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) |
 | shown or hovered | Matematisk horisont |
@@ -521,7 +521,7 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | spoken | Lokal stjernetid |
 | spoken | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | spoken | Vis meridianen |
 | spoken | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | spoken | Vis matematisk horisont |
@@ -533,9 +533,9 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Demp under horisonten |
 | spoken | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
 | spoken | Oppdater til nå |
-| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | spoken | Sentrer på senit |
-| spoken | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| spoken | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
 | access letters | B L T K M H S Y D N R |
 
 
@@ -545,7 +545,7 @@ East longitude is positive. The number and its sign are notation and are identic
 
 ![](placeandtime-nb-NO-8-oslo.png)
 
-Packed 420 × 334 px, `nb-NO`.
+Packed 420 × 351 px, `nb-NO`.
 
 | channel | words |
 |---|---|
@@ -563,7 +563,7 @@ Packed 420 × 334 px, `nb-NO`.
 | shown or hovered | Lokal stjernetid |
 | shown or hovered | 10:09 |
 | shown or hovered | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato |
-| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | shown or hovered | Meridian |
 | shown or hovered | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) |
 | shown or hovered | Matematisk horisont |
@@ -586,7 +586,7 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | spoken | Lokal stjernetid |
 | spoken | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | spoken | Vis meridianen |
 | spoken | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | spoken | Vis matematisk horisont |
@@ -598,9 +598,9 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Demp under horisonten |
 | spoken | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
 | spoken | Oppdater til nå |
-| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | spoken | Sentrer på senit |
-| spoken | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| spoken | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
 | access letters | B L T K M H S Y D N R |
 
 
@@ -610,7 +610,7 @@ South latitude and west longitude are negative. A translation that rendered a mi
 
 ![](placeandtime-nb-NO-9-santiago.png)
 
-Packed 420 × 334 px, `nb-NO`.
+Packed 420 × 351 px, `nb-NO`.
 
 | channel | words |
 |---|---|
@@ -628,7 +628,7 @@ Packed 420 × 334 px, `nb-NO`.
 | shown or hovered | Lokal stjernetid |
 | shown or hovered | 04:44 |
 | shown or hovered | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato |
-| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | shown or hovered | Meridian |
 | shown or hovered | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) |
 | shown or hovered | Matematisk horisont |
@@ -651,7 +651,7 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | spoken | Lokal stjernetid |
 | spoken | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | spoken | Vis meridianen |
 | spoken | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | spoken | Vis matematisk horisont |
@@ -663,9 +663,9 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Demp under horisonten |
 | spoken | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
 | spoken | Oppdater til nå |
-| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | spoken | Sentrer på senit |
-| spoken | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| spoken | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
 | access letters | B L T K M H S Y D N R |
 
 
@@ -675,7 +675,7 @@ All three switches clear. The words do not change with the switch - a checkbox s
 
 ![](placeandtime-nb-NO-10-lines-off.png)
 
-Packed 420 × 334 px, `nb-NO`.
+Packed 420 × 351 px, `nb-NO`.
 
 | channel | words |
 |---|---|
@@ -693,7 +693,7 @@ Packed 420 × 334 px, `nb-NO`.
 | shown or hovered | Lokal stjernetid |
 | shown or hovered | 10:09 |
 | shown or hovered | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato |
-| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | shown or hovered | Meridian |
 | shown or hovered | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) |
 | shown or hovered | Matematisk horisont |
@@ -716,7 +716,7 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | spoken | Lokal stjernetid |
 | spoken | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | spoken | Vis meridianen |
 | spoken | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | spoken | Vis matematisk horisont |
@@ -728,9 +728,9 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Demp under horisonten |
 | spoken | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
 | spoken | Oppdater til nå |
-| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | spoken | Sentrer på senit |
-| spoken | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| spoken | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
 | access letters | B L T K M H S Y D N R |
 
 
@@ -740,7 +740,7 @@ All three set, the zenith included. The zenith has no keystroke of its own and i
 
 ![](placeandtime-nb-NO-11-lines-on.png)
 
-Packed 420 × 334 px, `nb-NO`.
+Packed 420 × 351 px, `nb-NO`.
 
 | channel | words |
 |---|---|
@@ -758,7 +758,7 @@ Packed 420 × 334 px, `nb-NO`.
 | shown or hovered | Lokal stjernetid |
 | shown or hovered | 10:09 |
 | shown or hovered | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato |
-| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | shown or hovered | Meridian |
 | shown or hovered | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) |
 | shown or hovered | Matematisk horisont |
@@ -781,7 +781,7 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | spoken | Lokal stjernetid |
 | spoken | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | spoken | Vis meridianen |
 | spoken | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | spoken | Vis matematisk horisont |
@@ -793,9 +793,9 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Demp under horisonten |
 | spoken | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
 | spoken | Oppdater til nå |
-| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | spoken | Sentrer på senit |
-| spoken | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| spoken | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
 | access letters | B L T K M H S Y D N R |
 
 
@@ -816,7 +816,7 @@ easiest to get wrong.
 
 ![](placeandtime-nb-NO-12-dark.png)
 
-Packed 420 × 334 px, `nb-NO`.
+Packed 420 × 351 px, `nb-NO`.
 
 | channel | words |
 |---|---|
@@ -834,7 +834,7 @@ Packed 420 × 334 px, `nb-NO`.
 | shown or hovered | Lokal stjernetid |
 | shown or hovered | 10:09 |
 | shown or hovered | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato |
-| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| shown or hovered | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | shown or hovered | Meridian |
 | shown or hovered | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) |
 | shown or hovered | Matematisk horisont |
@@ -857,7 +857,7 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | spoken | Lokal stjernetid |
 | spoken | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. |
+| spoken | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. |
 | spoken | Vis meridianen |
 | spoken | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | spoken | Vis matematisk horisont |
@@ -869,9 +869,9 @@ Packed 420 × 334 px, `nb-NO`.
 | spoken | Demp under horisonten |
 | spoken | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
 | spoken | Oppdater til nå |
-| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| spoken | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | spoken | Sentrer på senit |
-| spoken | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| spoken | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
 | access letters | B L T K M H S Y D N R |
 
 
