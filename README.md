@@ -257,8 +257,17 @@ make import-solar-system                   # verifies the pins, proves the excer
   there. **Nothing ticks**: the chart is drawn for the instant you
   typed and stays there — **Now** re-freezes on the moment you
   press it, and pressing it again is how you move the sky forward.
-  **Center on zenith** moves the chart to the point overhead, and
-  is the only thing in the dialog that moves the page. Behind the
+  **Center on zenith** moves the chart to the point overhead. For
+  a chart left on a second screen while you observe, the
+  Controller's Place and Time adds two switches that last until you
+  quit: **Keep meridian fixed** slides the page onto your meridian
+  and keeps it through the centre as the time changes, so the sky
+  moves past a frame that stands still, and **Clock mode** then
+  reads the clock every 30 seconds. The line is nearly vertical,
+  not exactly: the page is north-up for the year 2000 and your
+  meridian aims at the pole of your date, a lean of about a sixth
+  of a degree in the south that grows as the centre nears the
+  pole. Behind the
   lines sits real astronomy: the chart's fixed star positions are
   for the year-2000 reference frame, and your meridian is computed
   for the sky *of your date* — carrying precession and nutation

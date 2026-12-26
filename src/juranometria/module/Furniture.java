@@ -26,7 +26,10 @@ import java.util.List;
  *     view report and the hit test name the box by it
  * @param heading the box's first line, set in the title block's bold
  * @param lines the lines under the heading, in order
- * @param action the one action the box offers on screen, or null
+ * @param screenLines lines after those, drawn on screen and never on
+ *     paper: what is true of the running session and of no sheet (#770)
+ * @param actions the actions the box offers on screen, in order; none
+ *     for a box that only says something
  * @param spoken what a reader who cannot see the page is told while
  *     the box is drawn: one sentence, appended to the chart's
  *     description
@@ -34,7 +37,8 @@ import java.util.List;
  *     gains while the box is drawn on it
  */
 public record Furniture(String identity, String heading, List<String> lines,
-                        Action action, String spoken, String described,
+                        List<String> screenLines, List<Action> actions,
+                        String spoken, String described,
                         boolean upperLeftFirst) {
 
     /**
@@ -44,6 +48,20 @@ public record Furniture(String identity, String heading, List<String> lines,
     public Furniture(String identity, String heading, List<String> lines,
                      Action action, String spoken, String described) {
         this(identity, heading, lines, action, spoken, described, false);
+    }
+
+    /** A box with one action or none, and nothing for the screen alone: every box before #770. */
+    public Furniture(String identity, String heading, List<String> lines,
+                     Action action, String spoken, String described,
+                     boolean upperLeftFirst) {
+        this(identity, heading, lines, List.of(),
+                action == null ? List.of() : List.of(action), spoken, described,
+                upperLeftFirst);
+    }
+
+    /** The box's first action, or null: the one action every box before #770 had. */
+    public Action action() {
+        return actions.isEmpty() ? null : actions.get(0);
     }
 
     /**
@@ -62,6 +80,8 @@ public record Furniture(String identity, String heading, List<String> lines,
                     "furniture says what it is in its heading: " + identity);
         }
         lines = List.copyOf(lines);
+        screenLines = List.copyOf(screenLines);
+        actions = List.copyOf(actions);
         if (spoken == null || spoken.isBlank()) {
             throw new IllegalArgumentException(
                     "furniture is spoken as well as drawn: " + identity);
@@ -74,15 +94,18 @@ public record Furniture(String identity, String heading, List<String> lines,
     }
 
     /**
-     * The box's one action: what the chart draws as a framed control on
-     * screen, what paper prints in its place, and what a hovering reader
-     * is told.
+     * One of the box's actions: what the chart draws as a framed control
+     * on screen, what paper prints in its place, and what a hovering
+     * reader is told.
      *
      * @param identity handed back to the module when a reader activates
      *     the action, by pointer, keyboard or assistive technology
      * @param label the control's words on screen and its accessible name
      * @param paperLine the honest static sentence a sheet prints where
-     *     the control would be - a control on paper cannot be pressed
+     *     the control would be - a control on paper cannot be pressed -
+     *     or null for an action that leaves nothing to say on paper
+     *     (#770: Centre on zenith moves the screen's page and is no
+     *     fact about a sheet)
      * @param explanation what the control does, on hover and as its
      *     accessible description
      */
@@ -98,7 +121,7 @@ public record Furniture(String identity, String heading, List<String> lines,
                 throw new IllegalArgumentException(
                         "an action is named on the page: " + identity);
             }
-            if (paperLine == null || paperLine.isBlank()) {
+            if (paperLine != null && paperLine.isBlank()) {
                 throw new IllegalArgumentException(
                         "an action says what paper prints instead of it: "
                                 + identity);

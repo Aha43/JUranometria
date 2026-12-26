@@ -3000,6 +3000,8 @@ public final class ChartRenderer {
 
     /** The space between a framed action's words and its frame. */
     private static final int ACTION_INSET_PX = 4;
+    /** The room between two controls in one box (#770). */
+    private static final int ACTION_GAP_PX = 6;
 
     /**
      * Where each box of furniture goes on this page (ruling 3 on #556):
@@ -3053,8 +3055,12 @@ public final class ChartRenderer {
             for (String line : box.lines()) {
                 textWidth = Math.max(textWidth, metrics.stringWidth(line));
             }
-            int actionWidth = box.action() == null ? 0
-                    : metrics.stringWidth(box.action()) + 2 * ACTION_INSET_PX;
+            // The controls stand in one row, in the order offered (#770).
+            int actionWidth = 0;
+            for (String action : box.actions()) {
+                actionWidth += (actionWidth == 0 ? 0 : ACTION_GAP_PX)
+                        + metrics.stringWidth(action) + 2 * ACTION_INSET_PX;
+            }
             textWidth = Math.max(textWidth, actionWidth + 1);
             int rows = 1 + box.lines().size();
             int boxWidth = textWidth + 2 * TITLE_PADDING_PX;
@@ -3089,14 +3095,16 @@ public final class ChartRenderer {
                 if (!clear) {
                     continue;
                 }
-                java.awt.Rectangle action = null;
-                if (box.action() != null) {
+                java.util.List<java.awt.Rectangle> actions = new java.util.ArrayList<>();
+                int left = x + TITLE_PADDING_PX;
+                for (String action : box.actions()) {
                     int top = y + TITLE_PADDING_PX + rows * lineHeight + 4;
-                    action = new java.awt.Rectangle(x + TITLE_PADDING_PX, top,
-                            actionWidth, lineHeight + 2);
+                    int width = metrics.stringWidth(action) + 2 * ACTION_INSET_PX;
+                    actions.add(new java.awt.Rectangle(left, top, width, lineHeight + 2));
+                    left += width + ACTION_GAP_PX;
                 }
                 placed.add(new ChartFurniture.Placed(box, corner, layout, covers,
-                        action));
+                        actions));
                 taken.add(covers);
                 break;
             }
@@ -3162,14 +3170,15 @@ public final class ChartRenderer {
                     baseline += lineHeight;
                     g2.drawString(line, box.x + TITLE_PADDING_PX, baseline);
                 }
-                if (one.action() != null) {
-                    // The one control, framed in the box's own ink: chart
+                for (int i = 0; i < one.actions().size(); i++) {
+                    // Each control, framed in the box's own ink: chart
                     // furniture with something to press, not a button
                     // borrowed from the application's chrome.
-                    java.awt.Rectangle action = one.action();
+                    java.awt.Rectangle action = one.actions().get(i);
                     g2.drawRoundRect(action.x, action.y, action.width, action.height,
                             5, 5);
-                    g2.drawString(one.furniture().action(), action.x + ACTION_INSET_PX,
+                    g2.drawString(one.furniture().actions().get(i),
+                            action.x + ACTION_INSET_PX,
                             action.y + 1 + metrics.getAscent());
                 }
             }

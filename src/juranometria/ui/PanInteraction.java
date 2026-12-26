@@ -65,6 +65,24 @@ public final class PanInteraction extends MouseAdapter {
         this.closedHand = handCursor(true);
     }
 
+    /** What holds the page; nothing until told (#770). */
+    private ViewHold hold = ViewHold.NONE;
+    /** Whether the live gesture is read on the centre column (#770, M-6). */
+    private boolean gestureAlong;
+
+    /**
+     * Names what holds the page (#770, rulings M-6 and M-11 on #764):
+     * kept on a line, a drag is read on the page's centre column and its
+     * sideways part ignored, whatever the pointer mode but Locked; held,
+     * no drag pans.
+     */
+    public void holdWith(ViewHold hold) {
+        if (hold == null) {
+            throw new IllegalArgumentException("a hold, or ViewHold.NONE");
+        }
+        this.hold = hold;
+    }
+
     /** Installs grab-to-pan on the chart, free as it always was. */
     public static PanInteraction install(ChartComponent chart,
                                          ChartViewController controller) {
@@ -148,12 +166,25 @@ public final class PanInteraction extends MouseAdapter {
         // it is a press on nothing (#301).
         // Locked (#691, C-1): no drag pans. The press is still the
         // click's, which the selection interaction answers on release.
-        if (drag.mode() == PointerDrag.Mode.LOCKED) {
+        if (drag.mode() == PointerDrag.Mode.LOCKED || hold.held()) {
             return;
         }
         var under = skyUnder(event.getPoint());
         if (under.isEmpty()) {
             return;
+        }
+        gestureAlong = hold.alongTheLine();
+        if (gestureAlong) {
+            // Kept on a line (#770, M-6): the grab is the sky on the
+            // centre column at the press's height, so the drag moves the
+            // centre along the column and nowhere else.
+            var scene = chart.scene();
+            under = PanSolver.skyAt(scene.viewport(), PanSolver.planeFromPixel(
+                    scene.viewport(), new PixelPoint(scene.viewport().widthPx() / 2.0,
+                            pagePixel(event.getPoint()).y())));
+            if (under.isEmpty()) {
+                return;
+            }
         }
         pressPoint = event.getPoint();
         grabbed = under.get();
@@ -183,6 +214,19 @@ public final class PanInteraction extends MouseAdapter {
         }
         var scene = chart.scene();
         if (scene == null) {
+            return;
+        }
+        if (gestureAlong) {
+            if (!hold.alongTheLine()) {
+                // The line was let go mid-gesture: the gesture ends.
+                cancelGesture();
+                return;
+            }
+            PlanePoint along = PanSolver.planeFromPixel(scene.viewport(),
+                    new PixelPoint(scene.viewport().widthPx() / 2.0,
+                            pagePixel(event.getPoint()).y()));
+            PanSolver.solveCentre(controller.state().projection(), grabbed, along,
+                    controller.state().centre()).centre().ifPresent(hold::dragTo);
             return;
         }
         // The pixel the grabbed sky stands under: the pointer's, or its
@@ -244,7 +288,7 @@ public final class PanInteraction extends MouseAdapter {
      */
     private void updateHoverCursor(Point point) {
         // Locked offers no grab, so no hand (#691, C-1).
-        chart.setCursor(drag.mode() != PointerDrag.Mode.LOCKED
+        chart.setCursor(drag.mode() != PointerDrag.Mode.LOCKED && !hold.held()
                 && skyUnder(point).isPresent()
                 ? openHand : Cursor.getDefaultCursor());
     }

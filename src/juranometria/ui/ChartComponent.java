@@ -652,13 +652,72 @@ public final class ChartComponent extends JComponent {
         }
     }
 
+    /**
+     * One drawn control: a box and which of its actions (#770, when a
+     * box first carried two).
+     */
+    public record DrawnControl(DrawnFurniture drawn, int index) {
+
+        /** What names this control among everything drawn. */
+        String key() {
+            return drawn.owned().key() + "#" + index;
+        }
+
+        /** The action the module offered. */
+        public juranometria.module.Furniture.Action action() {
+            return drawn.owned().furniture().actions().get(index);
+        }
+
+        /** The control's frame on the page. */
+        public java.awt.Rectangle frame() {
+            return drawn.placed().actions().get(index);
+        }
+    }
+
+    /** Every control the last paint drew, in the page's order. */
+    public java.util.List<DrawnControl> renderedControls() {
+        java.util.List<DrawnControl> controls = new java.util.ArrayList<>();
+        for (DrawnFurniture drawn : drawnFurniture) {
+            for (int i = 0; i < drawn.placed().actions().size(); i++) {
+                controls.add(new DrawnControl(drawn, i));
+            }
+        }
+        return controls;
+    }
+
+    /** The drawn control under a page point, if any. */
+    public java.util.Optional<DrawnControl> furnitureControlAt(double x, double y) {
+        for (DrawnControl control : renderedControls()) {
+            java.awt.Rectangle action = control.frame();
+            if (x >= action.x && x <= action.x + action.width
+                    && y >= action.y && y <= action.y + action.height) {
+                return java.util.Optional.of(control);
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
+    /** Activates one drawn control: hands its identity back to the module that offered it. */
+    public void activateControl(DrawnControl control) {
+        control.drawn().owned().actions().accept(control.action().identity());
+    }
+
+    /** The drawn control with this key, if the last paint drew it. */
+    private java.util.Optional<DrawnControl> drawnControl(String key) {
+        if (key == null) {
+            return java.util.Optional.empty();
+        }
+        return renderedControls().stream()
+                .filter(control -> control.key().equals(key)).findFirst();
+    }
+
     /** The meridian's altitude readout the last paint decided and drew, if any (#563). */
     private java.util.Optional<ReferenceInk.ReadoutPlacement> readout = java.util.Optional.empty();
     /** The furniture the last paint drew, in the order the page allocated it. */
     private java.util.List<DrawnFurniture> drawnFurniture = java.util.List.of();
-    /** The key of the box whose control holds the keyboard, or null. */
+    /** The key of the control that holds the keyboard, or null. */
     private String focusedAction;
-    /** The key of the box whose control the pointer is over, or null. */
+    /** The key of the control the pointer is over, or null. */
     private String hoveredAction;
     private final java.util.List<Runnable> furnitureListeners =
             new java.util.ArrayList<>();
@@ -695,15 +754,26 @@ public final class ChartComponent extends JComponent {
         }
     }
 
-    /** The furniture as the screen draws it: each box with its framed control. */
+    /** The lines the screen draws: the box's own, then those for the screen alone (#770). */
+    private static java.util.List<String> screenLines(juranometria.module.Furniture box) {
+        if (box.screenLines().isEmpty()) {
+            return box.lines();
+        }
+        java.util.List<String> lines = new java.util.ArrayList<>(box.lines());
+        lines.addAll(box.screenLines());
+        return lines;
+    }
+
+    /** The furniture as the screen draws it: each box with its framed controls. */
     private java.util.List<juranometria.render.ChartFurniture> screenFurniture() {
         java.util.List<juranometria.render.ChartFurniture> boxes =
                 new java.util.ArrayList<>();
         for (juranometria.module.FurnitureRegistry.Owned owned : furniture.collect()) {
             juranometria.module.Furniture box = owned.furniture();
             boxes.add(new juranometria.render.ChartFurniture(owned.key(),
-                    box.heading(), box.lines(),
-                    box.action() == null ? null : box.action().label(),
+                    box.heading(), screenLines(box),
+                    box.actions().stream()
+                            .map(juranometria.module.Furniture.Action::label).toList(),
                     box.upperLeftFirst()));
         }
         return java.util.List.copyOf(boxes);
@@ -721,12 +791,14 @@ public final class ChartComponent extends JComponent {
         for (juranometria.module.FurnitureRegistry.Owned owned : furniture.collect()) {
             juranometria.module.Furniture box = owned.furniture();
             java.util.List<String> lines = new java.util.ArrayList<>(box.lines());
-            if (box.action() != null) {
-                lines.add(box.action().paperLine());
+            for (juranometria.module.Furniture.Action action : box.actions()) {
+                if (action.paperLine() != null) {
+                    lines.add(action.paperLine());
+                }
             }
             boxes.add(new juranometria.sheet.ChartSheet.Furnished(
                     new juranometria.render.ChartFurniture(owned.key(), box.heading(),
-                            lines, null, box.upperLeftFirst()),
+                            lines, (String) null, box.upperLeftFirst()),
                     box.described()));
         }
         return java.util.List.copyOf(boxes);
@@ -734,14 +806,7 @@ public final class ChartComponent extends JComponent {
 
     /** The drawn box whose control lies under a page point, if any. */
     public java.util.Optional<DrawnFurniture> furnitureActionAt(double x, double y) {
-        for (DrawnFurniture drawn : drawnFurniture) {
-            java.awt.Rectangle action = drawn.placed().action();
-            if (action != null && x >= action.x && x <= action.x + action.width
-                    && y >= action.y && y <= action.y + action.height) {
-                return java.util.Optional.of(drawn);
-            }
-        }
-        return java.util.Optional.empty();
+        return furnitureControlAt(x, y).map(DrawnControl::drawn);
     }
 
     /**
@@ -756,30 +821,40 @@ public final class ChartComponent extends JComponent {
         }
     }
 
-    /** The drawn box with this key, if the last paint drew it. */
-    private java.util.Optional<DrawnFurniture> drawnFurniture(String key) {
-        if (key == null) {
-            return java.util.Optional.empty();
+    /** The drawn control after the one that holds the keyboard; the first, when none does. */
+    private java.util.Optional<DrawnControl> nextControl() {
+        java.util.List<DrawnControl> controls = renderedControls();
+        if (focusedAction == null) {
+            return controls.stream().findFirst();
         }
-        return drawnFurniture.stream()
-                .filter(drawn -> drawn.owned().key().equals(key)).findFirst();
+        for (int i = 0; i < controls.size() - 1; i++) {
+            if (controls.get(i).key().equals(focusedAction)) {
+                return java.util.Optional.of(controls.get(i + 1));
+            }
+        }
+        return java.util.Optional.empty();
     }
 
-    /** The first drawn box that offers a control, if any. */
-    private java.util.Optional<DrawnFurniture> firstAction() {
-        return drawnFurniture.stream()
-                .filter(drawn -> drawn.placed().action() != null).findFirst();
+    /** The drawn control before the one that holds the keyboard, if any. */
+    private java.util.Optional<DrawnControl> previousControl() {
+        java.util.List<DrawnControl> controls = renderedControls();
+        for (int i = 1; i < controls.size(); i++) {
+            if (controls.get(i).key().equals(focusedAction)) {
+                return java.util.Optional.of(controls.get(i - 1));
+            }
+        }
+        return java.util.Optional.empty();
     }
 
     /** Whether a drawn control holds the keyboard - for the journeys. */
     public boolean furnitureActionFocused() {
-        return isFocusOwner() && drawnFurniture(focusedAction).isPresent();
+        return isFocusOwner() && drawnControl(focusedAction).isPresent();
     }
 
     @Override
     public String getToolTipText(java.awt.event.MouseEvent event) {
-        return furnitureActionAt(event.getX(), event.getY() - pageOffsetY())
-                .map(drawn -> drawn.owned().furniture().action().explanation())
+        return furnitureControlAt(event.getX(), event.getY() - pageOffsetY())
+                .map(control -> control.action().explanation())
                 .orElse(null);
     }
 
@@ -809,14 +884,14 @@ public final class ChartComponent extends JComponent {
                         >= PanInteraction.DRAG_THRESHOLD_PX) {
                     return;
                 }
-                furnitureActionAt(at.x, at.y - pageOffsetY())
-                        .ifPresent(ChartComponent.this::activateFurniture);
+                furnitureControlAt(at.x, at.y - pageOffsetY())
+                        .ifPresent(ChartComponent.this::activateControl);
             }
 
             @Override
             public void mouseMoved(java.awt.event.MouseEvent event) {
-                hover(furnitureActionAt(event.getX(), event.getY() - pageOffsetY())
-                        .map(drawn -> drawn.owned().key()).orElse(null));
+                hover(furnitureControlAt(event.getX(), event.getY() - pageOffsetY())
+                        .map(DrawnControl::key).orElse(null));
             }
 
             @Override
@@ -838,9 +913,11 @@ public final class ChartComponent extends JComponent {
         getActionMap().put("furniture.forward", new javax.swing.AbstractAction() {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent event) {
-                java.util.Optional<DrawnFurniture> first = firstAction();
-                if (focusedAction == null && first.isPresent()) {
-                    focus(first.get().owned().key());
+                // Each drawn control in turn, then on to the next
+                // component (#770: a box may carry two).
+                java.util.Optional<DrawnControl> next = nextControl();
+                if (next.isPresent()) {
+                    focus(next.get().key());
                 } else {
                     focus(null);
                     transferFocus();
@@ -858,7 +935,7 @@ public final class ChartComponent extends JComponent {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent event) {
                 if (focusedAction != null) {
-                    focus(null);
+                    focus(previousControl().map(DrawnControl::key).orElse(null));
                 } else {
                     transferFocusBackward();
                 }
@@ -876,13 +953,13 @@ public final class ChartComponent extends JComponent {
             // and Space reach whatever else answers them otherwise.
             @Override
             public boolean isEnabled() {
-                return drawnFurniture(focusedAction).isPresent();
+                return drawnControl(focusedAction).isPresent();
             }
 
             @Override
             public void actionPerformed(java.awt.event.ActionEvent event) {
-                drawnFurniture(focusedAction).ifPresent(
-                        ChartComponent.this::activateFurniture);
+                drawnControl(focusedAction).ifPresent(
+                        ChartComponent.this::activateControl);
             }
         });
         addFocusListener(new java.awt.event.FocusAdapter() {
@@ -913,12 +990,9 @@ public final class ChartComponent extends JComponent {
      * it holds the keyboard. Neither is drawn on a page with no control.
      */
     private void paintFurnitureStates(Graphics2D g, juranometria.render.ChartPalette palette) {
-        for (DrawnFurniture drawn : drawnFurniture) {
-            java.awt.Rectangle action = drawn.placed().action();
-            if (action == null) {
-                continue;
-            }
-            String key = drawn.owned().key();
+        for (DrawnControl control : renderedControls()) {
+            java.awt.Rectangle action = control.frame();
+            String key = control.key();
             Graphics2D g2 = (Graphics2D) g.create();
             try {
                 g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
@@ -1233,8 +1307,7 @@ public final class ChartComponent extends JComponent {
                  */
                 @Override
                 public javax.accessibility.AccessibleAction getAccessibleAction() {
-                    java.util.List<DrawnFurniture> controls = drawnFurniture.stream()
-                            .filter(drawn -> drawn.placed().action() != null).toList();
+                    java.util.List<DrawnControl> controls = renderedControls();
                     if (controls.isEmpty()) {
                         return null;
                     }
@@ -1247,7 +1320,7 @@ public final class ChartComponent extends JComponent {
                         @Override
                         public String getAccessibleActionDescription(int i) {
                             return i < 0 || i >= controls.size() ? null
-                                    : controls.get(i).owned().furniture().action().label();
+                                    : controls.get(i).action().label();
                         }
 
                         @Override
@@ -1255,7 +1328,7 @@ public final class ChartComponent extends JComponent {
                             if (i < 0 || i >= controls.size()) {
                                 return false;
                             }
-                            activateFurniture(controls.get(i));
+                            activateControl(controls.get(i));
                             return true;
                         }
                     };
@@ -1352,7 +1425,7 @@ public final class ChartComponent extends JComponent {
                 }
             }
             drawnFurniture = java.util.List.copyOf(drew);
-            if (drawnFurniture(focusedAction).isEmpty()) {
+            if (drawnControl(focusedAction).isEmpty()) {
                 focusedAction = null;
             }
             paintFurnitureStates(g2, drawn.palette());

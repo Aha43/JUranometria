@@ -44,6 +44,21 @@ public final class ZoomInteraction implements MouseWheelListener {
         this.lock = lock;
     }
 
+    /** What holds the page; nothing until told (#770). */
+    private ViewHold hold = ViewHold.NONE;
+
+    /**
+     * Names what holds the page (#770, rulings M-7 and M-11 on #764):
+     * kept on a line, a step keeps the page centre; held, the wheel
+     * visibly does nothing.
+     */
+    public void holdWith(ViewHold hold) {
+        if (hold == null) {
+            throw new IllegalArgumentException("a hold, or ViewHold.NONE");
+        }
+        this.hold = hold;
+    }
+
     /** Installs wheel zoom on the chart, never locked; returns it. */
     public static ZoomInteraction install(ChartComponent chart,
                                           ChartViewController controller) {
@@ -78,6 +93,12 @@ public final class ZoomInteraction implements MouseWheelListener {
         if (controller.state().wholeSky()) {
             // The whole sky (#687, R-9): the wheel visibly does nothing,
             // and nothing is banked for later.
+            accumulated = 0.0;
+            return;
+        }
+        if (hold.held()) {
+            // Held (#770, M-11): the wheel visibly does nothing, and
+            // nothing is banked for later.
             accumulated = 0.0;
             return;
         }
@@ -132,6 +153,11 @@ public final class ZoomInteraction implements MouseWheelListener {
                     controller.state().fieldWidthDegrees(),
                     viewport.widthPx(), viewport.heightPx(),
                     controller.state().projection()), pixel);
+            if (hold.alongTheLine()) {
+                // Kept on a line (#770, M-7): the step is about the page
+                // centre, so the centre cannot leave the line.
+                pointer = new PlanePoint(0.0, 0.0);
+            }
             controller.zoomAt(pointer, zoomIn, viewport.widthPx(),
                     viewport.heightPx());
             // A refusal (bound, infeasible pointer, coverage) consumes

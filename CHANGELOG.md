@@ -7,6 +7,33 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**A chart that keeps time beside the telescope (#770, ruled on #764).**
+For a wide chart left on a second screen while you observe.
+
+*Centre on zenith* is now also in the Place and Time box on the chart,
+beside *Update to now*. It uses the chart time as it stands, a saved
+time included, and does not read the clock.
+
+*Keep meridian fixed*, in the Controller's Place and Time, slides the
+page sideways onto your meridian and keeps it there. When the chart time
+or the place changes, the page follows, so the meridian, the zenith and
+the horizon stay where they are and the sky moves past them. Dragging
+moves along the meridian and zooming keeps the centre. Going to an
+object, opening a bookmark or showing the whole sky turns it off. The
+line crosses the centre of the chart and is nearly vertical: about a
+sixth of a degree off in the south, more as the centre nears the pole
+(1.5° at five degrees from it), because the page is north-up for the
+year 2000 and the meridian aims at the pole of the date.
+
+*Clock mode* needs the meridian kept fixed. It reads the clock at once
+and then every 30 seconds, and holds dragging and zooming while it runs;
+selecting and inspecting still work. Setting a chart time, opening a
+bookmark, going to an object or showing the whole sky stops it, and the
+chart stays at the last instant read. An export or a print is of one
+instant, and open Solar System tables are not recomputed by the clock.
+
+Both switches are off each time the atlas starts.
+
 **Objects inside an observation (#766).** One photograph often holds
 several things worth finding again. A bookmark that keeps an observation
 time and a place can now hold them: choose it on the Bookmarks tab and

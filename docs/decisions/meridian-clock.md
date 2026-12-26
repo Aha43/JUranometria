@@ -42,6 +42,50 @@ this wording for the alignment.
 Where the text below says "upright" or "straight", read it under this
 wording: the line crosses the centre and is nearly vertical.
 
+## As built (#770)
+
+The geometry is `juranometria.sky.MeridianAlignment`; the two switches
+and the timer are `juranometria.ui.placeandtime.MeridianHold`.
+
+- **What is held** is the centre's angle along the meridian from the
+  zenith, not its altitude: altitude names two points, and the centre
+  may stand below the horizon.
+- **How a change of view is read.** A change the hold did not make is
+  read by where it leaves the centre: still on the meridian (a drag
+  along it, a zoom, *Centre on zenith*) and the new place is held; off
+  it, and the switch turns off. So every route that moves the page,
+  present or future, is an explicit navigation without being listed.
+- **How a time edit is told from a clock read.** Every *Update to now*
+  reads the clock through the hold. An instant installed that is not
+  the one last read is an explicit edit and stops the clock; the typed
+  time, the sidereal field and *Next transit* all come this way.
+- **The chart box** can carry several actions and lines for the screen
+  alone. Paper gets the box as it was: no control, no session line, and
+  nothing printed for *Centre on zenith*.
+- **Zoom controls** are not offered while the clock runs, and the wheel,
+  the pinch and the shortcuts do nothing.
+
+**The lean near the pole, measured on the built page** (900 x 700,
+Oslo, 2027-01-15 20:00 UTC; the same at 4, 60, 120 and 180 degrees of
+field):
+
+| Centre | Declination | Lean | Worst distance from the centre column |
+|---|---|---|---|
+| 60° south of the zenith | -0.15° | 0.14° | 0.8 px |
+| 30° south of the zenith | +29.85° | 0.16° | 1.0 px |
+| at the zenith | +59.85° | 0.27° | 1.7 px |
+| 15° north of the zenith | +74.85° | 0.53° | 3.2 px |
+| 25° north of the zenith | +84.85° | 1.53° | 9.3 px |
+| 28° north of the zenith | +87.84° | 3.66° | 22 px |
+| 29.5° north of the zenith | +89.33° | 11.9° | 74 px |
+
+The study stopped at 75° and its "0.53° near the pole" understated what
+lies beyond: the pole of date stands 0.15° from the J2000 pole, and that
+is a larger angle the nearer the centre is to it. The line always
+crosses the page centre. Within about five degrees of the pole it is no
+longer nearly vertical. The build does nothing about this; it is put to
+the owner at the build checkpoint.
+
 ## The workflow this is for
 
 An external monitor beside the telescope shows a steady 120° view of the

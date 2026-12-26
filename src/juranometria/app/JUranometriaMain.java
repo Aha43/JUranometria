@@ -215,7 +215,8 @@ public final class JUranometriaMain {
         // Pointer navigation (#691, ruled on #690): how a drag may move the
         // chart, the session's alone - Free at every launch, never stored.
         juranometria.ui.PointerDrag pointerDrag = new juranometria.ui.PointerDrag();
-        juranometria.ui.PanInteraction.install(chart, controller, pointerDrag);
+        juranometria.ui.PanInteraction panInteraction =
+                juranometria.ui.PanInteraction.install(chart, controller, pointerDrag);
         // The zoom lock (Sprint 38, issue #428): one state for the
         // wheel, the toolbar's toggle and the remembered choice,
         // restored before the reader can turn a wheel, and saved on
@@ -224,7 +225,8 @@ public final class JUranometriaMain {
         juranometria.ui.ZoomLock zoomLock = new juranometria.ui.ZoomLock();
         zoomLock.lock(zoomLockStore.lockedOrDefault());
         zoomLock.onChange(zoomLockStore::save);
-        juranometria.ui.ZoomInteraction.install(chart, controller, zoomLock);
+        juranometria.ui.ZoomInteraction zoomInteraction =
+                juranometria.ui.ZoomInteraction.install(chart, controller, zoomLock);
 
         // Point and identify (issue #170). The selection is shared
         // state; the chart produces it, the inspector consumes it,
@@ -302,8 +304,29 @@ public final class JUranometriaMain {
         // clock read per activation, and every route below runs this
         // same instance - the chart's Place and Time box, the chart
         // keyboard's W and the Controller's Solar System tab.
+        // Keep meridian fixed and Clock mode (#770, ruled on #764): the
+        // session's alone, off at every launch, never stored. Every
+        // Update to now reads the clock through the hold, so the hold can
+        // tell a clock read from a chart time set by hand; its thirty
+        // second firings are a Swing timer's, on the event thread, and
+        // one that falls while a paint or an export holds the context is
+        // skipped. The drag and the wheel ask it before they move the
+        // page.
+        juranometria.ui.placeandtime.MeridianHold meridianHold =
+                new juranometria.ui.placeandtime.MeridianHold(controller, meridian, clock,
+                        (period, tick) -> {
+                            javax.swing.Timer timer = new javax.swing.Timer(
+                                    (int) period.toMillis(), event -> tick.run());
+                            timer.setRepeats(true);
+                            timer.start();
+                            return timer::stop;
+                        }, () -> meridian.context().held());
+        panInteraction.holdWith(meridianHold);
+        zoomInteraction.holdWith(meridianHold);
+        meridianHold.onChange(chart::furnitureChanged);
         juranometria.ui.placeandtime.UpdateToNow updateToNow =
-                new juranometria.ui.placeandtime.UpdateToNow(meridian, clock);
+                new juranometria.ui.placeandtime.UpdateToNow(meridian,
+                        meridianHold::readClock);
         // How a presentation hears that Place and Time changed: the
         // module's own subscription, cancelled by the handle it returns.
         java.util.function.Function<Runnable, Runnable> placeAndTimeChanges =
@@ -375,6 +398,8 @@ public final class JUranometriaMain {
         // Named here rather than below because the toolbar is built
         // through the controls seam and needs it.
         AppShutdown shutdown = AppShutdown.real();
+        // Clock mode's timer ends with the session (#770).
+        shutdown.onShutdown(() -> meridianHold.fix(false));
         // Both reader-facing controls are built through one seam, so
         // that "does the application hand them the session's
         // language?" is a question with an address (#350).
@@ -441,7 +466,8 @@ public final class JUranometriaMain {
         companion.addSection("placeandtime",
                 companionWords.say("placeandtime.title"),
                 new juranometria.ui.placeandtime.PlaceAndTimePanel(meridian,
-                        placeStore, clock, companionWords));
+                        placeStore, meridianHold::readClock, companionWords,
+                        meridianHold));
         // Emphasis (#525): one immediate box per choice of the toolbar's
         // Emphasis popup, over the chart's one raised set; collapsed
         // until a reader opens it, and nothing it shows is persisted.
@@ -735,7 +761,8 @@ public final class JUranometriaMain {
         // drawn whenever a layer drawn for the instant is on - Place and
         // Time's own lines, or a Solar System body, whose switches are
         // composed here so the module learns nothing of the others - and
-        // never otherwise. Its action is the one Update to now.
+        // never otherwise. Its actions are the one Update to now and
+        // Centre on zenith (#770), and it says what the hold has in force.
         juranometria.ui.placeandtime.PlaceAndTimeFurniture.offer(meridian,
                 () -> sunLayer.showing() || mercuryLayer.showing()
                         || venusLayer.showing() || moonLayer.showing()
@@ -744,7 +771,7 @@ public final class JUranometriaMain {
                         || neptuneLayer.showing(),
                 updateToNow,
                 juranometria.ui.language.InterfaceText.forLanguage(
-                        language.interfaceLanguage()));
+                        language.interfaceLanguage()), meridianHold);
         // Meteor showers (#716): the pack is read once, when a shower is
         // first asked about; one module draws the selected shower's radiant
         // while the chart time is inside its activity, and one session is
@@ -846,7 +873,7 @@ public final class JUranometriaMain {
         Runnable openPlaceAndTime =
                 () -> juranometria.ui.placeandtime.PlaceAndTimeDialog.open(
                         frame, meridian, placeStore,
-                        clock,
+                        meridianHold::readClock,
                         juranometria.ui.language.InterfaceText.forLanguage(
                                 language.interfaceLanguage()));
         Runnable toggleCompanion = () -> {
@@ -929,6 +956,10 @@ public final class JUranometriaMain {
                     @Override
                     public juranometria.ui.bookmark.BookmarkOpener.Report open(
                             juranometria.bookmark.Node.Bookmark bookmark) {
+                        // Opening a bookmark stops Clock mode and lets
+                        // the meridian go first, and is then applied
+                        // (#770, rulings M-8 and M-12 on #764).
+                        meridianHold.bookmarkOpening();
                         return opener.open(bookmark);
                     }
 

@@ -78,6 +78,20 @@ public final class PlaceAndTimePanel extends JPanel {
     public PlaceAndTimePanel(MeridianModule module, PlaceStore store,
                              Supplier<Instant> clock,
                              juranometria.ui.language.InterfaceText said) {
+        this(module, store, clock, said, null);
+    }
+
+    /**
+     * The same, with <em>Keep meridian fixed</em> and <em>Clock mode</em>
+     * under the two actions (#770, ruled on #764).
+     *
+     * @param hold the session's hold, or null for a panel without the
+     *     two switches - the panel as it was
+     */
+    public PlaceAndTimePanel(MeridianModule module, PlaceStore store,
+                             Supplier<Instant> clock,
+                             juranometria.ui.language.InterfaceText said,
+                             MeridianHold hold) {
         this.said = said;
         juranometria.ui.language.MnemonicText letters =
                 juranometria.ui.language.MnemonicText.in(said);
@@ -332,6 +346,9 @@ public final class PlaceAndTimePanel extends JPanel {
         actions.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
                 centre.getPreferredSize().height));
         panel.add(actions);
+        if (hold != null) {
+            addHold(panel, hold, letters);
+        }
 
         // Why an entry was refused, said where the reader is looking,
         // in this panel's language (#434, ruled on #433). The field is
@@ -578,6 +595,84 @@ public final class PlaceAndTimePanel extends JPanel {
         row.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE,
                 field.getPreferredSize().height));
         return row;
+    }
+
+    /**
+     * The two session switches and the line that says what is in force
+     * (#770, rulings M-3, M-10 and M-11 on #764). Clock mode is offered
+     * only while the meridian is kept fixed; neither is offered on the
+     * whole sky. The boxes show what the hold holds, whoever changed it:
+     * a navigation or a bookmark turns them off, and the line says why.
+     */
+    private void addHold(JPanel panel, MeridianHold hold,
+                         juranometria.ui.language.MnemonicText letters) {
+        String seconds = Long.toString(MeridianHold.PERIOD.toSeconds());
+        JCheckBox fixed = show("placeandtime.fixed", hold.fixed(),
+                said.say("placeandtime.fixed.hover"),
+                said.say("placeandtime.fixed.explain"),
+                said, letters, "keepMeridianFixed");
+        JCheckBox clock = show("placeandtime.clock", hold.running(),
+                said.say("placeandtime.clock.hover"),
+                said.say("placeandtime.clock.explain", seconds),
+                said, letters, "clockMode");
+        JLabel status = new JLabel();
+        status.setName("holdStatus");
+        status.putClientProperty("FlatLaf.style",
+                "foreground: $Label.disabledForeground");
+        status.setFocusable(false);
+        status.setAlignmentX(0.0f);
+        boolean[] refused = new boolean[1];
+        Runnable follow = () -> {
+            fixed.setSelected(hold.fixed());
+            clock.setSelected(hold.running());
+            fixed.setEnabled(hold.fixed() || hold.offered());
+            clock.setEnabled(hold.fixed());
+            String now = refused[0] ? said.say("placeandtime.hold.refused")
+                    : hold.running() ? said.say("placeandtime.hold.status.clock", seconds)
+                    : switch (hold.released()) {
+                        case NAVIGATION -> said.say("placeandtime.hold.released.navigation");
+                        case WHOLE_SKY -> said.say("placeandtime.hold.released.wholesky");
+                        case BOOKMARK -> said.say("placeandtime.hold.released.bookmark");
+                        case OUT_OF_REACH -> said.say("placeandtime.hold.released.outofreach");
+                        case TIME_EDIT -> said.say("placeandtime.hold.released.timeedit");
+                        case NOT -> hold.fixed() ? said.say("placeandtime.hold.status.fixed")
+                                : said.say("placeandtime.hold.status.off");
+                    };
+            status.setText(juranometria.ui.WrappedText.html(now, 240,
+                    status.getFontMetrics(status.getFont())));
+            status.getAccessibleContext().setAccessibleName(now);
+        };
+        fixed.addActionListener(event -> {
+            refused[0] = !hold.fix(fixed.isSelected());
+            follow.run();
+            refused[0] = false;
+        });
+        clock.addActionListener(event -> {
+            refused[0] = !hold.clock(clock.isSelected());
+            follow.run();
+            refused[0] = false;
+        });
+        Runnable unfollow = hold.onChange(follow);
+        Runnable unoffered = hold.onOfferChange(follow);
+        boolean[] shown = new boolean[1];
+        panel.addHierarchyListener(event -> {
+            if ((event.getChangeFlags()
+                    & java.awt.event.HierarchyEvent.DISPLAYABILITY_CHANGED) == 0) {
+                return;
+            }
+            if (panel.isDisplayable()) {
+                shown[0] = true;
+            } else if (shown[0]) {
+                unfollow.run();
+                unoffered.run();
+            }
+        });
+        follow.run();
+        panel.add(strut(12));
+        panel.add(fixed);
+        panel.add(clock);
+        panel.add(strut(6));
+        panel.add(status);
     }
 
     private static JCheckBox show(String stem, boolean showing,
