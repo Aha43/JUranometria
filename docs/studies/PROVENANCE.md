@@ -20,7 +20,7 @@ that finds the bytes unchanged keeps the date they already carried, and the
 contract's check only ever reads this file: a timestamp refreshed by a gate
 that merely passed would date the check rather than the decision.
 
-**1091 promoted artifacts.**
+**1101 promoted artifacts.**
 
 | artifact | sha256 | recorded | environment | generator |
 |---|---|---|---|---|
@@ -408,20 +408,30 @@ that merely passed would date the check rather than the decision.
 | `docs/studies/interface-language/about-nb-NO-6-notices-light.png` | `9ba22416a2697ad4b5b6976d7564979a5b8447ede04c4ba3418a7b9fd8798738` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/about-nb-NO-7-compact-dark.png` | `48b29632eba8f877d8044d6583c2b5646d5384cd33283d2869fdea5e9143289d` | 2026-12-24 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/about-nb-NO-8-notices-dark.png` | `ea0c15fabba7c1e765ea4746cdc6a937e6e87a4937bc429bb6007773d2021d7f` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/bookmarks-en-1-library.png` | `bafbc869a992cb4f2629dd060ed5a283a0e122ecd701a2adcfee369d003d03d1` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-1-library.png` | `4879e44b7dfce1c10dcf25a8cb5ce488bbdbf46c7c83bddc49a126ea740dda4e` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-10-edit-object.png` | `2f1bc886d7a26ca2b0399a5b4efc54fcb83feffc8d052bdb1d495021cbfce346` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-11-edit-observation.png` | `2238f2f77187cf7cc4b0dd4bffdd69dc31d9443b0e658f6b9880dbf78616caf2` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-12-table-objects.png` | `98a605e8f78fa4dabbb38528f77b9f4ccfea52d57dc76870f8496d85ce3f8165` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-en-2-add.png` | `7cfb795138b32343657113a8f699deebb707e9bab96f02449ec89c7934135835` | 2026-11-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-en-3-edit.png` | `41fc3e57457e3c7c346bb223fc5a310047ec753851e50582d4d92e9c6c4db277` | 2026-11-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-en-4-unreadable.png` | `7978d0cef168914c18e4bf6c92c1ed948552f1a1f0dcc604f322ca32a55457f9` | 2026-11-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-en-5-folder-fields.png` | `4771f32ee8eae4780466f8d9c8c0bb7a88cd274d27bf533fd6faa45699515a06` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-en-6-edit-fields.png` | `8d1050206ca914608a8f0ef07fda10a40ca0154d081670309fbbd9bcf997b8ad` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/bookmarks-en-7-table.png` | `8d34b0b519f99dd4bd66c47fb8b92fd24ec53a5a155a6d633917e34d8f1ec174` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/bookmarks-nb-NO-1-library.png` | `fdba9bba8fc8739e7b5b5380750cf6dca7ddf0703c2af700c144f9c506a48e23` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-7-table.png` | `26eb5fb7e30a2807f702290e66af4946f348a7543c789e28d026d9715e90b78a` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-8-observation.png` | `71dacc2f3ad6498ad810c9a819f4b9da4d4484975fd60382d08dab38ad987827` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-en-9-add-object.png` | `6b7992e2f9b62cbcff06f47cf771fced2895f574da5ddef02b61242c25143dab` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-1-library.png` | `3effaf93a7c1e4ee855338af2a8fa36587be1e4745fb495505d818c5a2269c63` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-10-edit-object.png` | `5b2f672c8a711b8c6d2532bf5c2be4e422b2f9a3bc171e7d80ba95c96b4c84c1` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-11-edit-observation.png` | `ff94b51498fbe2585c058f16803d7df3b682c998ce8255499477a82e92212441` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-12-table-objects.png` | `b0db0b800f98b63c7c9372e44dffc8af7634fa708246285fed42577769be9e6c` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-nb-NO-2-add.png` | `12653f33761bf30722a3eac65f55c479813378be1a837831c96fc4d85d0afbe5` | 2026-11-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-nb-NO-3-edit.png` | `98bfbe156dd056f2cedd1185fc0f352d07772504a9947e12839e70686445de3c` | 2026-11-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-nb-NO-4-unreadable.png` | `b08f32938419b6d194a5877a924052a353ad2218cf5118e4f32aae20b173c1a0` | 2026-11-03 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-nb-NO-5-folder-fields.png` | `11826471af39558eccc7eb41fdcb4b6cd63cf7359471c4680d3ed1f7baef6bae` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/bookmarks-nb-NO-6-edit-fields.png` | `1336ff95df6cfc28e027ef5b11e2ba79e283b18c1c6bee0af6fffbc3afca7465` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
-| `docs/studies/interface-language/bookmarks-nb-NO-7-table.png` | `292a47bc299499abcf549e78b6118497168a211b261900a1f6b444a422438688` | 2026-12-20 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-7-table.png` | `4668a51618904d9e2ccb5016396f7cec884d51e94ba8701f31d9312bc4d8929b` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-8-observation.png` | `8a33afdbed7a6c0298b0e7fc30b1ef9453ccc59525be74d726dd5caa89f919a1` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
+| `docs/studies/interface-language/bookmarks-nb-NO-9-add-object.png` | `00628b61b4cf370a496ee756addf499607199ac2104c4106fbdb6fc4ddba8501` | 2026-12-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/chartkeyboard-en-1-all-off-light.png` | `2ff1dbda15f16f921c0961dc8344046e63a24adb9ea4b84ea6aa7d7d2ca87137` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/chartkeyboard-en-2-all-on-light.png` | `ddc3ce7c5efef05a53aeea1111179d2100b3ff9d10ed37a0be73b5e19e67f850` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |
 | `docs/studies/interface-language/chartkeyboard-en-3-deepsky-off-light.png` | `1a7a9a49dd6e85eb6c48990f4789411a6e3aa280651acdb732c1d02d8d380343` | 2026-09-26 | Mac OS X aarch64, Java 21.0.12.1 | various |

@@ -7,6 +7,37 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**Objects inside an observation (#766).** One photograph often holds
+several things worth finding again. A bookmark that keeps an observation
+time and a place can now hold them: choose it on the Bookmarks tab and
+press *Add Object…*. Each object has its own title, view and note, and
+optionally the object it is; one marked by its view alone can be
+something the atlas does not hold. The observation opens in the list like
+a folder, with its objects under it.
+
+An object has no time and no place of its own. It opens at its
+observation's, so a correction of the observation is seen by all of its
+objects, and while a bookmark holds objects it keeps its observation
+time and its place. A folder's fields apply to an object too: a field
+left empty shows the observation's text, such as its image link, and
+the details say which lines are the observation's. Deleting an
+observation says how many objects are deleted with it.
+
+In the folder table, *Show objects* gives each object a row beneath its
+observation, and an *In observation* column says where it belongs. It
+lasts until you quit, like the table's other choices.
+
+**Changed: the bookmark file's format.** The first object makes the
+library format version 3, and it stays 3 when the last object is
+removed. An earlier JUranometria cannot open a version 3 library. The
+published 7.2.0 was measured: it refuses the library as written by a
+newer version and leaves the file untouched. 7.3.0 reads the format with
+the same code and is measured once a published build exists. A library
+without objects is written
+exactly as before. To go back, restore an export made before the first
+object: *Library ▸ Export Bookmarks…* first, *Restore from File…*
+later.
+
 ## [7.3.0] - 2026-12-24
 
 **A folder's bookmarks as a table (#758).** Select a folder on the

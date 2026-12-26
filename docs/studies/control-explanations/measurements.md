@@ -62,6 +62,7 @@ A control with no decision is listed as **UNDECIDED**. The gate fails on one.
 | Bookmarks | JButton | Move down | Move the chosen entry one place down | Moves the chosen bookmark or folder one place later in its folder; nothing it holds cha... | hovered |
 | Bookmarks | JButton | Library | Export or restore the whole library | Opens the library menu: Export Bookmarks... writes every bookmark to a file you choose;... | hovered |
 | Bookmarks | JButton | Table... | Show the chosen folder's bookmarks as a table | Opens a window listing every bookmark in the chosen folder and the folders inside it, o... | hovered |
+| Bookmarks | JButton | Add Object... | Choose a bookmark with an observation time and a place | An object is added inside an observation: a bookmark that keeps an observation time and... | dynamic |
 | Menu bar | JMenu | File | &mdash; | Exporting the chart and changing application settings | self-explanatory |
 | Menu bar | JMenuItem | Export Chart Sheet... | &mdash; | Exports this chart as an SVG, PDF or PNG sheet | self-explanatory |
 | Menu bar | JMenuItem | Settings... | &mdash; | Opens the window for appearance and for the languages used by the application and chart | self-explanatory |
@@ -198,7 +199,7 @@ A control with no decision is listed as **UNDECIDED**. The gate fails on one.
 
 ## The audit
 
-**181 operable controls** across 22 surfaces: **115** hovered, **13** dynamic, **53** left to their own visible words, **0 undecided**.
+**182 operable controls** across 22 surfaces: **115** hovered, **14** dynamic, **53** left to their own visible words, **0 undecided**.
 
 **0** say the same words twice - a tooltip read back as a description. The seam refuses it, so this is zero or a finding.
 

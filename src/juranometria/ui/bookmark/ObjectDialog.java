@@ -103,6 +103,13 @@ public final class ObjectDialog extends JDialog {
         return new Content(said, library, observation, folderId, Optional.empty(), now, nameOf, Links.system());
     }
 
+    /** The content for editing an object, for photographs and studies. */
+    public static JComponent editorForStudy(InterfaceText said, BookmarkLibrary library,
+                                            Node.Bookmark observation, String folderId, ObservedObject object,
+                                            BookmarkCapture.Proposal now, Function<Subject, String> nameOf) {
+        return new Content(said, library, observation, folderId, Optional.of(object), now, nameOf, Links.system());
+    }
+
     /** The dialog's content, constructible without a window for tests and photographs. */
     static final class Content extends JPanel {
 

@@ -46,6 +46,7 @@ import juranometria.ui.bookmark.BookmarkCapture;
 import juranometria.ui.bookmark.BookmarkOpener;
 import juranometria.ui.bookmark.BookmarksPanel;
 import juranometria.ui.bookmark.FolderTable;
+import juranometria.ui.bookmark.ObjectDialog;
 import juranometria.ui.language.InterfaceText;
 
 /**
@@ -121,6 +122,9 @@ public final class BookmarksSheetMain {
                 and *Edit* and *Details* where they now name the fields; and
                 the words of the folder table (#758). Surfaces 5 to 7 and
                 the Columns menu show them, over an imaging folder.
+                The words for objects inside an observation (#766) are
+                not reviewed either. Surfaces 8 to 12 show them, over one
+                observation of M 13 that holds three objects.
 
                 """);
         Path scratch = Files.createTempDirectory("bookmark-sheets");
@@ -166,6 +170,37 @@ public final class BookmarksSheetMain {
                 JComponent[] menu = new JComponent[1];
                 SwingUtilities.invokeAndWait(() -> menu[0] = FolderTable.columnsMenuForStudy(made[0]));
                 said.append(describe("The table's Columns menu", menu[0]));
+
+                SwingUtilities.invokeAndWait(() -> made[0] = observation(words));
+                draw(made[0], TAB_WIDTH, out.resolve("bookmarks-" + language + "-8-observation.png"));
+                said.append(describe("The Bookmarks tab, on an object inside an observation", made[0]));
+
+                // An object's dialog is as wide as the line that states the observation's time and place.
+                SwingUtilities.invokeAndWait(() -> {
+                    made[0] = addObject(words);
+                    wide[0] = made[0].getPreferredSize().width;
+                });
+                draw(made[0], wide[0], out.resolve("bookmarks-" + language + "-9-add-object.png"));
+                said.append(describe("Add Object..., the first in a library", made[0]));
+
+                // An object's dialog is as wide as the line that states the observation's time and place.
+                SwingUtilities.invokeAndWait(() -> {
+                    made[0] = editObject(words);
+                    wide[0] = made[0].getPreferredSize().width;
+                });
+                draw(made[0], wide[0], out.resolve("bookmarks-" + language + "-10-edit-object.png"));
+                said.append(describe("Edit Object", made[0]));
+
+                SwingUtilities.invokeAndWait(() -> made[0] = editObservation(words));
+                draw(made[0], DIALOG_WIDTH, out.resolve("bookmarks-" + language + "-11-edit-observation.png"));
+                said.append(describe("Edit Bookmark, on an observation that holds objects", made[0]));
+
+                SwingUtilities.invokeAndWait(() -> {
+                    made[0] = tableWithObjects(words);
+                    wide[0] = made[0].getPreferredSize().width;
+                });
+                draw(made[0], wide[0], out.resolve("bookmarks-" + language + "-12-table-objects.png"));
+                said.append(describe("The folder table, showing objects", made[0]));
 
                 said.append(questions(words));
             }
@@ -324,6 +359,114 @@ public final class BookmarksSheetMain {
                 .filter(b -> b.title().equals("NGC 6888")).findFirst().orElseThrow().id());
     }
 
+    /**
+     * One observation of M 13 with a photo link, in a folder with fields,
+     * beside a bookmark with a time and no place and one with neither. With
+     * objects, the observation holds two the atlas knows and one it does not.
+     */
+    private static InMemoryBookmarkLibrary observed(boolean objects) {
+        AtomicInteger next = new AtomicInteger();
+        InMemoryBookmarkLibrary library = new InMemoryBookmarkLibrary(Library.empty("7.3.0"),
+                () -> "sheet-" + next.incrementAndGet());
+        try {
+            String imaging = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
+            library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Image link", FieldDefinition.LINK),
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Exposure", FieldDefinition.TEXT),
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)));
+            Library made = ((LibraryState.Available) library.state()).library();
+            List<FieldDefinition> own = ((Node.Folder) made.find(imaging).orElseThrow()).fields();
+            Subject cluster = new Subject(Subject.Kind.DEEP_SKY, "NGC 6205");
+            String observation = library.add(imaging, 0, new BookmarkLibrary.Draft("M 13, wide field",
+                    new SavedView(250.423458, 36.461306, 2), List.of(cluster), Optional.of(cluster),
+                    Optional.of(new ChartTime(Instant.parse("2027-05-14T22:30:00Z"), ChartTime.Purpose.OBSERVATION)),
+                    Optional.of(new juranometria.bookmark.Place(59.913, 10.752)), Optional.of("Clear, no Moon."),
+                    List.of(new FieldValue(own.get(0).id(), "https://example.org/images/m13-wide.jpg"),
+                            new FieldValue(own.get(1).id(), "60 \u00d7 120 s"))));
+            library.add(imaging, 1, new BookmarkLibrary.Draft("Andromeda, wide", new SavedView(10.684708, 41.26875, 8),
+                    List.of(), Optional.empty(),
+                    Optional.of(new ChartTime(Instant.parse("2026-11-02T20:56:00Z"), ChartTime.Purpose.OBSERVATION)),
+                    Optional.empty(), Optional.empty(), List.of(new FieldValue(own.get(1).id(), "240 \u00d7 30 s"))));
+            library.add(imaging, 2, new BookmarkLibrary.Draft("Crescent, to frame",
+                    new SavedView(303.027292, 38.354944, 2), List.of(), Optional.empty(), Optional.empty(),
+                    Optional.empty(), Optional.empty(), List.of()));
+            if (objects) {
+                Subject galaxy = new Subject(Subject.Kind.DEEP_SKY, "NGC 6207");
+                library.addObject(observation, 0, new BookmarkLibrary.ObjectDraft("The little galaxy",
+                        new SavedView(250.765625, 36.832417, 1), Optional.of(galaxy), Optional.of("Edge-on, easy."),
+                        List.of(new FieldValue(own.get(2).id(), "spindle"))));
+                Subject faint = new Subject(Subject.Kind.DEEP_SKY, "IC 4617");
+                library.addObject(observation, 1, new BookmarkLibrary.ObjectDraft("IC 4617",
+                        new SavedView(250.533583, 36.684083, 1), Optional.of(faint), Optional.empty(), List.of()));
+                library.addObject(observation, 2, new BookmarkLibrary.ObjectDraft("The propeller",
+                        new SavedView(250.41, 36.45, 1), Optional.empty(), Optional.empty(), List.of()));
+            }
+        } catch (java.io.IOException inMemory) {
+            throw new IllegalStateException(inMemory);
+        }
+        return library;
+    }
+
+    /** The chart as it stands when an object is added: NGC 6207 framed and selected, the reader elsewhere. */
+    private static BookmarkCapture.Proposal galaxyProposal() {
+        return BookmarkCapture.propose(new ChartViewState(new SkyPosition(250.765625, 36.832417), 1.0, 8.0,
+                null, null), List.of("NGC 6207"), "NGC 6207", new Observer(60.5, 9.1,
+                Instant.parse("2027-06-01T10:00:00Z")));
+    }
+
+    private static Library made(InMemoryBookmarkLibrary library) {
+        return ((LibraryState.Available) library.state()).library();
+    }
+
+    private static Library.Held held(Library made, String title) {
+        for (Node.Bookmark b : made.bookmarks()) {
+            for (juranometria.bookmark.ObservedObject o : b.objects()) {
+                if (o.title().equals(title)) {
+                    return new Library.Held(b, o);
+                }
+            }
+        }
+        throw new IllegalStateException("no object titled " + title);
+    }
+
+    private static JComponent observation(InterfaceText words) {
+        InMemoryBookmarkLibrary library = observed(true);
+        BookmarksPanel panel = new BookmarksPanel(words, library, HOST, Subject::id);
+        panel.selectForStudy(held(made(library), "The little galaxy").object().id());
+        return panel;
+    }
+
+    private static JComponent addObject(InterfaceText words) {
+        InMemoryBookmarkLibrary library = observed(false);
+        Library made = made(library);
+        return ObjectDialog.contentForStudy(words, library, made.bookmarks().get(0), made.folders().get(0).id(),
+                galaxyProposal(), Subject::id);
+    }
+
+    private static JComponent editObject(InterfaceText words) {
+        InMemoryBookmarkLibrary library = observed(true);
+        Library made = made(library);
+        Library.Held held = held(made, "The little galaxy");
+        return ObjectDialog.editorForStudy(words, library, held.observation(), made.folders().get(0).id(),
+                held.object(), galaxyProposal(), Subject::id);
+    }
+
+    private static JComponent editObservation(InterfaceText words) {
+        InMemoryBookmarkLibrary library = observed(true);
+        Library made = made(library);
+        BookmarkCapture.Proposal now = galaxyProposal();
+        return new AddBookmarkDialog.Content(words, library, new AddBookmarkDialog.Editing(made.bookmarks().get(0),
+                made.folders().get(0).id(), now.view(), now), Subject::id);
+    }
+
+    private static JComponent tableWithObjects(InterfaceText words) {
+        InMemoryBookmarkLibrary library = observed(true);
+        Library made = made(library);
+        BookmarksPanel panel = new BookmarksPanel(words, library, HOST, Subject::id);
+        return panel.tableWithObjectsForStudy(made.folders().get(0).id(),
+                held(made, "The little galaxy").object().id());
+    }
+
     private static JComponent unreadable(InterfaceText words, Path folder) {
         try {
             DocumentBookmarkLibrary first = DocumentBookmarkLibrary.open(folder, "6.2.0");
@@ -349,6 +492,12 @@ public final class BookmarksSheetMain {
         row(rows, "deleting a folder", words.say("bookmark.delete.folder.question", "Sky events", 3, 2, 0));
         row(rows, "", words.say("bookmark.delete.folder.keep") + " · " + words.say("bookmark.delete.folder.all")
                 + " · " + words.say("bookmark.add.cancel.label"));
+        row(rows, "deleting an object inside an observation",
+                words.say("bookmark.delete.object.question", "The propeller", "M 13, wide field"));
+        row(rows, "deleting an observation that holds objects",
+                words.say("bookmark.delete.observation.question", "M 13, wide field", 2));
+        row(rows, "", words.say("bookmark.delete.observation.confirm") + " · "
+                + words.say("bookmark.add.cancel.label"));
         row(rows, "the library menu", words.say("bookmark.export.label") + " · " + words.say("bookmark.restore.label"));
         row(rows, "an export's suggested name", words.say("bookmark.export.name", "2026-11-03"));
         row(rows, "exporting over a file", words.say("bookmark.export.exists", "JUranometria bookmarks.json"));

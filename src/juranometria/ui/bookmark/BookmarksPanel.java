@@ -537,6 +537,19 @@ public final class BookmarksPanel extends JPanel {
         return content;
     }
 
+    /** A folder's table with Show objects ticked and a row chosen, for photographs and studies. */
+    public JComponent tableWithObjectsForStudy(String folderId, String chosenId) {
+        FolderTable.Settings settings = new FolderTable.Settings();
+        settings.objects = true;
+        FolderTable.Content content = new FolderTable.Content(said, library, folderId, tableSource(), nameOf,
+                links, settings);
+        FolderTable.headingsWithoutWindow(content);
+        if (chosenId != null) {
+            content.select(chosenId);
+        }
+        return content;
+    }
+
     /** The folder editor's content, for photographs and studies. */
     public static JComponent folderEditorForStudy(InterfaceText said, BookmarkLibrary library, Node.Folder folder) {
         return new FolderDialog.Content(said, library, folder);
