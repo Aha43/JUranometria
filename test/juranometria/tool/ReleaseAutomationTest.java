@@ -505,6 +505,139 @@ class ReleaseAutomationTest {
         }
     }
 
+    /**
+     * What a GitHub-hosted build says of where it was built (#774):
+     * the runner, and that actions/setup-java verified no archive.
+     */
+    private static final String HOSTED = "runner: github-hosted\n"
+            + "jdk archive sha256: not verified\n";
+
+    /** The JDK archive digest scripts/jdk-pins.env records. */
+    private static String pinnedJdkDigest() throws IOException {
+        for (String line : Files.readAllLines(
+                Path.of("scripts/jdk-pins.env"))) {
+            if (line.startsWith("TEMURIN_MACOS_AARCH64_SHA256=")) {
+                return line.substring(line.indexOf('=') + 1).strip();
+            }
+        }
+        throw new IOException("scripts/jdk-pins.env pins no macOS"
+                + " arm64 archive");
+    }
+
+    /** An image whose build-info.txt ends with the given runner lines. */
+    private static void imageBuiltOn(Path zip, String runnerLines)
+            throws IOException {
+        try (OutputStream out = Files.newOutputStream(zip);
+                ZipOutputStream zos = new ZipOutputStream(out)) {
+            zos.putNextEntry(new ZipEntry(
+                    "JUranometria.app/Contents/app/build-info.txt"));
+            zos.write(("JUranometria " + CELLS_V + " (app-image)\n"
+                    + "source: " + COMMIT + "\n"
+                    + "packager: 21.0.12.1\n"
+                    + runnerLines)
+                    .getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+        }
+    }
+
+    /**
+     * Issue #774: a release may take its macOS arm64 image from the
+     * release-fallback runner. The staged set then has to say so, and
+     * the fallback's claim - that its JDK was held to recorded bytes -
+     * has to be on the image and has to be true of the pin.
+     */
+    @Test
+    void anImageMustSayWhichRunnerBuiltItAndAFallbackMustProveItsJdk()
+            throws Exception {
+        needsUnzip();
+        Assumptions.assumeTrue(Files.isExecutable(
+                Path.of("scripts/release-artifacts.sh")));
+        String pinned = pinnedJdkDigest();
+        assertTrue(pinned.matches("[0-9a-f]{64}"),
+                "the pin is a SHA-256: " + pinned);
+        Path staged = Files.createTempDirectory("staged-runner");
+        Path arm64 = staged.resolve(archive("macos-arm64"));
+        try {
+            for (String cell : CELLS) {
+                imageFrom(staged.resolve(archive(cell)), COMMIT, cell);
+            }
+            portable(staged.resolve(archive("portable")), CELLS_V);
+
+            // The fallback, with the pinned digest: accepted.
+            imageBuiltOn(arm64, "runner: self-hosted-fallback\n"
+                    + "jdk archive sha256: " + pinned + "\n");
+            Run fallback = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(0, fallback.status(),
+                    "a fallback image with the pinned JDK digest must"
+                            + " pass: " + fallback.output());
+
+            // The fallback with another archive's digest.
+            imageBuiltOn(arm64, "runner: self-hosted-fallback\n"
+                    + "jdk archive sha256: " + "0".repeat(64) + "\n");
+            Run otherJdk = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, otherJdk.status(),
+                    "a fallback built with an unpinned JDK archive must"
+                            + " stop the release: " + otherJdk.output());
+            assertTrue(otherJdk.output().contains(archive("macos-arm64"))
+                    && otherJdk.output().contains(pinned),
+                    otherJdk.output());
+
+            // The fallback that verified nothing.
+            imageBuiltOn(arm64, "runner: self-hosted-fallback\n"
+                    + "jdk archive sha256: not verified\n");
+            Run unverified = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, unverified.status(), unverified.output());
+
+            // The fallback with no digest line at all.
+            imageBuiltOn(arm64, "runner: self-hosted-fallback\n");
+            Run noDigest = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, noDigest.status(), noDigest.output());
+
+            // An image built on somebody's own machine.
+            imageBuiltOn(arm64, "runner: local\n"
+                    + "jdk archive sha256: not verified\n");
+            Run local = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, local.status(),
+                    "a locally built image must never be staged: "
+                            + local.output());
+            assertTrue(local.output().contains("'local'"), local.output());
+
+            // An image predating the field.
+            imageBuiltOn(arm64, "");
+            Run silent = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, silent.status(),
+                    "a missing runner line must fail closed: "
+                            + silent.output());
+
+            // A hosted image that does not say whether its JDK was
+            // verified.
+            imageBuiltOn(arm64, "runner: github-hosted\n");
+            Run halfSaid = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, halfSaid.status(), halfSaid.output());
+
+            // Only macOS arm64 has a fallback: the same lines on
+            // another cell are a build nobody described.
+            imageFrom(arm64, COMMIT, "macos-arm64");
+            imageBuiltOn(staged.resolve(archive("linux-x64")),
+                    "runner: self-hosted-fallback\n"
+                            + "jdk archive sha256: " + pinned + "\n");
+            Run otherCell = run("scripts/release-artifacts.sh", CELLS_V,
+                    staged.toString(), COMMIT);
+            assertEquals(7, otherCell.status(), otherCell.output());
+            assertTrue(otherCell.output().contains(archive("linux-x64")),
+                    otherCell.output());
+        } finally {
+            cleanUp(staged);
+        }
+    }
+
     /** An application image: a build-info.txt is what states its version. */
     private static void image(Path zip, String version) throws IOException {
         try (OutputStream out = Files.newOutputStream(zip);
@@ -514,7 +647,8 @@ class ReleaseAutomationTest {
             zos.write(("JUranometria " + version
                     + " (app-image; jpackage version label 1.0.0)\n"
                     + "source: " + COMMIT + "\n"
-                    + "packager: 21.0.12.1\n")
+                    + "packager: 21.0.12.1\n"
+                    + HOSTED)
                     .getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
         }
@@ -574,7 +708,8 @@ class ReleaseAutomationTest {
                     "JUranometria.app/Contents/app/build-info.txt"));
             zos.write(("JUranometria " + CELLS_V + " (app-image)\n"
                     + (commit.isEmpty() ? "" : "source: " + commit + "\n")
-                    + "packager: 21.0.12.1\n")
+                    + "packager: 21.0.12.1\n"
+                    + HOSTED)
                     .getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
             zos.putNextEntry(new ZipEntry(
@@ -960,7 +1095,8 @@ class ReleaseAutomationTest {
             zos.putNextEntry(new ZipEntry(
                     "JUranometria/app/build-info.txt"));
             zos.write(("JUranometria " + real + " (app-image)\n"
-                    + "source: " + COMMIT + "\n")
+                    + "source: " + COMMIT + "\n"
+                    + HOSTED)
                     .getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
             zos.putNextEntry(new ZipEntry(

@@ -547,9 +547,10 @@ Pushing `vX.Y.Z` runs `.github/workflows/release.yml`, which does the rest
   smoke comparison. Nothing reaches publication that those checks did not pass.
 - **The set is verified before it is published.** `scripts/release-artifacts.sh`
   requires exactly the contract's five archives, refuses a stray file, checks
-  that each archive carries the version it is named for and that each
-  application image records the **source commit** it was packaged from, and
-  only then writes `SHA256SUMS.txt`. The commit argument is required, not
+  that each archive carries the version it is named for, that each
+  application image records the **source commit** it was packaged from and
+  **which runner built it** (see the fallback runner below), and only then
+  writes `SHA256SUMS.txt`. The commit argument is required, not
   optional: the duplicate-delivery guard compares published releases by it, and
   a check that can be skipped by omitting an argument will eventually be
   skipped.
@@ -602,6 +603,123 @@ builds and verifies everything and writes the artifacts, the checksums, and the
 notes it *would* publish into the run summary. The same
 scripts are exercised by `ReleaseAutomationTest` over fixtures, including every
 way the agreement can fail.
+
+### The macOS arm64 fallback runner
+
+GitHub's hosted runners build every release by default. One cell can be
+moved: the macOS Apple silicon image and the macOS verification of the
+portable archive may run on a **release-fallback runner** the project
+brings itself (issue #774). It exists because of December 2026, when
+hosted macOS arm64 jobs waited fifteen minutes for a machine, were
+cancelled with no step run, and a 7.4.0 rehearsal staged nothing.
+
+It is an explicit choice of one run, never a default and never a retry:
+
+- **A rehearsal** chooses it with the `macos_arm64_runner` input of the
+  `release` workflow: `hosted` (the default) or `fallback`.
+- **A publishing run** has no inputs, so it is chosen with the repository
+  variable `RELEASE_MACOS_ARM64_FALLBACK`, which must **name the tag
+  being released** (`v7.4.0`). Empty, or naming another tag, is hosted:
+  a variable left over from one release cannot reach the next. Unset it
+  after the release.
+
+`scripts/release-runner-choice.sh` is that rule, and
+`ReleaseFallbackRunnerTest` runs it over every case. A run that chose
+the fallback queues the two macOS arm64 jobs for a label of its own,
+`release-fallback-<run id>`, and they wait there until the owner's Mac
+serves them:
+
+```sh
+scripts/release-fallback-runner.sh check      # reads; changes nothing
+scripts/release-fallback-runner.sh selftest   # one VM, no GitHub
+scripts/release-fallback-runner.sh <run id>   # serve that run's jobs
+```
+
+For each waiting job the script clones a fresh macOS 15 virtual machine
+(Tart, from the image pinned in `scripts/fallback-runner.env`), asks
+GitHub for a single-job runner registration carrying the run's label,
+starts the pinned and checksum-verified GitHub runner in the guest's
+desktop session, and deletes the machine when the job ends. One job, one
+machine, one registration.
+
+**What the guest holds.** No host folder is shared with it, nor the
+clipboard; under Softnet, the default, it cannot reach the host or the
+local network. The only credential that enters it is the single-job
+registration, which GitHub spends on that one job. The job itself holds
+read access to a public repository and nothing else: the publishing job,
+the only one with write access, stays on a GitHub-hosted runner, as do
+agreement, staging and the cross-architecture comparison.
+
+**What a fallback job does differently**, and it is one thing: where a
+hosted job takes its JDK from `actions/setup-java`, the fallback job runs
+`scripts/provision-temurin.sh`, which downloads the Temurin build pinned
+in `scripts/jdk-pins.env` and refuses it unless the archive's SHA-256 is
+the recorded one. Every check a hosted job runs, it runs: the image is
+built twice and compared, the runtime pin, the launches, the archive
+seal, `scripts/verify-dist.sh`, and the byte comparison of its smoke
+render against the Intel image's.
+
+**What the release records.** Each image's `build-info.txt` carries
+`runner:` and `jdk archive sha256:` (the release contract,
+`docs/decisions/one-point-zero-contract.md`), the job summary repeats
+them with the runner's name, and `scripts/release-artifacts.sh` stages a
+fallback-built image only if its digest is the pinned one. The script on
+the Mac writes its own record under `build/fallback-runner/<run id>/`:
+the run and its commit, the label, the network mode, the Tart, guest
+image and runner versions, and which job each machine served.
+
+#### Who can reach it
+
+This is a public repository owned by a personal account, and GitHub
+gives such a repository no way to bind a runner to one workflow: a
+repository's runner takes any waiting job in the repository whose labels
+match, and a pull request's run uses the workflow files of the pull
+request, so it can ask for any label. GitHub's own advice is that
+self-hosted runners should almost never be used with public
+repositories. The fallback is therefore protected by what follows, and
+each is a safeguard, not a proof:
+
+1. **No runner exists except while a release is being served.** The
+   script registers one for a job that is already waiting and refuses if
+   any other is registered. A registration runs one job and is gone.
+2. **The label is the run's own.** No workflow on `main` names it.
+3. **A fork's pull request runs nothing until the owner approves it.**
+   The repository requires approval for *all external contributors*
+   (set on 2026-12-28), and the script refuses to register a runner if
+   that setting is anything else.
+4. **The run must be the release workflow**, started by a dispatch or a
+   tag push, by the owner, from this repository. The script reads that
+   from GitHub before it registers anything.
+
+What remains open, deliberately recorded:
+
+- **Workflow code the owner approves or pushes.** A fork's run that the
+  owner approved, or a branch pushed to this repository, can ask for
+  `self-hosted` labels. If such a job were waiting with the release's
+  exact label while that release was being served, it could take the
+  machine meant for the release job. The label contains a run id that
+  does not exist until the release run starts, so this takes somebody
+  watching for it with code the owner has already let run.
+- **What such a job would find**: a virtual machine with no host
+  folder, no host credential, and a registration already spent on it.
+  It could use the machine's network and processor until the job
+  timeout, and the release job it displaced would stay queued.
+- **`pull_request_target` workflows** run without approval. The
+  repository has none, and must not gain one that names a self-hosted
+  runner; `ReleaseFallbackRunnerTest` requires that only
+  `app-image.yml` and `dist.yml` name one, each behind the release's
+  input.
+- **The Mac itself.** The virtual machine is the boundary between a job
+  and the owner's account. Nothing here defends against a flaw in the
+  hypervisor.
+
+**Demonstrating the fork safeguard** needs a second GitHub account,
+which no agent has: fork the repository, change `runs-on` in a workflow
+to `[self-hosted, macOS, ARM64]`, and open a pull request. The run must
+show *awaiting approval* with no job created
+(`gh api repos/OWNER/REPO/actions/runs/RUN/jobs --jq .total_count` is
+`0`). Record the run on the issue, and close the pull request without
+approving it.
 
 ## Working with AI coding agents
 

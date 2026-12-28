@@ -7,6 +7,15 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**For those who check what they downloaded: each application image says
+where it was built (#774).** The `build-info.txt` beside every
+self-contained download has two more lines. `runner:` names the kind of
+machine that built it, and `jdk archive sha256:` gives the checksum of
+the Java archive that machine verified before using it, or says that
+none was verified. The macOS Apple silicon download can now be built on
+a machine the project brings itself when GitHub's are not available; a
+release says so on that line when it was.
+
 ## [7.4.0] - 2026-12-27
 
 **Objects inside an observation (#766).** One photograph often holds

@@ -232,6 +232,16 @@ shape:
   scripts or the runtime jlink trimmed, and the commit moves when
   either does (#195). It is asserted when the release set is staged,
   so the field cannot quietly stop being written.
+- **Each image says where it was built** (#774), in two more
+  `build-info.txt` lines. `runner:` is `github-hosted`, or
+  `self-hosted-fallback` for a macOS Apple silicon image built on the
+  release-fallback runner; an image built anywhere else says `local`
+  and is refused when the set is staged. `jdk archive sha256:` is the
+  SHA-256 of the JDK archive the runner verified before unpacking it,
+  or `not verified` on a GitHub-hosted runner, where
+  `actions/setup-java` installs the JDK and compares no checksum. A
+  fallback-built image must carry the digest pinned in
+  `scripts/jdk-pins.env`, or the release stops.
 - **Runtime licensing travels**: OpenJDK/Temurin is GPLv2 with the
   Classpath Exception; the jlink runtime's complete generated
   `legal/` notice tree ships inside every image (asserted), and the

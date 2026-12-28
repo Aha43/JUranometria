@@ -116,12 +116,24 @@ esac
 commit="${GITHUB_SHA:-$(git -C "$root" rev-parse HEAD 2>/dev/null \
     || echo unknown)}"
 
+# Where it was built, and whether the JDK archive was held to a
+# recorded digest (issue #774). The workflows name the runner; a
+# build outside them is "local", which scripts/release-artifacts.sh
+# refuses to stage. Only the release-fallback runner verifies its JDK
+# archive (scripts/provision-temurin.sh); actions/setup-java on a
+# GitHub-hosted runner compares none, and the line says so rather
+# than leaving the reader to assume.
+runner="${JURANOMETRIA_RUNNER_TYPE:-local}"
+jdk_sha="${JURANOMETRIA_JDK_ARCHIVE_SHA256:-not verified}"
+
 # Record the pinned runtime and inputs beside the image.
 {
     echo "JUranometria $version (app-image; jpackage version label $appversion)"
     echo "source: $commit"
     echo "built: from checked source, modules: $modules"
     echo "packager: $(jpackage --version) ($(uname -s) $(uname -m))"
+    echo "runner: $runner"
+    echo "jdk archive sha256: $jdk_sha"
     echo "runtime release:"
     sed -e 's/^/  /' "$release"
 } > "$dest/build-info.txt"

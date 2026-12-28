@@ -16,6 +16,17 @@ on:
   # by exactly the jobs that gate every pull request - one packaging
   # path, never a second one that could drift from it.
   workflow_call:
+    inputs:
+      # The release-fallback runner for the macOS arm64 cell (issue
+      # #774). Empty - what every pull request and every ordinary
+      # release passes - builds that cell on GitHub's hosted macos-15
+      # like the other three. Only release.yml passes a label, and
+      # only when its run was explicitly started that way.
+      macos_arm64_fallback_label:
+        description: 'Label of a release-fallback runner for macOS arm64 (empty: GitHub-hosted)'
+        required: false
+        type: string
+        default: ''
 
 env:
   # setup-java takes the SemVer spec; Adoptium resolves it to the
@@ -61,7 +72,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          # GitHub-hosted unless the release named a fallback label
+          # (#774); then the one self-hosted runner carrying it.
+          - os: ${{ inputs.macos_arm64_fallback_label && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', inputs.macos_arm64_fallback_label)) || 'macos-15' }}
             cell: macos-arm64
           - os: macos-15-intel
             cell: macos-x64
@@ -72,10 +85,31 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      # Written into build-info.txt by scripts/build-app-image.sh and
+      # required of every staged image by scripts/release-artifacts.sh
+      # (#774). Read from the runner itself, not from what the
+      # workflow asked for: it is the machine that says what it is.
+      - name: Record which kind of runner this is
+        shell: bash
+        run: |
+          if [ "${{ runner.environment }}" = self-hosted ]; then
+            echo "JURANOMETRIA_RUNNER_TYPE=self-hosted-fallback" >> "$GITHUB_ENV"
+          else
+            echo "JURANOMETRIA_RUNNER_TYPE=github-hosted" >> "$GITHUB_ENV"
+          fi
       - uses: actions/setup-java@v5
+        if: runner.environment != 'self-hosted'
         with:
           distribution: temurin
           java-version: ${{ env.TEMURIN_SETUP }}
+      # The fallback runner is a machine the project brings itself, so
+      # its JDK is held to recorded bytes: the pinned Temurin archive,
+      # refused unless its SHA-256 is the one scripts/jdk-pins.env
+      # records. The digest goes into build-info.txt and the summary.
+      - name: Install the checksum-verified Temurin (fallback runner)
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: scripts/provision-temurin.sh "$RUNNER_TEMP/temurin"
       - uses: actions/download-artifact@v7
         with:
           name: app-jar
@@ -208,6 +242,7 @@ jobs:
           fi
           {
             echo "### ${{ matrix.cell }}"
+            echo "runner: $JURANOMETRIA_RUNNER_TYPE (${{ runner.environment }}, ${{ runner.name }})"
             echo '```'
             cat build/app-image/build-info.txt
             echo "unpacked: $(du -sh "$image" | cut -f1)"
