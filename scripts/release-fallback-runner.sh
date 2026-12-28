@@ -348,7 +348,7 @@ strangers() {
 # exists for. Anything else is reported as what it is.
 picked_up() {
     mine=$(gh api "repos/$repo/actions/runs/$run_id/jobs?per_page=100" --jq \
-        ".jobs[] | select(.runner_name == \"$1\") | \"\(.id)\t\(.name)\t\(.conclusion)\"" 2>/dev/null)
+        ".jobs[] | select(.runner_name == \"$1\") | \"\(.id)\t\(.name)\t\(.conclusion)\t\(.labels | index(\"$label\") != null)\"" 2>/dev/null)
     count=$(printf '%s' "$mine" | grep -c . || true)
     if [ "$count" != 1 ]; then
         say "ALERT: runner $1 ran $count job(s) of run $run_id, not exactly one"
@@ -356,8 +356,15 @@ picked_up() {
         return 1
     fi
     name=$(printf '%s' "$mine" | cut -f2)
+    # The intended job is one that asked for this run's label by
+    # name - not one that merely asked for a label the runner has.
+    if [ "$(printf '%s' "$mine" | cut -f4)" != true ]; then
+        say "ALERT: runner $1 ran '$name', which did not ask for $label"
+        echo "ALERT: $1 ran '$name', which did not ask for $label" >> "$record/record.txt"
+        return 1
+    fi
     case "$name" in
-        *"image ("*self-hosted*|*"verify ("*self-hosted*|*"image ("*macos*|*"verify ("*macos*) ;;
+        *"image ("*|*"verify ("*) ;;
         *)
             say "ALERT: runner $1 ran '$name', which is not a fallback job"
             echo "ALERT: $1 ran '$name'" >> "$record/record.txt"

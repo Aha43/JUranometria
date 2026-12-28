@@ -69,12 +69,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          # GitHub-hosted unless the release named a fallback label
-          # (#774); then the one self-hosted runner carrying it.
-          - ${{ inputs.macos_arm64_fallback_label && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', inputs.macos_arm64_fallback_label)) || 'macos-latest' }}
-          - ubuntu-latest
-          - windows-latest
+        # An include list, not a plain `os:` list (#774). In a plain
+        # list GitHub spreads an array-valued entry into one job per
+        # element: the first fallback rehearsal (run 52407685202)
+        # got four macOS verifications, three of them asking for
+        # nothing more than `self-hosted`, `macOS` or `ARM64`. An
+        # include entry keeps the whole array as one job's labels.
+        include:
+          # GitHub-hosted unless the release named a fallback label;
+          # then the one self-hosted runner carrying it.
+          - os: ${{ inputs.macos_arm64_fallback_label && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', inputs.macos_arm64_fallback_label)) || 'macos-latest' }}
+          - os: ubuntu-latest
+          - os: windows-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

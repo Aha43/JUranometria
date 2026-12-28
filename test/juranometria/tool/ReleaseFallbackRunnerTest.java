@@ -207,9 +207,21 @@ class ReleaseFallbackRunnerTest {
                 "the macOS arm64 cell is hosted macos-15 without a label");
         String dist = read("dist.yml");
         assertTrue(job(dist, "verify").contains(
-                "- " + guard + "macos-latest' }}"),
+                "        include:\n"),
+                "the verification matrix is an include list");
+        assertTrue(job(dist, "verify").contains(
+                "          - os: " + guard + "macos-latest' }}\n"
+                        + "          - os: ubuntu-latest\n"
+                        + "          - os: windows-latest\n"),
                 "the macOS verification is hosted macos-latest without"
-                        + " a label");
+                        + " a label, and the label array is ONE include"
+                        + " entry: in a plain os list GitHub spreads an"
+                        + " array into one job per label (run"
+                        + " 52407685202)");
+        for (String name : new String[] {"app-image.yml", "dist.yml"}) {
+            assertFalse(read(name).contains("- ${{ inputs." + INPUT),
+                    name + " never puts the label array in a plain list");
+        }
 
         for (String name : new String[] {"app-image.yml", "dist.yml"}) {
             String workflow = read(name);
