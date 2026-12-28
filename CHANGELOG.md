@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [7.4.0] - 2026-12-27
+
 **Objects inside an observation (#766).** One photograph often holds
 several things worth finding again. A bookmark that keeps an observation
 time and a place can now hold them: choose it on the Bookmarks tab and
