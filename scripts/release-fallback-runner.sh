@@ -40,7 +40,12 @@
 #     from this repository, and is not finished;
 #   - the repository requires approval for ALL external contributors
 #     before a fork's pull request may run anything;
-#   - no other self-hosted runner is registered on the repository.
+#   - no other self-hosted runner is registered on the repository;
+#   - no other run has a job waiting for this run's label.
+#
+# After each runner exits it asks GitHub which job that runner ran,
+# and fails unless it was exactly one job, of this run, and one of the
+# two macOS arm64 jobs the fallback exists for.
 #
 # What it does not and cannot prevent is recorded in
 # docs/development.md ("The macOS arm64 fallback runner").
@@ -292,8 +297,46 @@ unfinished() {
     gh api "repos/$repo/actions/runs/$run_id" --jq '.status' 2>/dev/null
 }
 
+# Any OTHER run with a job waiting for this run's label is somebody
+# trying to take the machine: only this run's own jobs may wait for it.
+strangers() {
+    for state in queued in_progress waiting pending requested action_required; do
+        gh api "repos/$repo/actions/runs?status=$state&per_page=100" \
+            --jq ".workflow_runs[] | select(.id != $run_id) | .id" 2>/dev/null
+    done | sort -u | while read -r other; do
+        gh api "repos/$repo/actions/runs/$other/jobs?per_page=100" --jq \
+            ".jobs[] | select(.status != \"completed\") | select(.labels | index(\"$label\")) | \"run $other: \(.name)\"" 2>/dev/null
+    done
+}
+
+# Which job did the single-job runner named $1 actually run? It must
+# be exactly one job, of THIS run, and one of the two the fallback
+# exists for. Anything else is reported as what it is.
+picked_up() {
+    mine=$(gh api "repos/$repo/actions/runs/$run_id/jobs?per_page=100" --jq \
+        ".jobs[] | select(.runner_name == \"$1\") | \"\(.id)\t\(.name)\t\(.conclusion)\"" 2>/dev/null)
+    count=$(printf '%s' "$mine" | grep -c . || true)
+    if [ "$count" != 1 ]; then
+        say "ALERT: runner $1 ran $count job(s) of run $run_id, not exactly one"
+        echo "ALERT: $1 ran $count job(s) of run $run_id" >> "$record/record.txt"
+        return 1
+    fi
+    name=$(printf '%s' "$mine" | cut -f2)
+    case "$name" in
+        *"image ("*self-hosted*|*"verify ("*self-hosted*|*"image ("*macos*|*"verify ("*macos*) ;;
+        *)
+            say "ALERT: runner $1 ran '$name', which is not a fallback job"
+            echo "ALERT: $1 ran '$name'" >> "$record/record.txt"
+            return 1
+            ;;
+    esac
+    say "runner $1 ran: $name ($(printf '%s' "$mine" | cut -f3), job $(printf '%s' "$mine" | cut -f1))"
+    echo "picked up: $1 -> job $(printf '%s' "$mine" | cut -f1) '$name' $(printf '%s' "$mine" | cut -f3)" >> "$record/record.txt"
+}
+
 served=0
 idle=0
+misrouted=0
 while :; do
     [ "$(unfinished)" != completed ] || break
     next=$(waiting | head -1)
@@ -306,6 +349,12 @@ while :; do
         continue
     fi
     idle=0
+    others=$(strangers)
+    if [ -n "$others" ]; then
+        say "another run is waiting for $label:"; printf '%s\n' "$others"
+        printf 'REFUSED, another run waits for the label:\n%s\n' "$others" >> "$record/record.txt"
+        refuse "no runner is registered while another run asks for this run's label"
+    fi
     served=$((served + 1))
     say "job waiting: $next"
     start_guest "jur-fallback-$run_id-$served" || exit 4
@@ -341,7 +390,9 @@ while :; do
     done
     wait "$runner_pid" 2>/dev/null
     say "runner in $vm exited ($?)"
+    ran=$vm
     cleanup
+    picked_up "$ran" || misrouted=$((misrouted + 1))
 done
 
 say "served $served fallback job(s) for run $run_id; the run is $(unfinished)"
@@ -349,4 +400,5 @@ left=$(gh api "repos/$repo/actions/runners" --jq .total_count 2>/dev/null || ech
 say "self-hosted runners still registered: $left"
 echo "finished: $(date -u +%FT%TZ), served $served, runners left $left" >> "$record/record.txt"
 [ "$left" = 0 ] || exit 4
+[ "$misrouted" = 0 ] || { say "$misrouted runner(s) did not run the intended job"; exit 4; }
 exit 0

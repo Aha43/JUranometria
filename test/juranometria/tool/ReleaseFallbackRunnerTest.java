@@ -312,14 +312,18 @@ class ReleaseFallbackRunnerTest {
                 .matcher(pins).find(), "the archive is pinned by SHA-256");
     }
 
+    /**
+     * One test for both kinds of machine, deliberately: the display
+     * run on CI accepts no aborted test, so a platform this cannot
+     * test the refusal on is asserted to have no pin instead of being
+     * assumed away.
+     */
     @Test
     void anArchiveThatIsNotThePinnedBytesIsRefusedBeforeItIsUnpacked()
             throws Exception {
         posixShell();
-        Assumptions.assumeTrue(
-                System.getProperty("os.name").startsWith("Mac")
-                        && System.getProperty("os.arch").equals("aarch64"),
-                "the fallback, and its pin, are for macOS arm64");
+        boolean pinned = System.getProperty("os.name").startsWith("Mac")
+                && System.getProperty("os.arch").equals("aarch64");
         Path work = Files.createTempDirectory("provision-temurin");
         try {
             Path impostor = work.resolve("impostor.tar.gz");
@@ -336,14 +340,22 @@ class ReleaseFallbackRunnerTest {
             String output = new String(
                     process.getInputStream().readAllBytes(),
                     StandardCharsets.UTF_8);
-            assertEquals(3, process.waitFor(), output);
-            assertTrue(output.contains("refused"), output);
+            int status = process.waitFor();
+            if (pinned) {
+                assertEquals(3, status, output);
+                assertTrue(output.contains("refused"), output);
+                try (Stream<Path> left = Files.list(dest)) {
+                    assertEquals(0, left.count(),
+                            "the refused bytes were not kept");
+                }
+            } else {
+                // The fallback, and its pin, are for macOS arm64:
+                // anywhere else the script installs nothing at all.
+                assertEquals(2, status, output);
+                assertTrue(output.contains("no pinned archive"), output);
+            }
             assertFalse(Files.exists(dest.resolve("jdk")),
                     "nothing was unpacked");
-            try (Stream<Path> left = Files.list(dest)) {
-                assertEquals(0, left.count(),
-                        "and the refused bytes were not kept");
-            }
         } finally {
             try (Stream<Path> walk = Files.walk(work)) {
                 for (Path path : walk.sorted(
@@ -352,18 +364,6 @@ class ReleaseFallbackRunnerTest {
                 }
             }
         }
-    }
-
-    @Test
-    void thereIsNoPinForAnyOtherPlatform() throws Exception {
-        posixShell();
-        Assumptions.assumeFalse(
-                System.getProperty("os.name").startsWith("Mac")
-                        && System.getProperty("os.arch").equals("aarch64"),
-                "on macOS arm64 the script has a pin");
-        Run other = run("/bin/sh", PROVISION,
-                Files.createTempDirectory("no-pin").toString());
-        assertEquals(2, other.status(), other.output());
     }
 
     private static int count(String text, String needle) {
