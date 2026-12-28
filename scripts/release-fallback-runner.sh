@@ -15,7 +15,8 @@
 #   1. clones a FRESH virtual machine from the pinned guest image -
 #      no host folder is shared with it, the clipboard and audio are
 #      not shared, and its network cannot reach the host or the local
-#      network (Softnet);
+#      network (Softnet with every private range blocked, checked from
+#      inside each guest before it is given anything);
 #   2. asks GitHub for a single-job (just-in-time) runner
 #      registration carrying the run's label, and hands only that to
 #      the guest - the host's own GitHub credential never enters it;
@@ -70,6 +71,7 @@ root=$(dirname "$here")
 . "$here/jdk-pins.env"
 
 net=${FALLBACK_NET:-softnet}
+private_ranges=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,100.64.0.0/10
 job_minutes=${FALLBACK_JOB_MINUTES:-45}
 mode=${1:-}
 [ -n "$mode" ] || {
@@ -172,8 +174,15 @@ start_guest() {
     vm=$1
     say "cloning $FALLBACK_VM_IMAGE as $vm"
     tart clone "$FALLBACK_VM_IMAGE" "$vm" || return 1
+    # Softnet alone is not enough: measured on 2026-12-28, a guest
+    # under plain --net-softnet could not reach the host's own LAN
+    # address or the router, but did reach the host's services
+    # through the virtual machine bridge's gateway address. So every
+    # private and link-local range is blocked outright, which takes
+    # the bridge gateway - and with it the guest's name server - out
+    # of reach; the guest is given public name servers instead.
     netflag=""
-    [ "$net" = softnet ] && netflag="--net-softnet"
+    [ "$net" = softnet ] && netflag="--net-softnet-block=$private_ranges"
     # No --dir: no host folder exists in the guest.
     # shellcheck disable=SC2086
     tart run --no-graphics --no-clipboard --no-audio $netflag "$vm" \
@@ -188,6 +197,31 @@ start_guest() {
         kill -0 "$tart_pid" 2>/dev/null || { say "the virtual machine stopped"; return 1; }
         sleep 5
     done
+    if [ "$net" = softnet ]; then
+        tart exec -i "$vm" bash -s <<'GUEST' >/dev/null 2>&1
+sudo networksetup -listallnetworkservices | tail -n +2 | while IFS= read -r svc; do
+    sudo networksetup -setdnsservers "${svc#\*}" 1.1.1.1 9.9.9.9
+done
+GUEST
+        sleep 3
+        # Shown, not assumed, for every guest: the host's side of the
+        # bridge does not answer, and GitHub does.
+        probe=$(tart exec -i "$vm" bash -s <<'GUEST' 2>/dev/null
+gw=$(/sbin/route -n get default | awk '/gateway/{print $2}')
+host=closed
+for port in 53 22 445 5000 7000; do
+    nc -z -G 3 "$gw" "$port" >/dev/null 2>&1 && host="open:$port"
+done
+out=$(curl -fsS -m 15 -o /dev/null -w '%{http_code}' https://github.com/ 2>/dev/null || echo none)
+echo "gateway $gw host-side $host github $out"
+GUEST
+)
+        echo "isolation: $probe" >> "$record/$vm.txt"
+        case "$probe" in
+            *"host-side closed github 200") say "guest network: host and local network out of reach, GitHub reachable" ;;
+            *) say "the guest's network is not isolated as required: $probe"; return 1 ;;
+        esac
+    fi
     # The jobs launch the application's windows: no desktop session,
     # no point going further.
     tart exec "$vm" pgrep -x Dock >/dev/null 2>&1 || {

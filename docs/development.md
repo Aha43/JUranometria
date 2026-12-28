@@ -643,8 +643,18 @@ desktop session, and deletes the machine when the job ends. One job, one
 machine, one registration.
 
 **What the guest holds.** No host folder is shared with it, nor the
-clipboard; under Softnet, the default, it cannot reach the host or the
-local network. The only credential that enters it is the single-job
+clipboard. Its network is Softnet with every private and link-local
+address range blocked, and the script checks from inside each guest,
+before giving it anything, that the host's side of the virtual machine
+bridge does not answer and that GitHub does. The blocking is there
+because it was measured (2026-12-28): under Softnet alone a guest could
+not reach the Mac's own address on the local network or the router, but
+it did reach services the Mac offers on every interface, through the
+bridge's gateway address. Blocking that address takes the guest's name
+server with it, so the guest is given public name servers. Softnet runs
+as root through a set-user-ID bit the owner sets once by hand; the
+script prints the command and refuses to serve a run without it, unless
+`FALLBACK_NET=nat` is given, which it records. The only credential that enters it is the single-job
 registration, which GitHub spends on that one job. The job itself holds
 read access to a public repository and nothing else: the publishing job,
 the only one with write access, stays on a GitHub-hosted runner, as do
