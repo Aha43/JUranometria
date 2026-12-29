@@ -36,6 +36,19 @@ on:
         description: 'Version tag to rehearse (default: v + VERSION)'
         required: false
         type: string
+      # Issue #774. GitHub's hosted macOS arm64 runners are the
+      # default and stay the default. "fallback" is an explicit
+      # choice for one rehearsal: the two macOS arm64 jobs then wait
+      # for single-job runners carrying this run's own label, which
+      # scripts/release-fallback-runner.sh starts in throwaway VMs.
+      macos_arm64_runner:
+        description: 'Where the macOS arm64 jobs run'
+        required: false
+        type: choice
+        default: hosted
+        options:
+          - hosted
+          - fallback
 
 # Least privilege: read for everything, and write only in the one
 # job that can publish - which itself runs only on a tag push.
@@ -57,6 +70,7 @@ jobs:
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
       version: ${{ steps.resolve.outputs.version }}
+      macos_arm64_fallback_label: ${{ steps.runner.outputs.label }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,6 +88,34 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           echo "releasing $tag"
+      # Hosted unless this run was explicitly started otherwise
+      # (#774). A rehearsal says so with its input; a tag push has no
+      # inputs, so a publishing run says so with a repository variable
+      # that must name the tag being released. The rule, and the
+      # label, are scripts/release-runner-choice.sh.
+      - name: Resolve where the macOS arm64 jobs run
+        id: runner
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+          REQUESTED: ${{ github.event.inputs.macos_arm64_runner }}
+          FALLBACK_FOR_TAG: ${{ vars.RELEASE_MACOS_ARM64_FALLBACK }}
+        run: |
+          label="$(scripts/release-runner-choice.sh \
+            "${{ github.event_name }}" "$TAG" "${{ github.run_id }}" \
+            "$REQUESTED" "$FALLBACK_FOR_TAG")"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          {
+            if [ -n "$label" ]; then
+              echo "### macOS arm64 runner: fallback"
+              echo
+              echo "The two macOS arm64 jobs wait for single-job runners"
+              echo "labelled \`$label\`. Start them with"
+              echo "\`scripts/release-fallback-runner.sh ${{ github.run_id }}\`."
+            else
+              echo "### macOS arm64 runner: GitHub-hosted"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "macOS arm64 fallback label: ${label:-none (GitHub-hosted)}"
       # Provenance, before anything is built. Rehearsals skip it:
       # they cannot publish, so an unmerged branch is exactly what
       # one is for.
@@ -108,12 +150,16 @@ jobs:
   images:
     needs: agreement
     uses: ./.github/workflows/app-image.yml
+    with:
+      macos_arm64_fallback_label: ${{ needs.agreement.outputs.macos_arm64_fallback_label }}
     permissions:
       contents: read
 
   portable:
     needs: agreement
     uses: ./.github/workflows/dist.yml
+    with:
+      macos_arm64_fallback_label: ${{ needs.agreement.outputs.macos_arm64_fallback_label }}
     permissions:
       contents: read
 
