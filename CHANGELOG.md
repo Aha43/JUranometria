@@ -34,6 +34,8 @@ instant, and open Solar System tables are not recomputed by the clock.
 
 Both switches are off each time the atlas starts.
 
+## [7.4.0] - 2026-12-27
+
 **Objects inside an observation (#766).** One photograph often holds
 several things worth finding again. A bookmark that keeps an observation
 time and a place can now hold them: choose it on the Bookmarks tab and
@@ -64,6 +66,15 @@ without objects is written
 exactly as before. To go back, restore an export made before the first
 object: *Library ▸ Export Bookmarks…* first, *Restore from File…*
 later.
+
+**For those who check what they downloaded: each application image says
+where it was built (#774).** The `build-info.txt` beside every
+self-contained download has two more lines. `runner:` names the kind of
+machine that built it, and `jdk archive sha256:` gives the checksum of
+the Java archive that machine verified before using it, or says that
+none was verified. The macOS Apple silicon download can now be built on
+a machine the project brings itself when GitHub's are not available; a
+release says so on that line when it was.
 
 ## [7.3.0] - 2026-12-24
 
