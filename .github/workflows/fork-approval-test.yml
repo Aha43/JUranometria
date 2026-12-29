@@ -1,0 +1,9 @@
+name: fork-approval-test
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  ask-for-the-runner:
+    runs-on: [self-hosted, macOS, ARM64]
+    steps:
+      - run: echo "this must never run"
