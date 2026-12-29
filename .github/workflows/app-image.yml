@@ -72,9 +72,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # GitHub-hosted unless the release named a fallback label
-          # (#774); then the one self-hosted runner carrying it.
-          - os: ${{ inputs.macos_arm64_fallback_label && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', inputs.macos_arm64_fallback_label)) || 'macos-15' }}
+          # GitHub-hosted unless a fallback label applies; then the
+          # one self-hosted runner carrying it. Two things can name
+          # one: the release workflow, through the input above (#774),
+          # and the owner, for ONE pull request head, by setting the
+          # repository variable PR_MACOS_ARM64_FALLBACK to that head's
+          # full commit id (#778) - the label is then this run's own,
+          # pr-fallback-<run id>. An unset variable is the empty
+          # string, which no head commit equals, so the default stays
+          # hosted; so does a value left over from an earlier head.
+          - os: ${{ (inputs.macos_arm64_fallback_label || (github.event_name == 'pull_request' && vars.PR_MACOS_ARM64_FALLBACK == github.event.pull_request.head.sha && format('pr-fallback-{0}', github.run_id))) && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', (inputs.macos_arm64_fallback_label || (github.event_name == 'pull_request' && vars.PR_MACOS_ARM64_FALLBACK == github.event.pull_request.head.sha && format('pr-fallback-{0}', github.run_id))))) || 'macos-15' }}
             cell: macos-arm64
           - os: macos-15-intel
             cell: macos-x64
