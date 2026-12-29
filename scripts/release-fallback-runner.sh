@@ -160,9 +160,11 @@ cleanup() {
     fi
     if [ -n "$runner_id" ] && [ -n "$repo" ]; then
         # GitHub removes a just-in-time runner itself once it has run
-        # its job; this is for the one that never did.
+        # its job, but not at once: asked straight afterwards it may
+        # still hold the record, and one that never ran stays for a
+        # day. Either way it is removed here, and said plainly.
         if gh api -X DELETE "repos/$repo/actions/runners/$runner_id" >/dev/null 2>&1; then
-            say "removed unused runner registration $runner_id"
+            say "removed runner registration $runner_id"
         fi
         runner_id=""
     fi
