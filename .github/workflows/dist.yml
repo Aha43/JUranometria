@@ -76,9 +76,12 @@ jobs:
         # nothing more than `self-hosted`, `macOS` or `ARM64`. An
         # include entry keeps the whole array as one job's labels.
         include:
-          # GitHub-hosted unless the release named a fallback label;
-          # then the one self-hosted runner carrying it.
-          - os: ${{ inputs.macos_arm64_fallback_label && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', inputs.macos_arm64_fallback_label)) || 'macos-latest' }}
+          # GitHub-hosted unless a fallback label applies; then the
+          # one self-hosted runner carrying it. As in app-image.yml:
+          # the release workflow names one through the input (#774),
+          # and the owner names one pull request head through the
+          # repository variable PR_MACOS_ARM64_FALLBACK (#778).
+          - os: ${{ (inputs.macos_arm64_fallback_label || (github.event_name == 'pull_request' && vars.PR_MACOS_ARM64_FALLBACK == github.event.pull_request.head.sha && format('pr-fallback-{0}', github.run_id))) && fromJSON(format('["self-hosted","macOS","ARM64","{0}"]', (inputs.macos_arm64_fallback_label || (github.event_name == 'pull_request' && vars.PR_MACOS_ARM64_FALLBACK == github.event.pull_request.head.sha && format('pr-fallback-{0}', github.run_id))))) || 'macos-latest' }}
           - os: ubuntu-latest
           - os: windows-latest
     runs-on: ${{ matrix.os }}

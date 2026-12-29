@@ -5,6 +5,10 @@
 #   scripts/release-fallback-runner.sh check
 #   scripts/release-fallback-runner.sh selftest
 #   scripts/release-fallback-runner.sh <run-id>
+#   scripts/release-fallback-runner.sh pr <number>
+#
+# The last form serves the two macOS arm64 checks of ONE pull request
+# (issue #778); it is described after the release form below.
 #
 # GitHub's hosted macOS arm64 runners are the default for every run.
 # A release run that was explicitly started with the fallback
@@ -44,9 +48,31 @@
 #   - no other self-hosted runner is registered on the repository;
 #   - no other run has a job waiting for this run's label.
 #
+#   - no run from a fork is queued, running or waiting.
+#
 # After each runner exits it asks GitHub which job that runner ran,
-# and fails unless it was exactly one job, of this run, and one of the
-# two macOS arm64 jobs the fallback exists for.
+# and fails unless it was exactly one job, of this run, and the very
+# job that was waiting when the runner was registered.
+#
+# `pr <number>` (issue #778). A pull request's own runs of
+# app-image.yml and dist.yml send their macOS arm64 job to a label of
+# their own, pr-fallback-<run-id>, when the owner has set the
+# repository variable PR_MACOS_ARM64_FALLBACK to that pull request's
+# full head commit id. This form serves those two jobs, each from its
+# own fresh virtual machine, exactly as above - and it runs BRANCH
+# code, not merged code, so before registering anything it also
+# requires (scripts/pr-fallback-eligible.sh is the rule):
+#   - the script itself to run from a clean checkout of main;
+#   - the pull request to be open, from this repository, opened by
+#     the owner, at the head the variable names;
+#   - each run to be a pull_request run of app-image.yml or dist.yml
+#     for that head, started by the owner, belonging to that pull
+#     request;
+#   - the test, app-image and dist runs for that head to have
+#     recorded ONE trial merge, whose parents are the pull request's
+#     base now and that head.
+# Before each registration it checks again that the head and the
+# variable have not moved.
 #
 # What it does not and cannot prevent is recorded in
 # docs/development.md ("The macOS arm64 fallback runner").
@@ -75,7 +101,7 @@ private_ranges=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,100.64.0.0
 job_minutes=${FALLBACK_JOB_MINUTES:-45}
 mode=${1:-}
 [ -n "$mode" ] || {
-    echo "usage: $0 check | selftest | <run-id>" >&2; exit 2; }
+    echo "usage: $0 check | selftest | <run-id> | pr <number>" >&2; exit 2; }
 
 say() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 refuse() { say "REFUSED: $*" >&2; exit 3; }
@@ -288,81 +314,224 @@ GUEST
     say "selftest: the guest booted, has a desktop, verified the runner and the JDK, and opened a window"
     exit 0
     ;;
+pr)
+    pr=${2:-}
+    case "$pr" in ""|*[!0-9]*) echo "usage: $0 pr <number>" >&2; exit 2 ;; esac
+    kind=pr
+    ;;
 *[!0-9]*)
-    echo "usage: $0 check | selftest | <run-id>" >&2; exit 2
+    echo "usage: $0 check | selftest | <run-id> | pr <number>" >&2; exit 2
+    ;;
+*)
+    kind=release
     ;;
 esac
 
-run_id=$mode
-label="release-fallback-$run_id"
-record=${FALLBACK_RECORD_DIR:-"$root/build/fallback-runner/$run_id"}
+if [ "$kind" = release ]; then
+    runs=$mode
+    prefix=release-fallback
+    record=${FALLBACK_RECORD_DIR:-"$root/build/fallback-runner/$mode"}
+else
+    prefix=pr-fallback
+    record=${FALLBACK_RECORD_DIR:-"$root/build/fallback-runner/pr-$pr"}
+fi
 mkdir -p "$record"
 exec > >(tee -a "$record/log.txt") 2>&1
 
 preflight_host || refuse "this Mac is not ready (see above)"
 preflight_repo || refuse "the repository is not ready (see above)"
-
 owner=${repo%%/*}
-facts=$(gh api "repos/$repo/actions/runs/$run_id" --jq \
-    '[.path, .event, .actor.login, .triggering_actor.login, .head_repository.full_name, .status, .head_sha, (.run_attempt|tostring)] | @tsv' \
-    2>/dev/null) || refuse "no run $run_id in $repo"
-IFS=$'\t' read -r path event actor trigger head_repo status head_sha attempt <<<"$facts"
-say "run $run_id: $path, $event, by $actor/$trigger, from $head_repo, $status, $head_sha, attempt $attempt"
-[ "$path" = ".github/workflows/release.yml" ] || refuse "run $run_id is $path, not the release workflow"
-case "$event" in workflow_dispatch|push) ;; *) refuse "run $run_id was started by '$event'" ;; esac
-[ "$actor" = "$owner" ] && [ "$trigger" = "$owner" ] || refuse "run $run_id was not started by $owner"
-[ "$head_repo" = "$repo" ] || refuse "run $run_id is from $head_repo"
-[ "$status" != completed ] || refuse "run $run_id is already finished"
+
+label_of() { echo "$prefix-$1"; }
+
+# Runs from a fork that are queued, running or waiting. While a
+# runner is registered the owner approves no outside pull request,
+# and this is the part of that a script can hold itself to: it
+# registers nothing while a fork's run is doing anything at all.
+outsiders() {
+    for state in queued in_progress waiting pending requested; do
+        gh api "repos/$repo/actions/runs?status=$state&per_page=100" --jq \
+            ".workflow_runs[] | select(.head_repository.full_name != \"$repo\") | \"run \(.id) from \(.head_repository.full_name) is \(.status)\"" 2>/dev/null
+    done | sort -u
+}
 
 {
-    echo "run: $run_id attempt $attempt ($event) $head_sha"
-    echo "label: $label"
+    echo "kind: $kind"
     echo "network: $net"
     echo "tart: $(tart --version 2>/dev/null | head -1)"
     echo "guest image: $FALLBACK_VM_IMAGE"
     echo "runner: $FALLBACK_RUNNER_VERSION sha256 $FALLBACK_RUNNER_SHA256"
     echo "host: macOS $(sw_vers -productVersion) $(uname -m)"
+    echo "script: $(git -C "$root" rev-parse HEAD 2>/dev/null) $0"
 } > "$record/record.txt"
 
-# Jobs of this run that are waiting for this run's label.
+if [ "$kind" = release ]; then
+    run_id=$runs
+    facts=$(gh api "repos/$repo/actions/runs/$run_id" --jq \
+        '[.path, .event, .actor.login, .triggering_actor.login, .head_repository.full_name, .status, .head_sha, (.run_attempt|tostring)] | @tsv' \
+        2>/dev/null) || refuse "no run $run_id in $repo"
+    IFS=$'\t' read -r path event actor trigger head_repo status head_sha attempt <<<"$facts"
+    say "run $run_id: $path, $event, by $actor/$trigger, from $head_repo, $status, $head_sha, attempt $attempt"
+    [ "$path" = ".github/workflows/release.yml" ] || refuse "run $run_id is $path, not the release workflow"
+    case "$event" in workflow_dispatch|push) ;; *) refuse "run $run_id was started by '$event'" ;; esac
+    [ "$actor" = "$owner" ] && [ "$trigger" = "$owner" ] || refuse "run $run_id was not started by $owner"
+    [ "$head_repo" = "$repo" ] || refuse "run $run_id is from $head_repo"
+    [ "$status" != completed ] || refuse "run $run_id is already finished"
+    echo "run: $run_id attempt $attempt ($event) $head_sha" >> "$record/record.txt"
+else
+    # ------------------------------------------------ a pull request
+    # The script that decides who gets a machine must not be the pull
+    # request's own copy: it runs from a checkout of main, clean in
+    # what it executes. FALLBACK_TRUSTED_COMMIT names another commit
+    # the owner trusts, explicitly and on the record - the pull
+    # request that introduced this mode had to be served by itself.
+    git -C "$root" fetch -q origin main 2>/dev/null || true
+    here_commit=$(git -C "$root" rev-parse HEAD 2>/dev/null || echo unknown)
+    dirty=$(git -C "$root" status --porcelain -- scripts .github 2>/dev/null | wc -l | tr -d ' ')
+    [ "$dirty" = 0 ] || refuse "this checkout's scripts or workflows are modified; run from a clean checkout"
+    if git -C "$root" merge-base --is-ancestor "$here_commit" origin/main 2>/dev/null; then
+        say "trusted checkout: $here_commit is on main"
+        echo "trusted checkout: $here_commit, on main" >> "$record/record.txt"
+    elif [ -n "${FALLBACK_TRUSTED_COMMIT:-}" ] && [ "$FALLBACK_TRUSTED_COMMIT" = "$here_commit" ]; then
+        say "NOTE: running from $here_commit, not on main, trusted by FALLBACK_TRUSTED_COMMIT"
+        echo "trusted checkout: $here_commit, NOT on main, named by FALLBACK_TRUSTED_COMMIT" >> "$record/record.txt"
+    else
+        refuse "this checkout ($here_commit) is not on main; run the script from a checkout of main"
+    fi
+
+    pr_facts=$(gh api "repos/$repo/pulls/$pr" --jq \
+        '[.state, (.head.repo.full_name // "none"), .user.login, .head.sha, .base.sha, .base.ref, ((.head.repo.full_name // "none") != .base.repo.full_name | tostring)] | @tsv' \
+        2>/dev/null) || refuse "no pull request $pr in $repo"
+    IFS=$'\t' read -r pr_state pr_head_repo pr_author pr_head pr_base pr_base_ref pr_cross <<<"$pr_facts"
+    selector=$(gh api "repos/$repo/actions/variables/PR_MACOS_ARM64_FALLBACK" --jq .value 2>/dev/null || true)
+    say "pull request $pr: $pr_state, by $pr_author, head $pr_head in $pr_head_repo, base $pr_base_ref $pr_base"
+    say "selector PR_MACOS_ARM64_FALLBACK: ${selector:-not set}"
+    {
+        echo "pull request: $pr ($pr_state) by $pr_author, head $pr_head in $pr_head_repo, base $pr_base_ref $pr_base"
+        echo "selector: ${selector:-not set}"
+    } >> "$record/record.txt"
+
+    # The latest pull_request run of each workflow for that head.
+    run_of() {
+        gh api "repos/$repo/actions/workflows/$1.yml/runs?event=pull_request&head_sha=$pr_head&per_page=50" \
+            --jq '.workflow_runs | sort_by(.run_started_at) | last | if . == null then empty else .id end' 2>/dev/null
+    }
+    # The trial merge a run recorded (its classify job's artifact),
+    # once that job has finished.
+    trial_of() {
+        rm -rf "$record/trial-$1"
+        gh run download "$2" -R "$repo" -n qualified-merge -D "$record/trial-$1" >/dev/null 2>&1 || return 1
+        sed -n 's/^merge=//p' "$record/trial-$1/qualified-merge.txt"
+    }
+    tries=0
+    while :; do
+        r_test=$(run_of test); r_image=$(run_of app-image); r_dist=$(run_of dist)
+        t_test=""; t_image=""; t_dist=""
+        [ -n "$r_test" ] && t_test=$(trial_of test "$r_test" || true)
+        [ -n "$r_image" ] && t_image=$(trial_of app-image "$r_image" || true)
+        [ -n "$r_dist" ] && t_dist=$(trial_of dist "$r_dist" || true)
+        [ -n "$t_test" ] && [ -n "$t_image" ] && [ -n "$t_dist" ] && break
+        tries=$((tries + 1))
+        [ $tries -lt 40 ] || refuse "the runs for $pr_head have not all recorded a trial merge (test '$t_test', app-image '$t_image', dist '$t_dist')"
+        sleep 15
+    done
+    git -C "$root" cat-file -e "${t_test}^{commit}" 2>/dev/null \
+        || git -C "$root" fetch -q origin "$t_test" 2>/dev/null \
+        || git -C "$root" fetch -q origin "refs/pull/$pr/merge" 2>/dev/null || true
+    trial_parents=$(git -C "$root" rev-list --parents -n 1 "$t_test" 2>/dev/null | cut -d' ' -f2- || true)
+    say "runs: test $r_test, app-image $r_image, dist $r_dist"
+    say "trial merge: $t_test, parents ${trial_parents:-unknown}"
+    {
+        echo "runs: test $r_test, app-image $r_image, dist $r_dist"
+        echo "trial merge: test $t_test, app-image $t_image, dist $t_dist; parents ${trial_parents:-unknown}"
+    } >> "$record/record.txt"
+
+    runs=""
+    for run_id in $r_image $r_dist; do
+        facts=$(gh api "repos/$repo/actions/runs/$run_id" --jq \
+            '[.path, .event, .actor.login, .triggering_actor.login, .head_repository.full_name, .status, .head_sha, (.run_attempt|tostring), ([.pull_requests[].number|tostring]|join(" "))] | @tsv' \
+            2>/dev/null) || refuse "no run $run_id in $repo"
+        IFS=$'\t' read -r path event actor trigger head_repo status head_sha attempt run_prs <<<"$facts"
+        say "run $run_id: $path, $event, by $actor/$trigger, from $head_repo, $status, $head_sha, attempt $attempt, pull requests: ${run_prs:-none}"
+        # GitHub lists no pull request for a run whose head branch
+        # was pushed again; then the head commit itself is the tie.
+        [ -n "$run_prs" ] || run_prs=$(gh api "repos/$repo/commits/$head_sha/pulls" --jq '[.[].number|tostring]|join(" ")' 2>/dev/null || true)
+        verdict=$("$here/pr-fallback-eligible.sh" \
+            "repo=$repo" "owner=$owner" \
+            "pr.state=$pr_state" "pr.cross=$pr_cross" "pr.head_repo=$pr_head_repo" \
+            "pr.author=$pr_author" "pr.head=$pr_head" "pr.base=$pr_base" "pr.number=$pr" \
+            "selector=$selector" \
+            "run.path=$path" "run.event=$event" "run.head=$head_sha" "run.head_repo=$head_repo" \
+            "run.actor=$actor" "run.trigger=$trigger" "run.status=$status" "run.prs=$run_prs" \
+            "trial.test=$t_test" "trial.app-image=$t_image" "trial.dist=$t_dist" \
+            "trial.parents=$trial_parents" 2>&1) || {
+            printf '%s\n' "$verdict"
+            printf 'REFUSED for run %s:\n%s\n' "$run_id" "$verdict" >> "$record/record.txt"
+            if [ "$status" = completed ]; then
+                say "run $run_id is finished; nothing to serve there"
+                continue
+            fi
+            refuse "run $run_id of pull request $pr is not eligible for the fallback"
+        }
+        say "run $run_id: $verdict"
+        echo "eligible: run $run_id ($path) attempt $attempt, label $(label_of "$run_id")" >> "$record/record.txt"
+        runs="$runs $run_id"
+    done
+    [ -n "$runs" ] || refuse "no unfinished app-image or dist run of pull request $pr is eligible"
+fi
+
+# Jobs of these runs that are waiting for their run's own label:
+# "<run> <job id> <name>".
 waiting() {
-    gh api "repos/$repo/actions/runs/$run_id/jobs?per_page=100" --jq \
-        ".jobs[] | select(.status == \"queued\") | select(.labels | index(\"$label\")) | .name" 2>/dev/null
+    for run_id in $runs; do
+        label=$(label_of "$run_id")
+        gh api "repos/$repo/actions/runs/$run_id/jobs?per_page=100" --jq \
+            ".jobs[] | select(.status == \"queued\") | select(.labels | index(\"$label\")) | \"$run_id\t\(.id)\t\(.name)\"" 2>/dev/null
+    done
 }
 unfinished() {
-    gh api "repos/$repo/actions/runs/$run_id" --jq '.status' 2>/dev/null
+    for run_id in $runs; do
+        [ "$(gh api "repos/$repo/actions/runs/$run_id" --jq '.status' 2>/dev/null)" = completed ] || { echo yes; return; }
+    done
 }
 
-# Any OTHER run with a job waiting for this run's label is somebody
-# trying to take the machine: only this run's own jobs may wait for it.
+# Any OTHER run with a job waiting for the label $2 of run $1 is
+# somebody trying to take the machine: only that run's own jobs may
+# wait for it.
 strangers() {
     for state in queued in_progress waiting pending requested action_required; do
         gh api "repos/$repo/actions/runs?status=$state&per_page=100" \
-            --jq ".workflow_runs[] | select(.id != $run_id) | .id" 2>/dev/null
+            --jq ".workflow_runs[] | select(.id != $1) | .id" 2>/dev/null
     done | sort -u | while read -r other; do
         gh api "repos/$repo/actions/runs/$other/jobs?per_page=100" --jq \
-            ".jobs[] | select(.status != \"completed\") | select(.labels | index(\"$label\")) | \"run $other: \(.name)\"" 2>/dev/null
+            ".jobs[] | select(.status != \"completed\") | select(.labels | index(\"$2\")) | \"run $other: \(.name)\"" 2>/dev/null
     done
 }
 
 # Which job did the single-job runner named $1 actually run? It must
-# be exactly one job, of THIS run, and one of the two the fallback
-# exists for. Anything else is reported as what it is.
+# be exactly one job, of run $2, and the very job ($4) that was
+# waiting for the label $3 when the runner was registered.
 picked_up() {
-    mine=$(gh api "repos/$repo/actions/runs/$run_id/jobs?per_page=100" --jq \
-        ".jobs[] | select(.runner_name == \"$1\") | \"\(.id)\t\(.name)\t\(.conclusion)\t\(.labels | index(\"$label\") != null)\"" 2>/dev/null)
+    mine=$(gh api "repos/$repo/actions/runs/$2/jobs?per_page=100" --jq \
+        ".jobs[] | select(.runner_name == \"$1\") | \"\(.id)\t\(.name)\t\(.conclusion)\t\(.labels | index(\"$3\") != null)\"" 2>/dev/null)
     count=$(printf '%s' "$mine" | grep -c . || true)
     if [ "$count" != 1 ]; then
-        say "ALERT: runner $1 ran $count job(s) of run $run_id, not exactly one"
-        echo "ALERT: $1 ran $count job(s) of run $run_id" >> "$record/record.txt"
+        say "ALERT: runner $1 ran $count job(s) of run $2, not exactly one"
+        echo "ALERT: $1 ran $count job(s) of run $2" >> "$record/record.txt"
         return 1
     fi
+    ran_id=$(printf '%s' "$mine" | cut -f1)
     name=$(printf '%s' "$mine" | cut -f2)
     # The intended job is one that asked for this run's label by
     # name - not one that merely asked for a label the runner has.
     if [ "$(printf '%s' "$mine" | cut -f4)" != true ]; then
-        say "ALERT: runner $1 ran '$name', which did not ask for $label"
-        echo "ALERT: $1 ran '$name', which did not ask for $label" >> "$record/record.txt"
+        say "ALERT: runner $1 ran '$name', which did not ask for $3"
+        echo "ALERT: $1 ran '$name', which did not ask for $3" >> "$record/record.txt"
+        return 1
+    fi
+    if [ "$ran_id" != "$4" ]; then
+        say "ALERT: runner $1 ran job $ran_id '$name', not the job $4 it was registered for"
+        echo "ALERT: $1 ran job $ran_id, not $4" >> "$record/record.txt"
         return 1
     fi
     case "$name" in
@@ -373,33 +542,48 @@ picked_up() {
             return 1
             ;;
     esac
-    say "runner $1 ran: $name ($(printf '%s' "$mine" | cut -f3), job $(printf '%s' "$mine" | cut -f1))"
-    echo "picked up: $1 -> job $(printf '%s' "$mine" | cut -f1) '$name' $(printf '%s' "$mine" | cut -f3)" >> "$record/record.txt"
+    say "runner $1 ran: $name ($(printf '%s' "$mine" | cut -f3), job $ran_id of run $2)"
+    echo "picked up: $1 -> job $ran_id '$name' $(printf '%s' "$mine" | cut -f3), run $2" >> "$record/record.txt"
 }
 
 served=0
 idle=0
 misrouted=0
 while :; do
-    [ "$(unfinished)" != completed ] || break
+    [ -n "$(unfinished)" ] || break
     next=$(waiting | head -1)
     if [ -z "$next" ]; then
         idle=$((idle + 1))
-        # Forty minutes with nothing waiting for the label: the run
+        # Forty minutes with nothing waiting for a label: the run
         # did not choose the fallback, or its jobs are done.
         [ $idle -lt 80 ] || break
         sleep 30
         continue
     fi
     idle=0
-    others=$(strangers)
+    IFS=$'\t' read -r run_id job_id job_name <<<"$next"
+    label=$(label_of "$run_id")
+    others=$(strangers "$run_id" "$label")
     if [ -n "$others" ]; then
         say "another run is waiting for $label:"; printf '%s\n' "$others"
         printf 'REFUSED, another run waits for the label:\n%s\n' "$others" >> "$record/record.txt"
         refuse "no runner is registered while another run asks for this run's label"
     fi
+    outside=$(outsiders)
+    if [ -n "$outside" ]; then
+        say "a run from a fork is active:"; printf '%s\n' "$outside"
+        printf 'REFUSED, a fork run is active:\n%s\n' "$outside" >> "$record/record.txt"
+        refuse "no runner is registered while a run from a fork is queued, running or waiting"
+    fi
+    if [ "$kind" = pr ]; then
+        # The head may have moved since the checks above.
+        now_head=$(gh api "repos/$repo/pulls/$pr" --jq .head.sha 2>/dev/null || true)
+        now_sel=$(gh api "repos/$repo/actions/variables/PR_MACOS_ARM64_FALLBACK" --jq .value 2>/dev/null || true)
+        [ "$now_head" = "$pr_head" ] && [ "$now_sel" = "$pr_head" ] \
+            || refuse "pull request $pr's head or the selector changed (head $now_head, selector ${now_sel:-not set})"
+    fi
     served=$((served + 1))
-    say "job waiting: $next"
+    say "job waiting: $job_name (job $job_id of run $run_id)"
     start_guest "jur-fallback-$run_id-$served" || exit 4
     install_runner "$vm" || { say "the runner did not install"; exit 4; }
 
@@ -412,7 +596,7 @@ while :; do
     runner_id=${reply%%$'\t'*}
     jit=${reply#*$'\t'}
     say "single-job runner $vm registered (id $runner_id) for $label"
-    echo "served: $next -> $vm (runner id $runner_id) $(date -u +%FT%TZ)" >> "$record/record.txt"
+    echo "served: job $job_id '$job_name' of run $run_id -> $vm (runner id $runner_id) $(date -u +%FT%TZ)" >> "$record/record.txt"
 
     # Only the single-job registration enters the guest, on standard
     # input. The runner takes one job and exits.
@@ -435,10 +619,10 @@ while :; do
     say "runner in $vm exited ($?)"
     ran=$vm
     cleanup
-    picked_up "$ran" || misrouted=$((misrouted + 1))
+    picked_up "$ran" "$run_id" "$label" "$job_id" || misrouted=$((misrouted + 1))
 done
 
-say "served $served fallback job(s) for run $run_id; the run is $(unfinished)"
+say "served $served fallback job(s) for run(s)$( [ "$kind" = pr ] && echo " of pull request $pr:" ) $runs"
 left=$(gh api "repos/$repo/actions/runners" --jq .total_count 2>/dev/null || echo unknown)
 say "self-hosted runners still registered: $left"
 echo "finished: $(date -u +%FT%TZ), served $served, runners left $left" >> "$record/record.txt"

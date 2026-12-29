@@ -718,18 +718,92 @@ What remains open, deliberately recorded:
   repository has none, and must not gain one that names a self-hosted
   runner; `ReleaseFallbackRunnerTest` requires that only
   `app-image.yml` and `dist.yml` name one, each behind the release's
-  input.
+  input or the owner's selector for one pull request head.
 - **The Mac itself.** The virtual machine is the boundary between a job
   and the owner's account. Nothing here defends against a flaw in the
   hypervisor.
 
-**Demonstrating the fork safeguard** needs a second GitHub account,
-which no agent has: fork the repository, change `runs-on` in a workflow
-to `[self-hosted, macOS, ARM64]`, and open a pull request. The run must
-show *awaiting approval* with no job created
-(`gh api repos/OWNER/REPO/actions/runs/RUN/jobs --jq .total_count` is
-`0`). Record the run on the issue, and close the pull request without
-approving it.
+**The fork safeguard was demonstrated on 2026-12-29** (#774, pull
+request #776 from an outside account, whose added workflow asked for
+`[self-hosted, macOS, ARM64]`): GitHub created five runs, held each as
+`action_required`, and created no job for any of them; the pull request
+was closed unapproved. Two cases were not exercised: an outside author
+who already has a merged commit, and an idle runner waiting beside an
+unapproved run.
+
+#### A pull request's checks on the fallback
+
+The same shortage stops pull requests: the merge-identity rule needs the
+pull request's own `image (...)` and `verify (...)` jobs green, and
+those ask for a hosted macOS arm64 runner. The owner can send the two
+jobs of **one pull request head** to the fallback instead (issue #778).
+Hosted stays the default.
+
+- **Opting in.** Set the repository variable `PR_MACOS_ARM64_FALLBACK`
+  to the pull request's full head commit id. A `pull_request` run of
+  `app-image.yml` or `dist.yml` for exactly that commit then queues its
+  macOS arm64 job for a label of its own, `pr-fallback-<run id>`. Any
+  other value is hosted, so a value left from an earlier head does
+  nothing. Unset it when the pull request has landed.
+- **Before the push** is the ordinary way: the commit has its id once
+  it is made, so set the variable and then push, and the first runs
+  use the fallback.
+
+  ```sh
+  gh variable set PR_MACOS_ARM64_FALLBACK --body "$(git rev-parse HEAD)"
+  git push
+  scripts/release-fallback-runner.sh pr <number>   # from a checkout of main
+  ```
+
+- **After a hosted job was cancelled** is the second way, and how it
+  behaves is recorded on #778 as measured, not assumed.
+
+**Nothing changes for the merge-identity rule.** The jobs are still jobs
+of the pull request's own runs, they qualify the same trial merge, and
+`scripts/verify-merge-identity.sh` reads them as it reads any other.
+
+**Who is served.** Only a pull request from this repository, opened by
+the owner. `scripts/pr-fallback-eligible.sh` is the rule, and
+`ReleaseFallbackRunnerTest` runs it over every case. Before registering
+each single-job runner, `scripts/release-fallback-runner.sh pr <number>`
+establishes from GitHub and from git objects:
+
+1. the pull request: open, its head in this repository, opened by the
+   owner, at the head the variable names;
+2. the trial merge: the `test`, `app-image` and `dist` runs for that
+   head recorded one trial merge, and its parents are the pull
+   request's base now and that head;
+3. the workflow run: a `pull_request` run of `app-image.yml` or
+   `dist.yml` for that head, started by the owner, belonging to that
+   pull request, not finished;
+4. the queued job: a job of that run waiting for that run's label, with
+   no job of any other run waiting for it, and no run from a fork
+   queued, running or waiting.
+
+It checks again, before each registration, that the head and the
+variable have not moved, and after each runner exits that the runner ran
+the very job it was registered for. The script must itself run from a
+clean checkout of `main`: the copy that decides who gets a machine is
+never the pull request's own.
+
+**Outside approvals wait.** While a runner is registered the owner
+approves no outside pull request's workflows. GitHub has no setting that
+pauses approvals, so this is the owner's rule; the script's part of it is
+to register nothing while a fork's run is doing anything.
+
+**What this adds to "Who can reach it"**, and does not remove:
+
+- **Branch code runs on the owner's Mac.** A release builds `main`. A
+  pull request builds a branch, with that branch's own workflow files
+  and build scripts, before anybody has merged it. The virtual machine
+  is the boundary: one fresh guest per job, no host folder, no reusable
+  credential, the host and the local network out of reach.
+- **A commit id is not an author.** Anybody can open a pull request
+  whose head is a commit that already exists here, so the variable alone
+  proves nothing about who asks. The script serves a run only after
+  reading who opened the pull request and where its head lives.
+- **The variable is repository-wide.** Whoever may set repository
+  variables may opt a commit in. That is the owner alone.
 
 ## Working with AI coding agents
 
