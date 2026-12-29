@@ -755,8 +755,19 @@ Hosted stays the default.
   scripts/release-fallback-runner.sh pr <number>   # from a checkout of main
   ```
 
-- **After a hosted job was cancelled** is the second way, and how it
-  behaves is recorded on #778 as measured, not assumed.
+- **After a hosted job was cancelled** is the second way. Set the
+  variable to the head and rerun the failed jobs of the two runs
+  (`gh run rerun <run id> --failed`). Measured on 2026-12-29, on this
+  change's own pull request (#779): the rerun reads the variable as it
+  is then, so the jobs that had asked for `macos-15` and `macos-latest`
+  asked on their second attempt for `pr-fallback-<run id>`, and the run
+  id - so the label - is the same on every attempt. GitHub does not
+  document this. Both jobs were then served and passed, and the
+  cross-architecture comparison after them. If a rerun ever keeps
+  asking for a hosted runner, close and reopen the pull request: by
+  GitHub's documentation that starts fresh `pull_request` runs for the
+  same head, and the verifier takes the latest run. That route was not
+  needed and has not been exercised here.
 
 **Nothing changes for the merge-identity rule.** The jobs are still jobs
 of the pull request's own runs, they qualify the same trial merge, and
