@@ -194,13 +194,27 @@ class ReleaseFallbackRunnerTest {
                 "only the publishing job can write");
     }
 
+    /**
+     * The label a job asks for, when it asks for one: the release
+     * workflow's input (#774), or - on a pull request's own run, for
+     * the one head commit the owner named in the repository variable -
+     * that run's own {@code pr-fallback-<run id>} (#778). An unset
+     * variable is the empty string, which no head commit equals.
+     */
+    private static final String LABEL = "(inputs." + INPUT
+            + " || (github.event_name == 'pull_request'"
+            + " && vars.PR_MACOS_ARM64_FALLBACK"
+            + " == github.event.pull_request.head.sha"
+            + " && format('pr-fallback-{0}', github.run_id)))";
+
     @Test
     void onlyTheReleaseWorkflowCanSendAJobToTheFallback() throws IOException {
         // A self-hosted label appears in exactly two places, each
-        // guarded by the workflow_call input.
-        String guard = "${{ inputs." + INPUT + " && fromJSON(format("
-                + "'[\"self-hosted\",\"macOS\",\"ARM64\",\"{0}\"]', inputs."
-                + INPUT + ")) || '";
+        // guarded by the workflow_call input or by the owner's
+        // selector for one pull request head.
+        String guard = "${{ " + LABEL + " && fromJSON(format("
+                + "'[\"self-hosted\",\"macOS\",\"ARM64\",\"{0}\"]', "
+                + LABEL + ")) || '";
         String images = read("app-image.yml");
         assertTrue(job(images, "image").contains(
                 "- os: " + guard + "macos-15' }}\n            cell: macos-arm64"),
@@ -239,8 +253,19 @@ class ReleaseFallbackRunnerTest {
             // A pull request and a manual run of the packaging
             // workflow itself have no way to supply it.
             assertFalse(workflow.contains("github.event.inputs." + INPUT));
-            assertFalse(workflow.contains("vars."),
-                    name + " reads no repository variable");
+            // The one repository variable it reads is the pull
+            // request selector, and only compared with the head
+            // commit of the pull request whose run this is.
+            assertEquals(2, count(workflow, "vars."),
+                    name + " reads one repository variable, in the"
+                            + " one expression (stated twice there)");
+            assertEquals(2, count(workflow, "vars.PR_MACOS_ARM64_FALLBACK"
+                    + " == github.event.pull_request.head.sha"),
+                    name + " only compares the selector with this"
+                            + " pull request's head commit");
+            assertEquals(2, count(workflow,
+                    "format('pr-fallback-{0}', github.run_id)"),
+                    "and the label is the run's own");
         }
 
         // No other workflow mentions a self-hosted runner at all, and
@@ -376,6 +401,168 @@ class ReleaseFallbackRunnerTest {
                 }
             }
         }
+    }
+
+    private static final String ELIGIBLE = "scripts/pr-fallback-eligible.sh";
+
+    private static final String HEAD = "1".repeat(40);
+    private static final String BASE = "2".repeat(40);
+    private static final String TRIAL = "3".repeat(40);
+
+    /** Every fact of an eligible pull request run, keyed for change. */
+    private static java.util.Map<String, String> eligibleFacts() {
+        java.util.Map<String, String> facts = new java.util.LinkedHashMap<>();
+        facts.put("repo", "owner/atlas");
+        facts.put("owner", "owner");
+        facts.put("pr.state", "open");
+        facts.put("pr.cross", "false");
+        facts.put("pr.head_repo", "owner/atlas");
+        facts.put("pr.author", "owner");
+        facts.put("pr.head", HEAD);
+        facts.put("pr.base", BASE);
+        facts.put("pr.number", "778");
+        facts.put("selector", HEAD);
+        facts.put("run.path", ".github/workflows/app-image.yml");
+        facts.put("run.event", "pull_request");
+        facts.put("run.head", HEAD);
+        facts.put("run.head_repo", "owner/atlas");
+        facts.put("run.actor", "owner");
+        facts.put("run.trigger", "owner");
+        facts.put("run.status", "queued");
+        facts.put("run.prs", "778");
+        facts.put("trial.test", TRIAL);
+        facts.put("trial.app-image", TRIAL);
+        facts.put("trial.dist", TRIAL);
+        facts.put("trial.parents", BASE + " " + HEAD);
+        return facts;
+    }
+
+    private static Run eligible(java.util.Map<String, String> facts)
+            throws Exception {
+        java.util.List<String> command = new java.util.ArrayList<>();
+        command.add("/bin/sh");
+        command.add(ELIGIBLE);
+        facts.forEach((key, value) -> {
+            if (value != null) {
+                command.add(key + "=" + value);
+            }
+        });
+        return run(command.toArray(new String[0]));
+    }
+
+    /**
+     * Issue #778: a pull request's macOS arm64 check may be served by
+     * the fallback runner only for the owner's own pull request from
+     * this repository, at the head the owner named. The rule is the
+     * script the runner script asks before each registration.
+     */
+    @Test
+    void theOwnersOwnPullRequestAtTheNamedHeadIsEligible() throws Exception {
+        posixShell();
+        Run both = eligible(eligibleFacts());
+        assertEquals(0, both.status(), both.output());
+        assertEquals("eligible", both.output().strip());
+
+        java.util.Map<String, String> dist = eligibleFacts();
+        dist.put("run.path", ".github/workflows/dist.yml");
+        dist.put("run.status", "in_progress");
+        dist.put("run.prs", "12 778");
+        assertEquals(0, eligible(dist).status(), eligible(dist).output());
+    }
+
+    @Test
+    void anyOtherPullRequestRunOrTrialMergeIsRefusedWithItsReason()
+            throws Exception {
+        posixShell();
+        String other = "4".repeat(40);
+        String[][] refusals = {
+            {"pr.state", "closed", "not open"},
+            {"pr.cross", "true", "in a fork"},
+            {"pr.head_repo", "stranger/atlas", "not owner/atlas"},
+            {"pr.author", "stranger", "opened by stranger"},
+            {"pr.head", "1234abc", "not a full commit id"},
+            // The owner has not opted in, or opted another head in.
+            {"selector", "", "is not set"},
+            {"selector", other, "names " + other},
+            // A commit id is not an author: the same head in a run
+            // that is not this pull request's own.
+            {"run.prs", "9", "does not belong to pull request 778"},
+            {"run.prs", "", "does not belong to pull request 778"},
+            {"run.path", ".github/workflows/test.yml", "no fallback job"},
+            {"run.path", ".github/workflows/fork-approval-test.yml",
+                    "no fallback job"},
+            {"run.event", "pull_request_target", "not by the pull request"},
+            {"run.event", "workflow_dispatch", "not by the pull request"},
+            {"run.head", other, "not the pull request's head"},
+            {"run.head_repo", "stranger/atlas", "not owner/atlas"},
+            {"run.actor", "stranger", "actor is stranger"},
+            {"run.trigger", "stranger", "triggered by stranger"},
+            {"run.status", "completed", "already finished"},
+            // The three workflows must have qualified ONE trial merge,
+            // of this head into the base the pull request has now.
+            {"trial.dist", other, "did not qualify the same trial merge"},
+            {"trial.app-image", other, "did not qualify the same trial"},
+            {"trial.parents", other + " " + HEAD, "not the pull request's"},
+            {"trial.parents", HEAD + " " + BASE, "not the pull request's"},
+            {"trial.parents", BASE, "not the pull request's"},
+        };
+        for (String[] refusal : refusals) {
+            java.util.Map<String, String> facts = eligibleFacts();
+            facts.put(refusal[0], refusal[1]);
+            Run refused = eligible(facts);
+            assertEquals(3, refused.status(), refusal[0] + "=" + refusal[1]
+                    + " must be refused: " + refused.output());
+            assertTrue(refused.output().contains(refusal[2]),
+                    refusal[0] + "=" + refusal[1] + " says why: "
+                            + refused.output());
+            assertFalse(refused.output().contains("eligible\n")
+                    && refused.output().strip().endsWith("eligible"),
+                    refused.output());
+        }
+    }
+
+    @Test
+    void aMissingFactIsARefusalAndARepeatedOneAMistake() throws Exception {
+        posixShell();
+        for (String key : eligibleFacts().keySet()) {
+            if (key.equals("selector") || key.equals("run.prs")) {
+                continue; // refused above, as what they are
+            }
+            java.util.Map<String, String> facts = eligibleFacts();
+            facts.put(key, null);
+            Run missing = eligible(facts);
+            assertEquals(3, missing.status(), "without " + key + ": "
+                    + missing.output());
+            assertTrue(missing.output().contains(key + " is not known"),
+                    missing.output());
+        }
+        assertEquals(64, run("/bin/sh", ELIGIBLE).status());
+        assertEquals(64, run("/bin/sh", ELIGIBLE, "nonsense").status());
+        Run twice = run("/bin/sh", ELIGIBLE, "pr.author=owner",
+                "pr.author=stranger");
+        assertEquals(64, twice.status(),
+                "a fact stated twice is never a choice: " + twice.output());
+    }
+
+    @Test
+    void theRunnerScriptAsksTheRuleFromATrustedCheckout() throws IOException {
+        String script = Files.readString(
+                Path.of("scripts/release-fallback-runner.sh"));
+        assertTrue(script.contains("\"$here/pr-fallback-eligible.sh\""),
+                "the pull request mode asks the tested rule");
+        assertTrue(script.contains(
+                "merge-base --is-ancestor \"$here_commit\" origin/main"),
+                "and runs only from a checkout of main");
+        assertTrue(script.contains("FALLBACK_TRUSTED_COMMIT"),
+                "or from a commit the owner names, on the record");
+        assertTrue(script.indexOf("pr-fallback-eligible.sh\" \\")
+                < script.indexOf("generate-jitconfig"),
+                "before any registration");
+        assertTrue(script.contains("outsiders()"),
+                "it registers nothing while a fork's run is active");
+        assertTrue(script.contains("[ \"$ran_id\" != \"$4\" ]"),
+                "and afterwards holds the runner to the job it was"
+                        + " registered for");
     }
 
     private static int count(String text, String needle) {
