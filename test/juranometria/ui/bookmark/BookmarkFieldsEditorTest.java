@@ -76,7 +76,7 @@ class BookmarkFieldsEditorTest {
     private void imagingFolder() throws Exception {
         imaging = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
         library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT,
-                List.of(made("Image link", "link"), made("Exposure", "text"), made("Filter", "text")));
+                List.of(made("Image link", "link"), made("Exposure", "text"), made("Filter", "text")), library.version(imaging));
         december = library.addFolder(imaging, 0, "December 2026");
         fields = folder(imaging).fields();
     }
@@ -195,7 +195,7 @@ class BookmarkFieldsEditorTest {
         library.update(id, new BookmarkLibrary.Draft("Crescent Nebula", new SavedView(303, 38, 2), List.of(),
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
                 List.of(new FieldValue(fields.get(0).id(), ADDRESS),
-                        new FieldValue(fields.get(1).id(), "two\nlines"), new FieldValue(fields.get(2).id(), "Hα"))));
+                        new FieldValue(fields.get(1).id(), "two\nlines"), new FieldValue(fields.get(2).id(), "Hα"))), library.version(id));
         onEdt(() -> {
             AddBookmarkDialog.Content c = edit(id, december);
             c.fields.typed.get(fields.get(2).id()).setText("  ");
@@ -224,7 +224,7 @@ class BookmarkFieldsEditorTest {
     @Test
     void fieldsOfOneNameAreToldApartByTheirFoldersAndKeepTheirOwnText() throws Exception {
         imagingFolder();
-        library.updateFolder(december, "December 2026", imaging, List.of(made("filter", "text"), made("Image link", "link")));
+        library.updateFolder(december, "December 2026", imaging, List.of(made("filter", "text"), made("Image link", "link")), library.version(december));
         String inner = folder(december).fields().get(0).id();
         String id = filled(december);
         onEdt(() -> {
@@ -256,8 +256,8 @@ class BookmarkFieldsEditorTest {
     void foldersOfOneTitleOnThePathAreToldApartByTheWholePath() throws Exception {
         String outer = library.addFolder(BookmarkLibrary.ROOT, 0, "2026");
         String same = library.addFolder(outer, 0, "2026");
-        library.updateFolder(outer, "2026", BookmarkLibrary.ROOT, List.of(made("Filter", "text")));
-        library.updateFolder(same, "2026", outer, List.of(made("Filter", "text")));
+        library.updateFolder(outer, "2026", BookmarkLibrary.ROOT, List.of(made("Filter", "text")), library.version(outer));
+        library.updateFolder(same, "2026", outer, List.of(made("Filter", "text")), library.version(same));
         assertEquals(List.of("Filter (Bookmarks ▸ 2026)", "Filter (Bookmarks ▸ 2026 ▸ 2026)"),
                 FolderFields.in(now(), same, "Bookmarks").stream().map(FolderFields.InReach::named).toList());
     }
@@ -380,7 +380,7 @@ class BookmarkFieldsEditorTest {
     @Test
     void aLaterTypeIsShownByItsWordAndLeftAlone() throws Exception {
         String own = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
-        library.updateFolder(own, "Imaging", BookmarkLibrary.ROOT, List.of(made("Exposure", "duration")));
+        library.updateFolder(own, "Imaging", BookmarkLibrary.ROOT, List.of(made("Exposure", "duration")), library.version(own));
         onEdt(() -> {
             FolderDialog.Content c = new FolderDialog.Content(EN, library, folder(own));
             c.typeName(0, "Integration");

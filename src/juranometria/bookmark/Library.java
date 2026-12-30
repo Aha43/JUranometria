@@ -120,6 +120,19 @@ public record Library(int format, String writtenBy, List<Node> root) {
     }
 
     /** The node with this id, wherever it is. */
+    /**
+     * The version of the entry with this id, a bookmark, a folder or an
+     * object inside an observation; empty if the library has none
+     * ({@link BookmarkDocument#version(Node)}).
+     */
+    public Optional<String> version(String id) {
+        Optional<Node> node = find(id);
+        if (node.isPresent()) {
+            return node.map(BookmarkDocument::version);
+        }
+        return object(id).map(held -> BookmarkDocument.version(held.object()));
+    }
+
     public Optional<Node> find(String id) {
         return pathTo(root, id).map(path -> path.get(path.size() - 1));
     }

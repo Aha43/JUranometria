@@ -380,7 +380,7 @@ public final class BookmarksPanel extends JPanel {
             return;
         }
         try {
-            library.recoverFromBackup();
+            library.recoverFromBackup(offer);
             say(said.say("bookmark.recover.done"));
         } catch (java.io.IOException | RuntimeException refused) {
             say(said.say("bookmark.restore.failed", refused.getMessage()));

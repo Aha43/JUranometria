@@ -497,22 +497,59 @@ public final class BookmarkDocument {
                 if (!b.objects().isEmpty()) {
                     List<Json.Value> os = new ArrayList<>();
                     for (ObservedObject object : b.objects()) {
-                        Map<String, Json.Value> om = new LinkedHashMap<>();
-                        om.put("id", new Json.Str(object.id()));
-                        om.put("title", new Json.Str(object.title()));
-                        om.put("view", viewJson(object.view()));
-                        object.target().ifPresent(t -> om.put("target", subjectJson(t)));
-                        object.note().ifPresent(n -> om.put("note", new Json.Str(n)));
-                        if (!object.values().isEmpty()) {
-                            om.put("values", valuesJson(object.values()));
-                        }
-                        os.add(new Json.Obj(om));
+                        os.add(objectJson(object));
                     }
                     m.put("objects", new Json.Arr(os));
                 }
                 yield new Json.Obj(m);
             }
         };
+    }
+
+    private static Json.Value objectJson(ObservedObject object) {
+        Map<String, Json.Value> om = new LinkedHashMap<>();
+        om.put("id", new Json.Str(object.id()));
+        om.put("title", new Json.Str(object.title()));
+        om.put("view", viewJson(object.view()));
+        object.target().ifPresent(t -> om.put("target", subjectJson(t)));
+        object.note().ifPresent(n -> om.put("note", new Json.Str(n)));
+        if (!object.values().isEmpty()) {
+            om.put("values", valuesJson(object.values()));
+        }
+        return new Json.Obj(om);
+    }
+
+    /**
+     * The version of one entry (#783): a checksum of its own content as
+     * this document writes it. A folder's is its title and its fields but
+     * not what it holds; a bookmark's is everything but the objects inside
+     * it, which have versions of their own. It is computed and never
+     * stored, so the format is untouched, and two programs reading the
+     * same document compute the same value. An edit names the version it
+     * started from, and is refused if the entry has another by then.
+     */
+    public static String version(Node node) {
+        Json.Value own = switch (node) {
+            case Node.Kept k -> k.raw();
+            case Node.Folder f -> nodeJson(new Node.Folder(f.id(), f.title(), f.fields(), List.of()));
+            case Node.Bookmark b -> nodeJson(b.withObjects(List.of()));
+        };
+        return checksum(own);
+    }
+
+    /** The version of an object inside an observation; see {@link #version(Node)}. */
+    public static String version(ObservedObject object) {
+        return checksum(objectJson(object));
+    }
+
+    private static String checksum(Json.Value value) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(Json.write(value).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private static Json.Value viewJson(SavedView view) {

@@ -103,11 +103,11 @@ class FolderTableTest {
         imaging = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
         library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
                 made("Image link", FieldDefinition.LINK), made("Exposure", FieldDefinition.TEXT),
-                made("Filter", FieldDefinition.TEXT)));
+                made("Filter", FieldDefinition.TEXT)), library.version(imaging));
         december = library.addFolder(imaging, 0, "December 2026");
-        library.updateFolder(december, "December 2026", imaging, List.of(made("Filter", FieldDefinition.TEXT)));
+        library.updateFolder(december, "December 2026", imaging, List.of(made("Filter", FieldDefinition.TEXT)), library.version(december));
         mosaics = library.addFolder(imaging, 1, "Mosaics");
-        library.updateFolder(mosaics, "Mosaics", imaging, List.of(made("Panel", FieldDefinition.TEXT)));
+        library.updateFolder(mosaics, "Mosaics", imaging, List.of(made("Panel", FieldDefinition.TEXT)), library.version(mosaics));
         link = fieldId(imaging, "Image link");
         exposure = fieldId(imaging, "Exposure");
         filter = fieldId(imaging, "Filter");
@@ -380,7 +380,7 @@ class FolderTableTest {
     void aKeptValueIsInTheDetailsAndIsNoColumn() throws Exception {
         library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
                 new BookmarkLibrary.FieldDraft(Optional.of(link), "Image link", FieldDefinition.LINK),
-                new BookmarkLibrary.FieldDraft(Optional.of(filter), "Filter", FieldDefinition.TEXT)));
+                new BookmarkLibrary.FieldDraft(Optional.of(filter), "Filter", FieldDefinition.TEXT)), library.version(imaging));
         onEdt(() -> {
             FolderTable.Content c = table(panel(), imaging, new FolderTable.Settings());
             assertFalse(headings(c).contains("Exposure"));
@@ -430,7 +430,7 @@ class FolderTableTest {
         Node.Bookmark b = (Node.Bookmark) now().find(crescent).orElseThrow();
         library.update(crescent, new BookmarkLibrary.Draft("Crescent, second night", b.view(), b.subjects(),
                 b.primary(), Optional.of(new ChartTime(Instant.parse("2026-12-30T19:00:00Z"),
-                        ChartTime.Purpose.OBSERVATION)), b.place(), b.note(), b.values()));
+                        ChartTime.Purpose.OBSERVATION)), b.place(), b.note(), b.values()), library.version(crescent));
         onEdt(() -> { });
         onEdt(() -> {
             FolderTable.Content c = made[0];

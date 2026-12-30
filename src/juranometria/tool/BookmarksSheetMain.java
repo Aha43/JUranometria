@@ -298,11 +298,11 @@ public final class BookmarksSheetMain {
             library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
                     new BookmarkLibrary.FieldDraft(Optional.empty(), "Image link", FieldDefinition.LINK),
                     new BookmarkLibrary.FieldDraft(Optional.empty(), "Exposure", FieldDefinition.TEXT),
-                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Filter", FieldDefinition.TEXT)));
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Filter", FieldDefinition.TEXT)), library.version(imaging));
             String mosaics = library.addFolder(imaging, 0, "Mosaics");
             library.updateFolder(mosaics, "Mosaics", imaging, List.of(
                     new BookmarkLibrary.FieldDraft(Optional.empty(), "Panel", FieldDefinition.TEXT),
-                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Filter", FieldDefinition.TEXT)));
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Filter", FieldDefinition.TEXT)), library.version(mosaics));
             Library made = ((LibraryState.Available) library.state()).library();
             List<FieldDefinition> own = ((Node.Folder) made.find(imaging).orElseThrow()).fields();
             List<FieldDefinition> inner = ((Node.Folder) made.find(mosaics).orElseThrow()).fields();
@@ -373,7 +373,7 @@ public final class BookmarksSheetMain {
             library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
                     new BookmarkLibrary.FieldDraft(Optional.empty(), "Image link", FieldDefinition.LINK),
                     new BookmarkLibrary.FieldDraft(Optional.empty(), "Exposure", FieldDefinition.TEXT),
-                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)));
+                    new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)), library.version(imaging));
             Library made = ((LibraryState.Available) library.state()).library();
             List<FieldDefinition> own = ((Node.Folder) made.find(imaging).orElseThrow()).fields();
             Subject cluster = new Subject(Subject.Kind.DEEP_SKY, "NGC 6205");

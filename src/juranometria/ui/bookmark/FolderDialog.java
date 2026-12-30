@@ -350,7 +350,8 @@ final class FolderDialog extends JDialog {
             }
             try {
                 library.updateFolder(folder.id(), name.getText().strip(),
-                        ((AddBookmarkDialog.FolderChoice) in.getSelectedItem()).id(), drafts);
+                        ((AddBookmarkDialog.FolderChoice) in.getSelectedItem()).id(), drafts,
+                        juranometria.bookmark.BookmarkDocument.version(folder));
                 done.run();
             } catch (IOException | IllegalArgumentException | IllegalStateException refused) {
                 refuse(said.say("bookmark.refused.notsaved", refused.getMessage()), name);

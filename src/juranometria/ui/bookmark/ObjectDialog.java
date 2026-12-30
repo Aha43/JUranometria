@@ -338,7 +338,8 @@ public final class ObjectDialog extends JDialog {
             }
             try {
                 if (editing.isPresent()) {
-                    library.updateObject(editing.get().id(), draft());
+                    library.updateObject(editing.get().id(), draft(),
+                            juranometria.bookmark.BookmarkDocument.version(editing.get()));
                 } else {
                     savedId = library.addObject(observation.id(), Integer.MAX_VALUE, draft());
                 }

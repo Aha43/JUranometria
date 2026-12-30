@@ -67,11 +67,11 @@ class BookmarkLibraryTest {
         BookmarkLibrary lib = library();
         String folder = lib.addFolder(BookmarkLibrary.ROOT, 0, "Deep sky");
         String b = lib.add(folder, 0, draft("M33"));
-        lib.update(b, draft("M33, wider"));
-        lib.rename(folder, "Dyphimmel");
+        lib.update(b, draft("M33, wider"), lib.version(b));
+        lib.rename(folder, "Dyphimmel", lib.version(folder));
         assertEquals(List.of("Dyphimmel/"), titles(tree(lib).root()));
         assertEquals("M33, wider", ((Node.Bookmark) tree(lib).find(b).orElseThrow()).title());
-        assertThrows(IllegalArgumentException.class, () -> lib.rename(b, "x"), "a bookmark is not renamed as a folder");
+        assertThrows(IllegalArgumentException.class, () -> lib.rename(b, "x", lib.version(b)), "a bookmark is not renamed as a folder");
         assertThrows(IllegalArgumentException.class, () -> lib.remove(folder), "a folder needs the choice");
     }
 

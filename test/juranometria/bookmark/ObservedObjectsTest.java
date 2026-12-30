@@ -121,7 +121,7 @@ class ObservedObjectsTest {
                 observation(Optional.empty(), Optional.of(HOME), List.of()),
                 observation(Optional.of(new ChartTime(SEEN, ChartTime.Purpose.EVENT)), Optional.of(HOME), List.of()),
                 observation(Optional.of(seen), Optional.empty(), List.of()))) {
-            assertThrows(IllegalArgumentException.class, () -> lib.update(m13, lost),
+            assertThrows(IllegalArgumentException.class, () -> lib.update(m13, lost, lib.version(m13)),
                     "an observation that holds objects keeps its observation time and its place");
         }
         assertEquals(held, document());
@@ -134,7 +134,7 @@ class ObservedObjectsTest {
         String imaging = lib.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
         lib.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
                 new BookmarkLibrary.FieldDraft(Optional.empty(), "Image link", FieldDefinition.LINK),
-                new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)));
+                new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)), lib.version(imaging));
         List<FieldDefinition> fields = ((Node.Folder) now(lib).find(imaging).orElseThrow()).fields();
         String link = fields.get(0).id();
         String notes = fields.get(1).id();
@@ -169,7 +169,7 @@ class ObservedObjectsTest {
         Instant corrected = Instant.parse("2027-05-14T23:05:00Z");
         Place away = new Place(60.5, 9.1);
         lib.update(m13, observation(Optional.of(new ChartTime(corrected, ChartTime.Purpose.OBSERVATION)),
-                Optional.of(away), List.of(new FieldValue(link, "https://example.org/m13-v2.jpg"))));
+                Optional.of(away), List.of(new FieldValue(link, "https://example.org/m13-v2.jpg"))), lib.version(m13));
         assertEquals(2, bookmark(lib, m13).objects().size(), "an edit of the observation keeps its objects");
         Library.Held after = now(lib).object(galaxy).orElseThrow();
         Node.Bookmark reopened = after.object().opening(after.observation());
@@ -184,7 +184,7 @@ class ObservedObjectsTest {
         DocumentBookmarkLibrary lib = open();
         String imaging = lib.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
         lib.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
-                new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)));
+                new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)), lib.version(imaging));
         String notes = ((Node.Folder) now(lib).find(imaging).orElseThrow()).fields().get(0).id();
         String other = lib.addFolder(BookmarkLibrary.ROOT, 1, "Elsewhere");
         String m13 = lib.add(imaging, 0, observation(List.of()));
@@ -196,7 +196,7 @@ class ObservedObjectsTest {
 
         lib.moveObject(c, 0);
         assertEquals(List.of("C", "A", "B"), bookmark(lib, m13).objects().stream().map(ObservedObject::title).toList());
-        lib.updateObject(b, object("B, renamed", Optional.of(M13), List.of()));
+        lib.updateObject(b, object("B, renamed", Optional.of(M13), List.of()), lib.version(b));
         assertEquals(List.of(c, a, b), bookmark(lib, m13).objects().stream().map(ObservedObject::id).toList(),
                 "an edit keeps the object's identity and place");
         assertEquals("B, renamed", now(lib).object(b).orElseThrow().object().title());

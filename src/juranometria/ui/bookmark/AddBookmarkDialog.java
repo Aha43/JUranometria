@@ -560,7 +560,8 @@ public final class AddBookmarkDialog extends JDialog {
             try {
                 if (editing.isPresent()) {
                     // One change: the content and the folder kept together, or neither.
-                    library.updateAndMove(editing.get().bookmark().id(), draft.get(), into.id());
+                    library.updateAndMove(editing.get().bookmark().id(), draft.get(), into.id(),
+                            juranometria.bookmark.BookmarkDocument.version(editing.get().bookmark()));
                 } else {
                     library.add(into.id(), Integer.MAX_VALUE, draft.get());
                 }

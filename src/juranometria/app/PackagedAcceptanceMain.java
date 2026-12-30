@@ -9079,7 +9079,7 @@ public final class PackagedAcceptanceMain {
                         .FieldDraft(java.util.Optional.empty(), field[0],
                                 field[1]));
             }
-            library.updateFolder(imaging, "Imaging", root, drafts);
+            library.updateFolder(imaging, "Imaging", root, drafts, library.version(imaging));
             require(java.nio.file.Files.readString(document)
                             .contains("\"version\": 2,"),
                     "the first field makes the library format 2");
@@ -9172,7 +9172,7 @@ public final class PackagedAcceptanceMain {
                             java.util.Optional.empty(), "Image link", "link"),
                     new juranometria.bookmark.BookmarkLibrary.FieldDraft(
                             java.util.Optional.empty(), "Notes on object",
-                            "text")));
+                            "text")), library.version(imaging));
             String link = fieldsOf(library, imaging).get(0).id();
             String notes = fieldsOf(library, imaging).get(1).id();
             juranometria.bookmark.Subject cluster =
@@ -9272,7 +9272,7 @@ public final class PackagedAcceptanceMain {
                             java.util.List.of(cluster),
                             java.util.Optional.of(cluster), later,
                             java.util.Optional.of(place),
-                            java.util.Optional.empty(), photo));
+                            java.util.Optional.empty(), photo), again.version(observation));
             held = heldOf(again, object);
             require(held.object().opening(held.observation()).time()
                             .equals(later),
@@ -9378,13 +9378,13 @@ public final class PackagedAcceptanceMain {
             String imaging = library.addFolder(root, 0, "Imaging");
             library.updateFolder(imaging, "Imaging", root, java.util.List.of(
                     new juranometria.bookmark.BookmarkLibrary.FieldDraft(
-                            java.util.Optional.empty(), "Exposure", "text")));
+                            java.util.Optional.empty(), "Exposure", "text")), library.version(imaging));
             String mosaics = library.addFolder(imaging, 0, "Mosaics");
             library.updateFolder(mosaics, "Mosaics", imaging,
                     java.util.List.of(new juranometria.bookmark
                             .BookmarkLibrary.FieldDraft(
                                     java.util.Optional.empty(), "Panel",
-                                    "text")));
+                                    "text")), library.version(mosaics));
             String exposure = fieldsOf(library, imaging).get(0).id();
             String panel = fieldsOf(library, mosaics).get(0).id();
             String[][] wanted = {

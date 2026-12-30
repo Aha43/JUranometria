@@ -19,6 +19,12 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     private final Supplier<String> ids;
     private final List<Runnable> listeners = new ArrayList<>();
     protected LibraryState state;
+    /** How deep in guarded changes the caller is; the outermost owns the guard. */
+    private int depth;
+    /** The library as changed so far inside {@link #inOne}, not yet kept. */
+    private Library working;
+    /** Whether listeners are owed an announcement once the guard is released. */
+    private boolean announce;
 
     TreeBookmarkLibrary(Supplier<String> ids, LibraryState initial) {
         this.ids = ids;
@@ -33,7 +39,60 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
         return state;
     }
 
+    /** A change made under the guard. */
+    @FunctionalInterface
+    protected interface Guarded<T> {
+        T run() throws IOException;
+    }
+
+    /**
+     * Before the outermost change: take whatever keeps other writers out
+     * and make {@link #state} what is kept now. Nothing, in memory.
+     */
+    protected void enter() throws IOException {
+    }
+
+    /** After the outermost change, whatever became of it: let other writers in. */
+    protected void leave() {
+    }
+
+    /**
+     * Runs one change under the guard (#783): the outermost call enters,
+     * runs, leaves, and only then tells the listeners, so a listener never
+     * runs while other writers are kept out.
+     */
+    protected final <T> T guarded(Guarded<T> change) throws IOException {
+        boolean outermost = depth == 0;
+        if (outermost) {
+            enter();
+        }
+        depth++;
+        try {
+            return change.run();
+        } finally {
+            depth--;
+            if (outermost) {
+                try {
+                    leave();
+                } finally {
+                    if (announce) {
+                        announce = false;
+                        changed();
+                    }
+                }
+            }
+        }
+    }
+
+    /** That the state is another now; said to the listeners when the guard is released. */
+    protected final void stateChanged() {
+        announce = true;
+    }
+
     protected Library available() {
+        if (working != null) {
+            return working;
+        }
         if (state instanceof LibraryState.Available a) {
             return a.library();
         }
@@ -42,13 +101,63 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
 
     /** Adopts an edit of the library, its field values settled first (#753). */
     private void change(Library edited) throws IOException {
-        adopt(LibraryEdits.settle(available(), edited));
+        Library settled = LibraryEdits.settle(available(), edited);
+        if (working != null) {
+            working = settled;
+        } else {
+            adopt(settled);
+        }
     }
 
     protected void adopt(Library next) throws IOException {
         keep(next);
         state = new LibraryState.Available(next);
-        changed();
+        stateChanged();
+    }
+
+    /** Refuses a change made from another version of an entry than the library has. */
+    private void same(String id, String expected) throws StaleEdit {
+        String current = available().version(id).orElseThrow(
+                () -> new IllegalArgumentException("no record " + id + " in the library"));
+        if (!current.equals(expected)) {
+            throw new StaleEdit(id, current);
+        }
+    }
+
+    private void fresh(String id) {
+        Library library = available();
+        if (library.find(id).isPresent() || library.object(id).isPresent() || ROOT.equals(id)
+                || id.isBlank()) {
+            throw new IllegalArgumentException("the library already has a record " + id);
+        }
+    }
+
+    @Override
+    public void inOne(Changes changes) throws IOException {
+        guarded(() -> {
+            if (working != null) {
+                changes.make();
+                return null;
+            }
+            Library before = available();
+            working = before;
+            Library after;
+            try {
+                changes.make();
+                after = working;
+            } finally {
+                working = null;
+            }
+            if (!after.equals(before)) {
+                adopt(after);
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void refresh() throws IOException {
+        guarded(() -> null);
     }
 
     protected void changed() {
@@ -60,37 +169,64 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     @Override
     public String add(String parentId, int position, Draft draft) throws IOException {
         String id = ids.get();
-        change(LibraryEdits.insert(available(), parentId, position, bookmark(id, draft)));
+        addAs(id, parentId, position, draft);
         return id;
     }
 
     @Override
-    public void update(String bookmarkId, Draft draft) throws IOException {
-        change(LibraryEdits.replace(available(), bookmarkId, old -> {
-            if (!(old instanceof Node.Bookmark was)) {
-                throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
-            }
-            return bookmark(bookmarkId, draft).withObjects(was.objects());
-        }));
-    }
-
-    @Override
-    public void updateAndMove(String bookmarkId, Draft draft, String parentId) throws IOException {
-        Library library = available();
-        Library next = LibraryEdits.replace(library, bookmarkId, old -> {
-            if (!(old instanceof Node.Bookmark was)) {
-                throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
-            }
-            return bookmark(bookmarkId, draft).withObjects(was.objects());
+    public void addAs(String id, String parentId, int position, Draft draft) throws IOException {
+        guarded(() -> {
+            fresh(id);
+            change(LibraryEdits.insert(available(), parentId, position, bookmark(id, draft)));
+            return null;
         });
-        if (!parentId.equals(parentOf(library, bookmarkId))) {
-            next = LibraryEdits.move(next, bookmarkId, parentId, Integer.MAX_VALUE);
-        }
-        change(next);
     }
 
     @Override
-    public void updateFolder(String folderId, String title, String parentId, List<FieldDraft> fields)
+    public void update(String bookmarkId, Draft draft, String expected) throws IOException {
+        guarded(() -> {
+            same(bookmarkId, expected);
+            change(LibraryEdits.replace(available(), bookmarkId, old -> {
+                if (!(old instanceof Node.Bookmark was)) {
+                    throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
+                }
+                return bookmark(bookmarkId, draft).withObjects(was.objects());
+            }));
+            return null;
+        });
+    }
+
+    @Override
+    public void updateAndMove(String bookmarkId, Draft draft, String parentId, String expected)
+            throws IOException {
+        guarded(() -> {
+            same(bookmarkId, expected);
+            Library library = available();
+            Library next = LibraryEdits.replace(library, bookmarkId, old -> {
+                if (!(old instanceof Node.Bookmark was)) {
+                    throw new IllegalArgumentException(bookmarkId + " is not a bookmark");
+                }
+                return bookmark(bookmarkId, draft).withObjects(was.objects());
+            });
+            if (!parentId.equals(parentOf(library, bookmarkId))) {
+                next = LibraryEdits.move(next, bookmarkId, parentId, Integer.MAX_VALUE);
+            }
+            change(next);
+            return null;
+        });
+    }
+
+    @Override
+    public void updateFolder(String folderId, String title, String parentId, List<FieldDraft> fields,
+                             String expected) throws IOException {
+        guarded(() -> {
+            same(folderId, expected);
+            folderEdited(folderId, title, parentId, fields);
+            return null;
+        });
+    }
+
+    private void folderEdited(String folderId, String title, String parentId, List<FieldDraft> fields)
             throws IOException {
         Library library = available();
         Set<String> names = new HashSet<>();
@@ -144,66 +280,105 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     @Override
     public String addFolder(String parentId, int position, String title) throws IOException {
         String id = ids.get();
-        change(LibraryEdits.insert(available(), parentId, position,
-                new Node.Folder(id, title, List.of(), List.of())));
+        addFolderAs(id, parentId, position, title);
         return id;
     }
 
     @Override
-    public void rename(String folderId, String title) throws IOException {
-        change(LibraryEdits.replace(available(), folderId, old -> {
-            if (!(old instanceof Node.Folder f)) {
-                throw new IllegalArgumentException(folderId + " is not a folder");
-            }
-            return new Node.Folder(f.id(), title, f.fields(), f.children());
-        }));
+    public void addFolderAs(String id, String parentId, int position, String title) throws IOException {
+        guarded(() -> {
+            fresh(id);
+            change(LibraryEdits.insert(available(), parentId, position,
+                    new Node.Folder(id, title, List.of(), List.of())));
+            return null;
+        });
+    }
+
+    @Override
+    public void rename(String folderId, String title, String expected) throws IOException {
+        guarded(() -> {
+            same(folderId, expected);
+            change(LibraryEdits.replace(available(), folderId, old -> {
+                if (!(old instanceof Node.Folder f)) {
+                    throw new IllegalArgumentException(folderId + " is not a folder");
+                }
+                return new Node.Folder(f.id(), title, f.fields(), f.children());
+            }));
+            return null;
+        });
     }
 
     @Override
     public void move(String id, String newParentId, int position) throws IOException {
-        change(LibraryEdits.move(available(), id, newParentId, position));
+        guarded(() -> {
+            change(LibraryEdits.move(available(), id, newParentId, position));
+            return null;
+        });
     }
 
     @Override
     public void remove(String id) throws IOException {
-        Library library = available();
-        if (library.find(id).orElse(null) instanceof Node.Folder) {
-            throw new IllegalArgumentException("a folder is removed with removeFolder and a choice");
-        }
-        change(LibraryEdits.remove(library, id));
+        guarded(() -> {
+            Library library = available();
+            if (library.find(id).orElse(null) instanceof Node.Folder) {
+                throw new IllegalArgumentException("a folder is removed with removeFolder and a choice");
+            }
+            change(LibraryEdits.remove(library, id));
+            return null;
+        });
     }
 
     @Override
     public String addObject(String observationId, int position, ObjectDraft draft) throws IOException {
         String id = ids.get();
-        change(LibraryEdits.replace(available(), observationId, old -> {
-            if (!(old instanceof Node.Bookmark b) || !b.canHoldObjects()) {
-                throw new IllegalArgumentException(
-                        "only a bookmark with an observation time and a place holds objects");
-            }
-            List<ObservedObject> next = new ArrayList<>(b.objects());
-            next.add(Math.max(0, Math.min(position, next.size())), object(id, draft));
-            return b.withObjects(next);
-        }));
+        addObjectAs(id, observationId, position, draft);
         return id;
     }
 
     @Override
-    public void updateObject(String objectId, ObjectDraft draft) throws IOException {
-        objects(objectId, (list, at) -> list.set(at, object(objectId, draft)));
+    public void addObjectAs(String id, String observationId, int position, ObjectDraft draft)
+            throws IOException {
+        guarded(() -> {
+            fresh(id);
+            change(LibraryEdits.replace(available(), observationId, old -> {
+                if (!(old instanceof Node.Bookmark b) || !b.canHoldObjects()) {
+                    throw new IllegalArgumentException(
+                            "only a bookmark with an observation time and a place holds objects");
+                }
+                List<ObservedObject> next = new ArrayList<>(b.objects());
+                next.add(Math.max(0, Math.min(position, next.size())), object(id, draft));
+                return b.withObjects(next);
+            }));
+            return null;
+        });
+    }
+
+    @Override
+    public void updateObject(String objectId, ObjectDraft draft, String expected) throws IOException {
+        guarded(() -> {
+            same(objectId, expected);
+            objects(objectId, (list, at) -> list.set(at, object(objectId, draft)));
+            return null;
+        });
     }
 
     @Override
     public void moveObject(String objectId, int position) throws IOException {
-        objects(objectId, (list, at) -> {
-            ObservedObject moved = list.remove((int) at);
-            list.add(Math.max(0, Math.min(position, list.size())), moved);
+        guarded(() -> {
+            objects(objectId, (list, at) -> {
+                ObservedObject moved = list.remove((int) at);
+                list.add(Math.max(0, Math.min(position, list.size())), moved);
+            });
+            return null;
         });
     }
 
     @Override
     public void removeObject(String objectId) throws IOException {
-        objects(objectId, (list, at) -> list.remove((int) at));
+        guarded(() -> {
+            objects(objectId, (list, at) -> list.remove((int) at));
+            return null;
+        });
     }
 
     /** One change to the objects of the observation holding this object. */
@@ -224,7 +399,10 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
 
     @Override
     public void removeFolder(String folderId, Contents contents) throws IOException {
-        change(LibraryEdits.removeFolder(available(), folderId, contents));
+        guarded(() -> {
+            change(LibraryEdits.removeFolder(available(), folderId, contents));
+            return null;
+        });
     }
 
     @Override
