@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [7.5.0] - 2026-12-30
+
 **A chart that keeps time beside the telescope (#770, ruled on #764).**
 For a wide chart left on a second screen while you observe.
 

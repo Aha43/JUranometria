@@ -8,8 +8,11 @@ drawn over them by a throwaway study program kept outside the repository.
 Every number below is measured with that program on the application's
 classes at main `67cc5e50`; none is from memory.
 
-No milestone and no release number are assigned. The 7.3.0 publication hold
-is separate and untouched.
+The work is released as **7.5.0**: the owner named the release on
+2026-12-30, after the build (#770) landed on main. When this record was
+written no milestone and no release number were assigned, and the 7.3.0
+publication was on a separate hold; 7.3.0 and 7.4.0 have since been
+published.
 
 ## The rulings
 
@@ -37,7 +40,7 @@ this wording for the alignment.
   the meridian stays centred while the stars visibly move, that an explicit
   time edit stops the clock, that an export uses one chart instant, and
   that clock ticks leave open table results alone.
-- The release number stays open.
+- The release number stays open. *(Named on 2026-12-30: 7.5.0.)*
 
 Where the text below says "upright" or "straight", read it under this
 wording: the line crosses the centre and is nearly vertical.
