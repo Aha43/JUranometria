@@ -403,6 +403,24 @@ class BookmarkOperationsTest {
                 "with it, it is");
     }
 
+    @Test
+    void aTaskWhoseFolderWasSavedButNotRecordedIsAdoptedNotMadeTwice() throws Exception {
+        // Dies on the first write of the open: the review folder is in
+        // the library, the record of the task is not.
+        BookmarkOperations dying = new BookmarkOperations(open(), dyingAt(1), ATLAS, CLOCK, "7.6.0-test");
+        assertThrows(IOException.class, () -> dying.openTask("t", "Task", false));
+        assertEquals(1, library().folders().size(), "the folder was saved");
+        assertTrue(IntegrationStore.inFolder(folder).read().tasks().isEmpty(), "and nothing records it");
+        restart();
+
+        BookmarkOperations.Opened opened = operations.openTask("t", "Task", false);
+        assertEquals("Task \u00b7 review", opened.folder());
+        assertEquals(1, library().folders().size(), "the same folder, not a second one");
+        assertEquals(List.of(Outcome.CREATED, Outcome.CREATED, Outcome.CREATED),
+                outcomes(operations.put(opened.task(), theImport())));
+        assertEquals(opened.task(), operations.openTask("t", "Task", false).task());
+    }
+
     // ------------------------------------------------------ the boundary
 
     @Test
