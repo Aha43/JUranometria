@@ -24,6 +24,7 @@ $name/LICENSE
 $name/LICENSING.md
 $name/README.txt
 $name/juranometria
+$name/juranometria-mcp
 $name/juranometria.bat
 $name/lib
 $name/lib/flatlaf-$FLATLAF_VERSION.jar

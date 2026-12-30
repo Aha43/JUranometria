@@ -191,8 +191,12 @@ public final class BookmarkOperations {
 
     /** Whether the integration is on and the library usable; never refused. */
     public Status status() throws IOException {
-        library.refresh();
         IntegrationState state = store.read();
+        if (!state.enabled()) {
+            // Off: the library is not so much as looked at.
+            return new Status(false, state.reading(), "not read", "", 0, 0, 0, application);
+        }
+        library.refresh();
         return switch (library.state()) {
             case LibraryState.Available a -> new Status(state.enabled(), state.reading(), "available",
                     "", a.library().format(), a.library().bookmarks().size(),
@@ -317,7 +321,9 @@ public final class BookmarkOperations {
     }
 
     private static String plain(String text) {
-        return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+        String key = text.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
+        // "Messier 33" is the designation M 33 written out.
+        return key.matches("messier\\d+") ? "m" + key.substring("messier".length()) : key;
     }
 
     /** The review folders made so far, and where each is now. */

@@ -64,6 +64,7 @@ jpackage \
     --add-modules "$modules" \
     --add-launcher juranometria-smoke="$root/packaging/smoke-launcher.properties" \
     --add-launcher juranometria-acceptance="$root/packaging/acceptance-launcher.properties" \
+    --add-launcher juranometria-mcp="$root/packaging/mcp-launcher.properties" \
     $icon_arg \
     --dest "$dest"
 
