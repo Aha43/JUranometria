@@ -165,6 +165,23 @@ claude mcp remove juranometria-test
 
 **Observation:**
 
+## Coder's run-through — 2026-12-31
+
+Not the owner's acceptance, and no box above is ticked on its strength. The coder ran the packaged candidate (`a4e0ab8b`) on the disposable library `~/juranometria-integration-test`, operating the application by hand through screen control, and stood in for Claude by sending the adapter's tools the calls a client would make. Every tool call started the packaged `juranometria-mcp` afresh, so each one was an adapter restart. **No real Claude client was used**, so nothing here says how Claude words its answers or chooses its calls.
+
+| step | what was done | what was seen |
+|---|---|---|
+| 1 | Status and a read with the integration off | Status said off and where to turn it on; the read was refused; the library folder was not even created. |
+| 1 | *Library ▸ Integration…* | The menu offers it under a separator. The dialog opened unticked with the reading choices greyed. **Defect: the dialog is too short.** The sentence about what a program reads is cut off after "it can become part of your", and the warning about JUranometria 7.5.0 and earlier is hidden below the buttons. Ticking and *Save* worked; status then said on. |
+| 2 | Three captures (M 33, M 31, M 81) with time, place and exposure note | *Captures 2026-12-29 · review* appeared in the open application within two seconds, with no restart. Each bookmark shows its view, main object, observation time, place and note in *Details*. |
+| 3 | The review folder as a table | Three rows: title, time, *Observation*, main object. The note and the place are not among the default columns, so what was inferred for them is seen in *Details* or by adding columns, not at a glance. |
+| 7 | A two-night plan: two folders, three untimed targets each | *Plan · January galaxies · review* appeared. In the table the time columns are blank for all six and the *Folder* column shows the night. The "after 21:00" constraints are in the notes. |
+| 7 | Looking up "Pinwheel" | *Uncertain*, with three candidates (M 33, M 83, M 99); nothing chosen. M 101 was not among them. A candidate's description does not say which of its names matched (M 33 is listed as *Triangulum Galaxy*). |
+| 7 | Looking up and adding "Jupiter" | The lookup answered *none: Solar System bodies are not looked up*; the write was refused and nothing was added. |
+| 5 | In the application: M 33's time corrected to 20:42:10, M 31 moved to the top level, M 81 deleted. Then the same import from a new adapter process | The task was *found*, not made. Results: M 33 *yours*, M 31 *accepted*, M 81 *removed*. `bookmarks.json` had the same checksum and the same modification time before and after. M 33 kept 20:42:10, M 31 stayed at the top level, M 81 did not come back, and nothing was duplicated. |
+
+Steps 4, 6 and 8 to 12 were not run. The application logged 15 errors during the run, all inside the Java runtime's macOS accessibility code and none in JUranometria's own; they came from the screen-control tool reading the bookmark tree, and are not expected in ordinary use, which was not checked.
+
 ## Verdict
 
 - [ ] PASS — every box above is ticked.
