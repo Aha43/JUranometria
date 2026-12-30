@@ -156,6 +156,14 @@ abstract class TreeBookmarkLibrary implements BookmarkLibrary {
     }
 
     @Override
+    public void exclusively(Changes steps) throws IOException {
+        guarded(() -> {
+            steps.make();
+            return null;
+        });
+    }
+
+    @Override
     public void refresh() throws IOException {
         guarded(() -> null);
     }

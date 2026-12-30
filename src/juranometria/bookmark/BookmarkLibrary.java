@@ -123,7 +123,16 @@ public interface BookmarkLibrary {
      */
     void inOne(Changes changes) throws IOException;
 
-    /** The body of {@link #inOne(Changes)}. */
+    /**
+     * Holds the library's lock across several steps (#783): the document
+     * is read once as the body begins, each change inside is kept as it is
+     * made, and no other program writes until the body ends. For a caller
+     * that keeps a record of its own beside the library and must save it
+     * before and after a change without anybody writing in between.
+     */
+    void exclusively(Changes steps) throws IOException;
+
+    /** The body of {@link #inOne(Changes)} and of {@link #exclusively(Changes)}. */
     @FunctionalInterface
     interface Changes {
         void make() throws IOException;
