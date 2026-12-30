@@ -338,8 +338,21 @@ public final class ObjectDialog extends JDialog {
             }
             try {
                 if (editing.isPresent()) {
-                    library.updateObject(editing.get().id(), draft(),
-                            juranometria.bookmark.BookmarkDocument.version(editing.get()));
+                    String expected = juranometria.bookmark.BookmarkDocument.version(editing.get());
+                    while (true) {
+                        try {
+                            library.updateObject(editing.get().id(), draft(), expected);
+                            break;
+                        } catch (BookmarkLibrary.StaleEdit stale) {
+                            // Changed since this dialog opened: nothing was saved, the draft stays.
+                            if (StaleEditNotice.ask(this, said, library, editing.get().id())
+                                    != StaleEditNotice.Choice.SAVE_MINE) {
+                                say(said.say("bookmark.stale.kept"));
+                                return;
+                            }
+                            expected = stale.current();
+                        }
+                    }
                 } else {
                     savedId = library.addObject(observation.id(), Integer.MAX_VALUE, draft());
                 }

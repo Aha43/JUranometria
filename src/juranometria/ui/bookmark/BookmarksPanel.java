@@ -301,6 +301,14 @@ public final class BookmarksPanel extends JPanel {
         }
     };
 
+    /** Where the owner's choice about the integration is kept; none, and the menu does not offer it. */
+    private juranometria.bookmark.integration.IntegrationStore integration;
+
+    /** Offers Integration... in the library menu, kept in this store. */
+    public void offerIntegration(juranometria.bookmark.integration.IntegrationStore store) {
+        this.integration = store;
+    }
+
     /** The clock that dates an export's suggested name. */
     java.time.Clock clock = java.time.Clock.systemUTC();
 
@@ -316,6 +324,16 @@ public final class BookmarksPanel extends JPanel {
         restore.addActionListener(e -> restoreFromFile());
         menu.add(export);
         menu.add(restore);
+        if (integration != null) {
+            javax.swing.JMenuItem integrate = new javax.swing.JMenuItem(
+                    said.say("bookmark.integration.label"));
+            integrate.getAccessibleContext().setAccessibleName(said.say("bookmark.integration.a11y"));
+            Explain.selfExplanatory(integrate, said.say("bookmark.integration.explain"));
+            integrate.addActionListener(e -> IntegrationDialog.open(
+                    SwingUtilities.getWindowAncestor(this), said, integration));
+            menu.addSeparator();
+            menu.add(integrate);
+        }
         menu.show(libraryMenu, 0, libraryMenu.getHeight());
     }
 

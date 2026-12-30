@@ -560,8 +560,23 @@ public final class AddBookmarkDialog extends JDialog {
             try {
                 if (editing.isPresent()) {
                     // One change: the content and the folder kept together, or neither.
-                    library.updateAndMove(editing.get().bookmark().id(), draft.get(), into.id(),
-                            juranometria.bookmark.BookmarkDocument.version(editing.get().bookmark()));
+                    String id = editing.get().bookmark().id();
+                    String expected = juranometria.bookmark.BookmarkDocument.version(
+                            editing.get().bookmark());
+                    while (true) {
+                        try {
+                            library.updateAndMove(id, draft.get(), into.id(), expected);
+                            break;
+                        } catch (BookmarkLibrary.StaleEdit stale) {
+                            // Changed since this dialog opened: nothing was saved, the draft stays.
+                            if (StaleEditNotice.ask(this, said, library, id)
+                                    != StaleEditNotice.Choice.SAVE_MINE) {
+                                say(said.say("bookmark.stale.kept"));
+                                return;
+                            }
+                            expected = stale.current();
+                        }
+                    }
                 } else {
                     library.add(into.id(), Integer.MAX_VALUE, draft.get());
                 }
