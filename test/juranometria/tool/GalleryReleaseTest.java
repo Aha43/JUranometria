@@ -83,7 +83,9 @@ class GalleryReleaseTest {
                     // 7.3.0 likewise.
                     "7.2.0",
                     // 7.4.0 likewise.
-                    "7.3.0");
+                    "7.3.0",
+                    // 7.5.0 likewise.
+                    "7.4.0");
 
     /** The chart-sheet study: SVG metadata, PDF producer, PNG text. */
     private static final Path SHEETS =
