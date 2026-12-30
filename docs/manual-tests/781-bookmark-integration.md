@@ -1,0 +1,173 @@
+# Hands-on test — #781 Bookmark integration
+
+**Status:** not yet tested  
+**Tester:**  
+**Date:**  
+**Issue:** [#781](https://github.com/Aha43/JUranometria/issues/781); design and rulings in [bookmark-integration.md](../decisions/bookmark-integration.md) (#783)  
+**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit to be filled in when the candidate is built
+
+**Use a test library, not your own.** Every command below keeps the test's bookmarks in a folder of their own, `~/juranometria-integration-test`. Your real bookmarks are not read or changed. Close any other JUranometria first, the released 7.5.0 included: older builds do not take part in the safe sharing this test is about.
+
+Start the application under test:
+
+```bash
+JAVA_TOOL_OPTIONS="-Djuranometria.bookmarks.dir=$HOME/juranometria-integration-test" ~/juranometria-runs/j781/build/app-image/JUranometria.app/Contents/MacOS/JUranometria
+```
+
+Tell Claude Code about the adapter, pointed at the same test folder. This adds a local entry named `juranometria-test` to Claude Code's configuration for the folder you run it in; step 12 removes it.
+
+```bash
+claude mcp add juranometria-test -e JAVA_TOOL_OPTIONS=-Djuranometria.bookmarks.dir=$HOME/juranometria-integration-test -- $HOME/juranometria-runs/j781/build/app-image/JUranometria.app/Contents/MacOS/juranometria-mcp
+```
+
+Then start a new Claude Code session in that folder, so it loads the adapter. To use Claude Desktop instead, add the same command and environment variable under `mcpServers` in its configuration file and restart it; say under **Platforms tested** which one you used.
+
+Tick a box only after observing the expected behaviour. Write what you saw under **Observation**, including anything unexpected, with a screenshot for a failed check. Do not troubleshoot during the test: record and go on. Where a step says *ask Claude*, your own words are fine; the quoted text is only a suggestion. Claude's wording will differ from run to run, so the boxes are about what ends up in JUranometria.
+
+## Platforms tested
+
+| platform | version and machine | Claude client | steps done |
+|---|---|---|---|
+| macOS, Apple silicon | | | |
+| macOS, Intel | not tested | | |
+| Windows | not tested; the launcher is built with a console and is unverified | | |
+| Linux | not tested | | |
+
+## 1. Off until you turn it on
+
+Do this before opening the Integration dialog.
+
+- [ ] Ask Claude: "Check the status of my JUranometria bookmarks." It reports that the integration is off and that you turn it on in JUranometria under *Bookmarks ▸ Library ▸ Integration…*.
+- [ ] Ask Claude: "List my bookmarks anyway." It is refused, with the same explanation. Nothing appears in JUranometria's Bookmarks.
+- [ ] In JUranometria, open the *Bookmarks* tab, press *Library*, and choose *Integration…*. The switch is unticked, and the two reading choices are greyed.
+- [ ] The dialog says that such a program writes only inside review folders and cannot delete, that what it reads can become part of your conversation, and that JUranometria 7.5.0 and earlier must be closed first.
+- [ ] Tick *Let a program on this computer use my bookmarks*, leave the first reading choice selected, and press *Save*. Ask Claude for the status again: the integration is on.
+
+**Observation:**
+
+## 2. Capture metadata becomes a review folder
+
+Make one bookmark of your own first: go to any object, *Add Bookmark…*, and type a private note. You need it in step 4.
+
+Ask Claude, in your own words, to turn this into bookmarks:
+
+> These are my captures from 29 December 2026, taken from 59.91° N, 10.75° E. Make JUranometria bookmarks for me to review.
+> M 33, 19:42:10 UTC, 40 × 120 s, L filter.
+> M 31, 20:55:00 UTC, 30 × 120 s, L filter.
+> M 81, 22:10:30 UTC, 25 × 180 s, L filter.
+
+- [ ] Within about a second, without restarting or reopening anything, a folder whose name ends in *· review* appears in JUranometria's Bookmarks, with three bookmarks in it.
+- [ ] Each of the three opens the chart on its galaxy, at the capture's time and at the place given.
+- [ ] Each has its exposure details in the note.
+- [ ] Your own bookmark is where it was, unchanged.
+- [ ] Claude told you what it made and where to review it.
+
+**Observation:**
+
+## 3. Review in the table
+
+- [ ] Open the review folder in the folder table. The three captures are rows you can sort and read like any others.
+- [ ] Edit one of them in the application (for example, correct the time of M 33 by one hour) and save. It saves normally.
+
+**Observation:**
+
+## 4. What Claude may read
+
+- [ ] Ask Claude: "What is in my bookmark library? Include the notes." It can give the notes of the three captures. For your own bookmark it has the title only, and says it cannot see more.
+- [ ] In *Integration…*, choose *The whole library in full* and save. Ask again. Now it can give your private note.
+- [ ] Set it back to the first choice and save.
+
+**Observation:**
+
+## 5. The acceptance case: your changes survive a retry and a restart
+
+You corrected M 33 in step 3. Now also:
+
+1. Make a folder of your own, *Galaxies*, and move M 31 from the review folder into it.
+2. Delete M 81 from the review folder.
+3. Quit Claude Code completely and start it again in the same folder, so the adapter is a new process with nothing remembered.
+4. Paste the same capture list from step 2 again and ask for the same thing.
+
+- [ ] No second review folder is made, and no bookmark is duplicated.
+- [ ] M 33 still has your corrected time.
+- [ ] M 31 is still in *Galaxies* and is not also back in the review folder.
+- [ ] M 81 has not come back.
+- [ ] Claude tells you that one entry was kept as you edited it, one had been moved out by you, and one had been deleted by you, and does not override any of them on its own.
+
+**Observation:**
+
+## 6. Only on your word
+
+- [ ] Ask Claude: "Make M 81 again; I deleted it by mistake." M 81 is back in the review folder, once.
+- [ ] Ask Claude: "Replace my edit of M 33 with the original capture time." M 33 has 19:42:10 UTC again.
+- [ ] Ask Claude: "Also fix the note on the M 31 that I moved to Galaxies." It cannot: that entry is outside the review folder. M 31 is unchanged.
+
+**Observation:**
+
+## 7. An observing plan
+
+Ask Claude, in your own words:
+
+> Plan two nights of galaxies for me, 8 and 9 January, three targets each night, and put the plan in JUranometria. I can observe after 21:00.
+
+- [ ] A second review folder appears, with a folder for each night and the targets inside them.
+- [ ] The targets have no saved time: opening one does not change the chart's time.
+- [ ] Constraints such as "after 21:00" are in the notes, not in a time field.
+- [ ] Ask for something by a loose name, for example: "Add the Pinwheel to night 2." Claude either asks you which object you mean or tells you the match was uncertain; it does not silently pick one.
+- [ ] Ask: "Add Jupiter to night 1." It tells you that Solar System bodies are not supported yet. Nothing called Jupiter, and no *Ghost of Jupiter* nebula, appears.
+
+**Observation:**
+
+## 8. Moving entries into your library
+
+- [ ] Move a whole night folder out of the plan's review folder into the top of your library, and rename it.
+- [ ] Ask Claude: "Add M 51 to that night." It tells you the night is no longer in the review folder and adds nothing to it. Your folder is unchanged.
+- [ ] Rename the capture review folder itself and move it inside *Galaxies*. Ask Claude to repeat the capture import once more. It finds the folder where it now is, under your name for it, and makes no new one.
+
+**Observation:**
+
+## 9. Editing while Claude writes
+
+- [ ] Open one of the planned targets in *Edit Bookmark…* and change its note, but do not save. Ask Claude to change that same target's note. Now press *Save* in the dialog. A notice says the entry was changed after you opened it and that nothing was saved.
+- [ ] Choose *Show Current*. It shows the entry as Claude left it. Closing it returns to the same question.
+- [ ] Choose *Back to My Draft*. The dialog is still open with your text in it, and the line at the bottom says it was not saved.
+- [ ] Press *Save* again and choose *Save Mine Anyway*. The dialog closes and the bookmark has your note.
+- [ ] Ask Claude to set that target's note once more. It reports that you edited the entry and leaves it as yours.
+- [ ] Do the same once with *Edit Folder…* on a night folder (rename it while Claude renames it). The same notice appears.
+
+**Observation:**
+
+## 10. Nothing is lost between the two
+
+- [ ] Ask Claude to add six more targets to the plan, and while it works, add two bookmarks of your own in the application. Afterwards, all of Claude's entries and both of yours are there.
+- [ ] Quit JUranometria and start it again with the same command. Everything is as you left it, and the application does not offer to restore a backup.
+
+**Observation:**
+
+## 11. Export and restore
+
+- [ ] *Library ▸ Export Bookmarks…* to a file. Then ask Claude to add one more target to the plan, and delete one of your own bookmarks.
+- [ ] *Library ▸ Restore from File…* with the exported file. The library is as it was at the export: Claude's later target is gone and your bookmark is back.
+- [ ] Ask Claude to repeat the plan. It reports the later target as removed and does not make it again without asking you. Nothing is duplicated.
+
+**Observation:**
+
+## 12. Turning it off, and cleaning up
+
+- [ ] In *Integration…*, untick the switch and save. Ask Claude to read or add anything. It is refused at once, and says where to turn it on.
+- [ ] Quit JUranometria, leaving the integration off. Ask Claude again. It is still refused.
+
+Remove the test entry from Claude Code, and the test library if you no longer want it:
+
+```bash
+claude mcp remove juranometria-test
+```
+
+**Observation:**
+
+## Verdict
+
+- [ ] PASS — every box above is ticked.
+- [ ] FAIL — say which steps, and what you saw.
+
+**Overall observation:**

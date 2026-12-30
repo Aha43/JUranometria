@@ -145,12 +145,12 @@ class SharedLibraryUiTest {
         folderDialog.done = () -> saves++;
         folderDialog.name.setText("Imaging, mine");
         library.rename(folder, "Imaging 2026", library.version(folder));
-        folderDialog.save.doClick();
+        folderDialog.save();
         assertEquals(0, saves);
         assertEquals("Imaging 2026", ((Node.Folder) now().find(folder).orElseThrow()).title());
         assertEquals("Imaging, mine", folderDialog.name.getText());
         answers.add(1);
-        folderDialog.save.doClick();
+        folderDialog.save();
         assertEquals("Imaging, mine", ((Node.Folder) now().find(folder).orElseThrow()).title());
 
         String night = library.add(BookmarkLibrary.ROOT, 0, observation("M 31", "wide"));
@@ -181,8 +181,8 @@ class SharedLibraryUiTest {
         assertTrue(dialog.task.isSelected(), "and reading is task-scoped by default");
         assertFalse(dialog.whole.isEnabled(), "the reading choice waits for the switch");
 
-        dialog.enabled.doClick();
-        dialog.whole.doClick();
+        dialog.enabled.setSelected(true);
+        dialog.whole.setSelected(true);
         dialog.save();
         IntegrationState kept = IntegrationStore.inFolder(folder).read();
         assertTrue(kept.enabled());
@@ -190,7 +190,7 @@ class SharedLibraryUiTest {
 
         IntegrationDialog.Content again = new IntegrationDialog.Content(EN, store);
         assertTrue(again.enabled.isSelected() && again.whole.isSelected());
-        again.enabled.doClick();
+        again.enabled.setSelected(false);
         again.save();
         assertFalse(IntegrationStore.inFolder(folder).read().enabled(), "turned off where it was turned on");
 

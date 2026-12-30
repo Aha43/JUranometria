@@ -42,16 +42,21 @@ public final class McpServer {
     private static final String META_VERSION = "io.modelcontextprotocol/protocolVersion";
     private static final String META_SERVER = "io.modelcontextprotocol/serverInfo";
 
-    private static final String INSTRUCTIONS = "JUranometria's bookmark library, on this computer."
-            + " Start with library_status. Writing happens only inside a review folder made by"
-            + " task_open; the owner reviews it in JUranometria and moves entries into the library"
-            + " there. Use the same task key and the same item keys when repeating a task: entries"
-            + " the owner edited, moved out or deleted are reported and left as the owner has them."
-            + " Set replace or make_again only when the owner has asked for exactly that. Resolve"
-            + " names with atlas_lookup and use only an exact answer's identity as a subject; when"
-            + " the answer is uncertain, ask the owner. Planned targets take no time: put"
-            + " constraints such as \"after 21:00\" in the note. What these tools return enters"
-            + " this conversation.";
+    /**
+     * What a client's model is told about these tools: one paragraph of
+     * English, by the protocol's own convention, kept as a resource so it
+     * is read and reviewed as the text it is.
+     */
+    private static final String INSTRUCTIONS = instructions();
+
+    private static String instructions() {
+        try (java.io.InputStream in = McpServer.class.getResourceAsStream(
+                "/resources/mcp/instructions.txt")) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip();
+        } catch (IOException | NullPointerException missing) {
+            throw new IllegalStateException("the adapter's instructions are not in this build", missing);
+        }
+    }
 
     private final BookmarkOperations operations;
     private final String version;

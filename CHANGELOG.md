@@ -7,6 +7,36 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**Bookmark integration: Claude can prepare bookmarks for you to review
+(#781, ruled on #783).** A small program that comes with JUranometria,
+`juranometria-mcp`, lets an assistant on this computer use your bookmark
+library. It is off until you turn it on in *Bookmarks ▸ Library ▸
+Integration…*, and that is where you turn it off.
+
+What it writes goes into a review folder of its own, named for the task
+and ending in *· review*. You look it over in the table and move what
+you want into your library. It cannot delete anything, and it leaves
+alone whatever you have edited, moved out of the review folder or
+deleted: asking it to repeat an import does not duplicate entries, undo
+your corrections or bring back what you removed, also after it has been
+restarted. Outside review folders it reads only the titles of folders
+and bookmarks, unless you allow more in the same dialog. What it reads
+can become part of your conversation with the assistant.
+
+JUranometria and the adapter can have the library open at the same
+time. Each looks at the document again before it saves, so neither
+overwrites the other, and the application shows what was written within
+a second. If an entry changes while you have it open in a dialog, saving
+tells you so and keeps your draft: you can see the entry as it now is,
+save yours anyway, or go back to your draft.
+
+JUranometria 7.5.0 and earlier do not take part in this. Close any older
+JUranometria that uses the same bookmarks before turning the integration
+on. The Windows launcher is built but has not been tested. Solar System
+bodies cannot be bookmark subjects through the integration yet, and it
+does not create objects inside an observation in a library that has
+none, because that would make the library unreadable to older versions.
+
 ## [7.5.0] - 2026-12-30
 
 **A chart that keeps time beside the telescope (#770, ruled on #764).**

@@ -543,13 +543,8 @@ public final class BookmarkDocument {
     }
 
     private static String checksum(Json.Value value) {
-        try {
-            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(Json.write(value).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.HexFormat.of().formatHex(digest);
-        } catch (java.security.NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
-        }
+        return juranometria.catalog.Sha256.hex(
+                Json.write(value).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     private static Json.Value viewJson(SavedView view) {

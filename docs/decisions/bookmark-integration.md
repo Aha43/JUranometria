@@ -2,8 +2,10 @@
 
 **Status:** the direction is ruled by the owner on 2026-12-30 (§1,
 recorded on [#783](https://github.com/Aha43/JUranometria/issues/783)).
-**The retry and concurrency details in §5 to §8 are proposed and await the
-owner's review.** Nothing is built. Sprint 66, following road
+The retry and concurrency details in §5 to §8 were approved by the owner
+on 2026-12-30. **Built in #781; §17 says where the build differs from
+what is written here.** It awaits the owner's hands-on acceptance and is
+not qualified or released. Sprint 66, following road
 [#750](https://github.com/Aha43/JUranometria/issues/750); the build is
 [#781](https://github.com/Aha43/JUranometria/issues/781).
 
@@ -669,3 +671,53 @@ Integration dialog; the hands-on checklist under `docs/manual-tests`,
 with the acceptance case of §8 as written, and capture metadata, a plan,
 review in the table, moving entries into the permanent library, editing
 while Claude writes, export and restore.
+
+## 17. As built (#781)
+
+Built as written above, with these differences and additions.
+
+**The protocol revision.** The current MCP specification, read on
+2026-12-30, is revision `2026-07-28`, which has no opening handshake:
+every request carries its version, and `server/discover` describes the
+server. Earlier revisions open with `initialize`. The adapter answers
+both: a request for `initialize` selects the earlier behaviour for the
+life of the process (it answers `2025-11-25`, `2025-06-18`,
+`2025-03-26` or `2024-11-05`, whichever was asked, else the newest), and
+otherwise each request must name `2026-07-28`. The specification's pages
+on `ping` and on batches for the new revision were not found; `ping` is
+answered with an empty result, and a batch is refused as an invalid
+request. No client has been run against it except this project's own
+tests and a shell pipe; the hands-on checklist is the first real one.
+
+**Two more results.** Beside *created*, *updated*, *unchanged*, *yours*,
+*accepted* and *removed*, an item can be *interrupted* (it belongs to a
+call that died before it could be shown to have saved: it is neither
+made nor replaced until the owner says) and *orphaned* (the folder or
+observation it was to go in is no longer in the review folder).
+
+**Exact lookups.** An answer is exact when the query, without spacing
+and case, is the atlas's identity or one of the designations in its
+label: `M 33`, `NGC 598`, `Sirius`, and `Messier 33` as `M 33`. A
+descriptive name such as *Andromeda Galaxy* or *Jupiter's Ghost* is
+found but uncertain. The names of the Sun, the Moon, the planets and
+the larger moons, in English and Norwegian, are never looked up.
+
+**The stale-edit notice** is a question with three answers: *Show
+Current*, *Save Mine Anyway* and *Back to My Draft*. *Show Current*
+describes the entry as it now is (title, folder, time, place, note, the
+number of field values) and returns to the question; it does not open
+a second editor. *Save Mine Anyway* replaces the entry that was shown,
+and asks again if it changed once more in the meantime. An entry that
+was deleted meanwhile is reported as not saved, with the draft kept.
+
+**Status with the integration off** does not look at the library at
+all, and reports it as *not read*.
+
+**Limits.** A call takes at most 200 items; folders inside a review
+folder go at most 8 deep; a task key is at most 200 characters and an
+item key 300.
+
+**Not built here:** HTTP or any network transport, Solar System
+subjects, defining fields, deleting, moving out of a review folder,
+restore or export through the operations. The Windows launcher is built
+with a console and is unverified.
