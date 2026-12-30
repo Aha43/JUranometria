@@ -19,6 +19,7 @@ import juranometria.ui.language.InterfaceText;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -246,5 +247,81 @@ class PlaceAndTimePanelTest {
                 "an hour on, the field follows the module");
         assertEquals("Lokal stjernetid", ((javax.swing.JLabel) named(panel,
                 "siderealField").getParent().getComponent(0)).getText());
+    }
+
+    // ---- Keep meridian fixed and Clock mode (#770, ruled on #764) ----------
+
+    /** Presses a box as a reader does: its state, then its listeners. */
+    private static void press(AbstractButton box) {
+        box.setSelected(!box.isSelected());
+        for (var listener : box.getActionListeners()) {
+            listener.actionPerformed(new java.awt.event.ActionEvent(box,
+                    java.awt.event.ActionEvent.ACTION_PERFORMED, ""));
+        }
+    }
+
+    private static String holdStatus(PlaceAndTimePanel panel) {
+        return named(panel, "holdStatus").getAccessibleContext().getAccessibleName();
+    }
+
+    @Test
+    void thePanelOffersClockModeOnlyWithTheMeridianFixedAndSaysWhatIsInForce()
+            throws Exception {
+        javax.swing.SwingUtilities.invokeAndWait(() -> {
+            juranometria.ui.ChartViewController controller =
+                    new juranometria.ui.ChartViewController();
+            controller.recenter(new juranometria.chart.SkyPosition(80.0, 30.0), 120.0);
+            MeridianHold hold = new MeridianHold(controller, module,
+                    () -> WHEN.plusSeconds(3600), (period, tick) -> () -> { }, () -> false);
+            InterfaceText en = InterfaceText.forLanguage("en");
+            PlaceAndTimePanel panel = new PlaceAndTimePanel(module,
+                    PlaceStore.forNode(node), hold::readClock, en, hold);
+            AbstractButton fixed = (AbstractButton) named(panel, "keepMeridianFixed");
+            AbstractButton clock = (AbstractButton) named(panel, "clockMode");
+            assertFalse(fixed.isSelected(), "off at the start");
+            assertFalse(clock.isEnabled(), "Clock mode waits for the switch");
+            assertEquals("The page stays where it is when the chart time changes.",
+                    holdStatus(panel));
+            press(fixed);
+            assertTrue(hold.fixed());
+            assertTrue(clock.isEnabled());
+            assertEquals("The meridian is kept through the centre of the chart."
+                    + " Update to now moves the sky past it.", holdStatus(panel));
+            press(clock);
+            assertTrue(hold.running());
+            assertEquals("Clock mode is on: the clock is read every 30 seconds."
+                    + " Dragging and zooming are held.", holdStatus(panel));
+            // Whoever turns it off, the boxes follow and the line says why.
+            controller.recenter(new juranometria.chart.SkyPosition(10.0, 10.0));
+            assertFalse(fixed.isSelected());
+            assertFalse(clock.isSelected());
+            assertFalse(clock.isEnabled());
+            assertEquals("Keep meridian fixed was turned off: the chart was moved off"
+                    + " the meridian.", holdStatus(panel));
+            // An explicit time edit stops the clock and keeps the switch.
+            press(fixed);
+            press(clock);
+            module.observer(module.observer().at(WHEN.plusSeconds(86400 * 40)));
+            assertTrue(fixed.isSelected());
+            assertFalse(clock.isSelected());
+            assertEquals("Clock mode stopped: the chart time was set. The meridian is"
+                    + " still kept fixed.", holdStatus(panel));
+            // Norwegian carries the same two boxes.
+            PlaceAndTimePanel norsk = new PlaceAndTimePanel(module,
+                    PlaceStore.forNode(node), hold::readClock,
+                    InterfaceText.forLanguage("nb-NO"), hold);
+            assertEquals("Hold meridianen fast",
+                    ((AbstractButton) named(norsk, "keepMeridianFixed")).getText());
+            assertEquals("Klokkemodus",
+                    ((AbstractButton) named(norsk, "clockMode")).getText());
+        });
+    }
+
+    @Test
+    void aPanelWithoutAHoldIsThePanelAsItWas() {
+        PlaceAndTimePanel panel = host("en");
+        assertNull(named(panel, "keepMeridianFixed"));
+        assertNull(named(panel, "clockMode"));
+        assertNull(named(panel, "holdStatus"));
     }
 }

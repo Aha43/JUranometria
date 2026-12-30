@@ -26,8 +26,8 @@ System as stated, and whether that fits a 900 px companion.
 
 | language | Sun dialog | Moon dialog | Sun group, card | Sun group, table | Moon group, card | Moon group, table | both, card | Controller, Solar System collapsed | Controller, Sun open | Controller, both open |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `en` | 433 | 433 | 347 | 256 | 398 | 256 | 775 | 1119 | 1496 | 1864 |
-| `nb-NO` | 433 | 433 | 347 | 256 | 398 | 256 | 775 | 1089 | 1466 | 1834 |
+| `en` | 433 | 433 | 347 | 256 | 398 | 256 | 775 | 1136 | 1513 | 1881 |
+| `nb-NO` | 433 | 433 | 347 | 256 | 398 | 256 | 775 | 1106 | 1483 | 1851 |
 
 ## A table's height by its rows
 

@@ -136,8 +136,8 @@ A control with no decision is listed as **UNDECIDED**. The gate fails on one.
 | Place and Time | JCheckBox | Zenith | Mark the point overhead | Marks the point directly above you. It is drawn with the observer's lines and has no sh... | hovered |
 | Place and Time | JCheckBox | Altitude ticks | Graduate the meridian every 10° of altitude above the horizon | Marks the meridian every 10° of altitude from the horizon to the zenith, with the figur... | hovered |
 | Place and Time | JCheckBox | Subdue below horizon | Draw the sky below the mathematical horizon at reduced contrast | Reduces the contrast of celestial content below the observer’s mathematical horizon. | hovered |
-| Place and Time | JButton | Update to now | Reads the clock once and freezes the chart at that instant | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. | hovered |
-| Place and Time | JButton | Centre on zenith | Move the chart to the point overhead | Moves the page to the point directly above you. This is the only control in this window... | hovered |
+| Place and Time | JButton | Update to now | Reads the clock once and freezes the chart at that instant | Freezes the chart at the present moment. The clock is read once; nothing moves afterwar... | hovered |
+| Place and Time | JButton | Centre on zenith | Move the chart to the point overhead | Moves the page to the point directly above you at the chart time as it stands. The cloc... | hovered |
 | Controls | JToggleButton | ▾ Place and Time | Show or hide this section | A hidden section keeps everything it is set to; whether it is hidden is remembered. | hovered |
 | Solar System | JToggleButton | ▾ Sun | Show or hide this section | A hidden section keeps everything it is set to; whether it is hidden is remembered. | hovered |
 | Solar System | JRadioButton | At chart time | One row, at the chart time | Shows a single row: the Sun at the chart time. | hovered |

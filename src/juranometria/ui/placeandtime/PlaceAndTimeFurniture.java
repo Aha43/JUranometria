@@ -39,8 +39,10 @@ public final class PlaceAndTimeFurniture {
 
     /** The box's identity, which the view report names. */
     public static final String IDENTITY = "place-and-time";
-    /** The box's one action. */
+    /** The box's first action. */
     public static final String UPDATE_TO_NOW = "update-to-now";
+    /** The box's second action (#770, ruling M-1 on #764). */
+    public static final String CENTRE_ON_ZENITH = "centre-on-zenith";
 
     /** The instant as Place and Time writes it, to the second. */
     private static final DateTimeFormatter SHOWN = DateTimeFormatter
@@ -71,6 +73,64 @@ public final class PlaceAndTimeFurniture {
                 update.run();
             }
         });
+    }
+
+    /**
+     * The same box with <em>Centre on zenith</em> beside <em>Update to
+     * now</em>, saying what the session's hold has in force (#770,
+     * rulings M-1 to M-3 and M-10 on #764). Centre on zenith is Place
+     * and Time's own action, unchanged: it uses the chart time as it
+     * stands and reads no clock.
+     */
+    public static void offer(MeridianModule module, BooleanSupplier dependents,
+                             UpdateToNow update, InterfaceText said, MeridianHold hold) {
+        if (module == null || dependents == null || update == null || said == null
+                || hold == null) {
+            throw new IllegalArgumentException(
+                    "the box is offered for a module, its dependents, its action,"
+                            + " in a language, with the session's hold");
+        }
+        module.offerFurniture(() -> {
+            boolean timeDependent = module.meridianShowing() || module.horizonShowing()
+                    || module.zenithShowing() || dependents.getAsBoolean();
+            return timeDependent
+                    ? List.of(box(module.observer(), said, hold.fixed(), hold.running()))
+                    : List.<Furniture>of();
+        }, action -> {
+            if (UPDATE_TO_NOW.equals(action)) {
+                update.run();
+            } else if (CENTRE_ON_ZENITH.equals(action)) {
+                module.centreOnZenith();
+            }
+        });
+    }
+
+    /**
+     * The box with its two actions: what it says for this observer, and,
+     * on screen only, what the hold has in force. Paper gets the box as
+     * it always was - a sheet is of one instant and nothing on it moves.
+     */
+    public static Furniture box(Observer at, InterfaceText said, boolean fixed,
+                                boolean clock) {
+        Furniture plain = box(at, said);
+        List<String> screen = new java.util.ArrayList<>();
+        StringBuilder spoken = new StringBuilder(plain.spoken());
+        if (fixed) {
+            screen.add(said.say("furniture.placeandtime.fixed"));
+            spoken.append(' ').append(said.say("furniture.placeandtime.spoken.fixed"));
+        }
+        if (clock) {
+            screen.add(said.say("furniture.placeandtime.clock",
+                    Long.toString(MeridianHold.PERIOD.toSeconds())));
+            spoken.append(' ').append(said.say("furniture.placeandtime.spoken.clock"));
+        }
+        return new Furniture(IDENTITY, plain.heading(), plain.lines(), screen,
+                List.of(plain.action(),
+                        new Furniture.Action(CENTRE_ON_ZENITH,
+                                said.say("furniture.placeandtime.centre.action"),
+                                null,
+                                said.say("furniture.placeandtime.centre.explain"))),
+                spoken.toString(), plain.described(), false);
     }
 
     /** The box, while a layer drawn for the instant is on; none otherwise. */

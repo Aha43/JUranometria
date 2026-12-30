@@ -43,6 +43,36 @@ public final class ChartViewController {
      */
     private ChartViewState ordinaryBefore;
 
+    /**
+     * Whether something holds the page against zooming and panning
+     * (#770, ruling M-11 on #764: Clock mode). Nothing does until told.
+     */
+    private java.util.function.BooleanSupplier viewHeld = () -> false;
+
+    /**
+     * Names what holds the page: while it answers true, no zoom step and
+     * no pan is applied, and neither zoom is offered. A recentre is
+     * never held - an explicit navigation is the reader's, and whoever
+     * holds the page decides what follows from it.
+     */
+    public void holdViewWhile(java.util.function.BooleanSupplier held) {
+        if (held == null) {
+            throw new IllegalArgumentException("a hold to consult");
+        }
+        this.viewHeld = held;
+        closerOfferChanged();
+    }
+
+    /** Told when what holds the page changes, so the zoom controls ask again. */
+    public void viewHoldChanged() {
+        closerOfferChanged();
+    }
+
+    /** Whether the page is held against zooming and panning now. */
+    public boolean viewHeld() {
+        return viewHeld.getAsBoolean();
+    }
+
     /** A controller that accepts every state; for tests without coverage. */
     public ChartViewController() {
         this(anyState -> true);
@@ -87,7 +117,7 @@ public final class ChartViewController {
     }
 
     public boolean canZoomIn() {
-        return zoomInTarget().isPresent();
+        return !viewHeld() && zoomInTarget().isPresent();
     }
 
     /**
@@ -127,7 +157,7 @@ public final class ChartViewController {
     }
 
     public boolean canZoomOut() {
-        return state.canZoomOut() && isViewValid.test(state.zoomOut());
+        return !viewHeld() && state.canZoomOut() && isViewValid.test(state.zoomOut());
     }
 
     public boolean canDecreaseMagnitudeLimit() {
@@ -145,10 +175,16 @@ public final class ChartViewController {
      * centre; nothing where neither is available.
      */
     public void zoomIn() {
+        if (viewHeld()) {
+            return;
+        }
         zoomInTarget().ifPresent(this::update);
     }
 
     public void zoomOut() {
+        if (viewHeld()) {
+            return;
+        }
         update(state.zoomOut());
     }
 
@@ -291,8 +327,9 @@ public final class ChartViewController {
     public boolean pan(juranometria.chart.SkyPosition grabbed,
                        juranometria.project.PlanePoint target) {
         // Refused on the whole sky (#687, R-9): its central meridian
-        // follows the observer, not the hand.
-        if (state.wholeSky()) {
+        // follows the observer, not the hand. Refused while the page is
+        // held (#770, M-11).
+        if (state.wholeSky() || viewHeld()) {
             return false;
         }
         juranometria.project.PanSolver.PanSolution solution =
@@ -356,7 +393,7 @@ public final class ChartViewController {
                                      int heightPx) {
         // Refused on the whole sky (#687, R-9): zoom never enters or
         // leaves it, and the wheel visibly does nothing.
-        if (state.wholeSky()) {
+        if (state.wholeSky() || viewHeld()) {
             return PointerZoomOutcome.AT_BOUND;
         }
         // At the floor or a closer field, zoom in is the closer step

@@ -57,14 +57,17 @@ arrangement at its frozen instant.
 | 2026-03-20 21:33:00 | The chart time: the one moment every line and body is drawn for, as 2026-03-20 21:33:00 | Chart time (UTC) | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | Local sidereal time | — | Local sidereal time | — |
 | 10:09 | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date | Local sidereal time | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| The chart is drawn for that instant and stays there. Nothing ticks. | — | The chart is drawn for that instant and stays there. Nothing ticks. | — |
+| The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — |
 | Meridian | Draw the great circle through both celestial poles and your zenith (⌘K then R) | Show Meridian | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | Mathematical horizon | Draw where the sky meets a perfectly flat, transparent Earth (⌘K then H) | Show Mathematical horizon | Draws the circle where the sky would meet a flat and transparent Earth; your own horizon has hills and air in it. It lasts as long as this session. |
 | Zenith | Mark the point overhead | Show Zenith | Marks the point directly above you. It is drawn with the observer's lines and has no shortcut of its own. |
 | Altitude ticks | Graduate the meridian every 10° of altitude above the horizon | Show Altitude ticks | Marks the meridian every 10° of altitude from the horizon to the zenith, with the figure beside each tick. It is drawn with the meridian and has no shortcut of its own. |
 | Subdue below horizon | Draw the sky below the mathematical horizon at reduced contrast | Subdue below horizon | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
-| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
-| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
+| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
+| Keep meridian fixed | Keep the meridian through the centre of the chart as time advances | Keep meridian fixed | Slides the page sideways onto your meridian and keeps it there. When the chart time or place changes, the page follows, so the meridian stays through the centre, nearly vertical, while the sky moves past it. Dragging moves along the meridian and zooming keeps the centre. Going to an object, opening a bookmark or showing the whole sky turns it off. It is off each time the atlas starts. |
+| Clock mode | Read the clock every 30 seconds and keep the chart at the present | Clock mode | Reads the clock at once and then every 30 seconds, with the meridian kept fixed. Dragging and zooming are held while it runs; selecting and inspecting still work. Setting a chart time, opening a bookmark, going to an object or showing the whole sky stops it, and the chart stays at the last instant read. |
+| The page stays where it is when the chart time changes. | — | The page stays where it is when the chart time changes. | — |
 | ▸ Emphasis | Show or hide this section | Emphasis, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▾ Chart Options | Show or hide this section | Chart Options, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▸ Deep sky | Show or hide this section | Deep sky, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
@@ -126,14 +129,17 @@ arrangement at its frozen instant.
 | 2026-03-20 21:33:00 | The chart time: the one moment every line and body is drawn for, as 2026-03-20 21:33:00 | Chart time (UTC) | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | Local sidereal time | — | Local sidereal time | — |
 | 10:09 | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date | Local sidereal time | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| The chart is drawn for that instant and stays there. Nothing ticks. | — | The chart is drawn for that instant and stays there. Nothing ticks. | — |
+| The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — |
 | Meridian | Draw the great circle through both celestial poles and your zenith (⌘K then R) | Show Meridian | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | Mathematical horizon | Draw where the sky meets a perfectly flat, transparent Earth (⌘K then H) | Show Mathematical horizon | Draws the circle where the sky would meet a flat and transparent Earth; your own horizon has hills and air in it. It lasts as long as this session. |
 | Zenith | Mark the point overhead | Show Zenith | Marks the point directly above you. It is drawn with the observer's lines and has no shortcut of its own. |
 | Altitude ticks | Graduate the meridian every 10° of altitude above the horizon | Show Altitude ticks | Marks the meridian every 10° of altitude from the horizon to the zenith, with the figure beside each tick. It is drawn with the meridian and has no shortcut of its own. |
 | Subdue below horizon | Draw the sky below the mathematical horizon at reduced contrast | Subdue below horizon | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
-| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
-| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
+| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
+| Keep meridian fixed | Keep the meridian through the centre of the chart as time advances | Keep meridian fixed | Slides the page sideways onto your meridian and keeps it there. When the chart time or place changes, the page follows, so the meridian stays through the centre, nearly vertical, while the sky moves past it. Dragging moves along the meridian and zooming keeps the centre. Going to an object, opening a bookmark or showing the whole sky turns it off. It is off each time the atlas starts. |
+| Clock mode | Read the clock every 30 seconds and keep the chart at the present | Clock mode | Reads the clock at once and then every 30 seconds, with the meridian kept fixed. Dragging and zooming are held while it runs; selecting and inspecting still work. Setting a chart time, opening a bookmark, going to an object or showing the whole sky stops it, and the chart stays at the last instant read. |
+| The page stays where it is when the chart time changes. | — | The page stays where it is when the chart time changes. | — |
 | ▸ Emphasis | Show or hide this section | Emphasis, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▾ Chart Options | Show or hide this section | Chart Options, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▸ Deep sky | Show or hide this section | Deep sky, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
@@ -248,14 +254,17 @@ arrangement at its frozen instant.
 | 2026-03-20 21:33:00 | The chart time: the one moment every line and body is drawn for, as 2026-03-20 21:33:00 | Chart time (UTC) | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
 | Local sidereal time | — | Local sidereal time | — |
 | 10:09 | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date | Local sidereal time | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
-| The chart is drawn for that instant and stays there. Nothing ticks. | — | The chart is drawn for that instant and stays there. Nothing ticks. | — |
+| The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — |
 | Meridian | Draw the great circle through both celestial poles and your zenith (⌘K then R) | Show Meridian | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
 | Mathematical horizon | Draw where the sky meets a perfectly flat, transparent Earth (⌘K then H) | Show Mathematical horizon | Draws the circle where the sky would meet a flat and transparent Earth; your own horizon has hills and air in it. It lasts as long as this session. |
 | Zenith | Mark the point overhead | Show Zenith | Marks the point directly above you. It is drawn with the observer's lines and has no shortcut of its own. |
 | Altitude ticks | Graduate the meridian every 10° of altitude above the horizon | Show Altitude ticks | Marks the meridian every 10° of altitude from the horizon to the zenith, with the figure beside each tick. It is drawn with the meridian and has no shortcut of its own. |
 | Subdue below horizon | Draw the sky below the mathematical horizon at reduced contrast | Subdue below horizon | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
-| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
-| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you. This is the only control in this window that moves the chart. |
+| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
+| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
+| Keep meridian fixed | Keep the meridian through the centre of the chart as time advances | Keep meridian fixed | Slides the page sideways onto your meridian and keeps it there. When the chart time or place changes, the page follows, so the meridian stays through the centre, nearly vertical, while the sky moves past it. Dragging moves along the meridian and zooming keeps the centre. Going to an object, opening a bookmark or showing the whole sky turns it off. It is off each time the atlas starts. |
+| Clock mode | Read the clock every 30 seconds and keep the chart at the present | Clock mode | Reads the clock at once and then every 30 seconds, with the meridian kept fixed. Dragging and zooming are held while it runs; selecting and inspecting still work. Setting a chart time, opening a bookmark, going to an object or showing the whole sky stops it, and the chart stays at the last instant read. |
+| The page stays where it is when the chart time changes. | — | The page stays where it is when the chart time changes. | — |
 | Latitude must be between −90° and 90°. Kept 59.913. | — | Latitude must be between −90° and 90°. Kept 59.913. | — |
 | ▸ Emphasis | Show or hide this section | Emphasis, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▾ Chart Options | Show or hide this section | Chart Options, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
@@ -363,7 +372,7 @@ arrangement at its frozen instant.
 | ▾ Solar System | — | Solar System | — |
 | Bookmarks | — | Bookmarks | — |
 | Chart time: 2026-03-20 21:33:00 UTC | — | Chart time: 2026-03-20 21:33:00 UTC | — |
-| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | ▾ Sun | Show or hide this section | Sun, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | Computed for chart time 2026-03-20 21:33:00 UTC at latitude 59.913, longitude 10.752 east. | — | Computed for chart time 2026-03-20 21:33:00 UTC at latitude 59.913, longitude 10.752 east. | — |
 | At chart time | One row, at the chart time | Show the Sun at the chart time | Shows a single row: the Sun at the chart time. |
@@ -410,7 +419,7 @@ arrangement at its frozen instant.
 | ▾ Solar System | — | Solar System | — |
 | Bookmarks | — | Bookmarks | — |
 | Chart time: 2026-03-20 21:33:00 UTC | — | Chart time: 2026-03-20 21:33:00 UTC | — |
-| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards. |
+| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
 | ▸ Sun | Show or hide this section | Sun, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▸ Mercury | Show or hide this section | Mercury, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
 | ▸ Venus | Show or hide this section | Venus, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
@@ -488,6 +497,78 @@ arrangement at its frozen instant.
 | Restore Defaults | Return to the atlas defaults: every layer and deep-sky family in this window on, the title block on, the magnitude key off, and the chart on white paper. You are asked first. | Restore Defaults | Returns every choice in this window to the atlas defaults, on the chart at once and remembered. Because nothing takes it back, you are asked first. |
 | Keep one section open | Opening a section closes the others on its tab | Keep one section open | On the Chart and Solar System tabs, opening a section closes the other sections there; each tab keeps its own open section, and the groups inside Chart Options are not affected. Turning it off reopens nothing. Remembered. |
 
+### clock
+
+![](companion-en-9-clock.png)
+
+| shown | hovered | spoken as | read out |
+|---|---|---|---|
+| JUranometria Controller | — | JUranometria Controller | Controls you can keep beside the chart while you read it |
+| — | — | Controller tabs | Three tabs: the chart's controls, the Solar System's bodies, and your bookmarks. Choosing a tab computes nothing; the tab last chosen is remembered. |
+| ▾ Chart | — | Chart | — |
+| Solar System | — | Solar System | — |
+| Bookmarks | — | Bookmarks | — |
+| ▾ Chart controls | Show or hide this section | Chart controls, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| — | Zoom in (⌘=) | Zoom in | Shows a narrower field, with fainter stars on it |
+| — | Zoom out (⌘-) | Zoom out | Unavailable: this is the widest field the atlas draws |
+| Lock zoom | When on, the mouse wheel and the trackpad do not change the field. The zoom buttons and View's zoom items still do. | Lock zoom | Off, scrolling over the chart zooms in and out; on, it does nothing, so a careless wheel or trackpad cannot change the field. Zoom In, Zoom Out and their keys still change it, and the choice is remembered. |
+| — | Show fewer stars with a brighter magnitude limit | Fewer stars | Draws only the brighter stars, one step at a time |
+| — | Unavailable: V 8.0 is the faintest magnitude limit | More stars | Unavailable: V 8.0 is the faintest magnitude limit the atlas draws |
+| — | Reset view: back to the atlas's first page | Reset view | Returns the chart to where every reader begins, and clears the search; what the chart draws is left as you chose it |
+| — | Show the Inspector: what the selected mark is (⌘I) | Inspector | Hidden; press to open the panel that identifies what you selected and lists what is on this page. |
+| — | When on, choosing objects adds them to the working selection and choosing them again removes them, instead of replacing the selection. The platform's add-to-selection modifier always works. | Accumulate selection | Off, each object you choose replaces the working selection; on, it is added to it, and choosing it again takes it out. Holding the platform's add-to-selection modifier does the same whether this is on or off. |
+| — | Find an object or J2000 coordinates, e.g. M 31, NGC 224, TYC 2801-2090-1, or 0:42:44 +41:16:09 | Search the atlas | Type a Messier or NGC number, a star's catalogue identity, or a J2000 right ascension and declination, then press Enter; the chart goes there and marks an object it finds |
+| Field 8° · Stars to V 8.0 | — | Field 8° · Stars to V 8.0 | — |
+| ▾ Pointer navigation | Show or hide this section | Pointer navigation, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| Free | — | Free | A drag moves the chart in any direction, as it always has. |
+| Horizontal only | — | Horizontal only | A drag moves the page only across the screen, whatever the lines in the sky do. |
+| Vertical only | — | Vertical only | A drag moves the page only up and down the screen, whatever the lines in the sky do. |
+| Locked | — | Locked | Dragging does not move the chart; clicking still selects. |
+| Dragging moves the page across or up and down the screen, not along a line in the sky. Hold Shift while you drag to keep that one drag to its main direction. | — | Dragging moves the page across or up and down the screen, not along a line in the sky. Hold Shift while you drag to keep that one drag to its main direction. | — |
+| ▾ Place and Time | Show or hide this section | Place and Time, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| Latitude | — | Latitude | — |
+| 59.913 | Degrees north of the equator, e.g. 59.913; south is negative, -90 to 90 | Latitude | Degrees north of the equator, negative south, -90 to 90 |
+| Longitude, east positive | — | Longitude, east positive | — |
+| 10.752 | Degrees east of Greenwich, e.g. 10.752; west is negative | Longitude, east positive | Degrees east of Greenwich; west is negative |
+| Chart time (UTC) | — | Chart time (UTC) | — |
+| 2026-03-20 21:33:00 | The chart time: the one moment every line and body is drawn for, as 2026-03-20 21:33:00 | Chart time (UTC) | The chart time: the one instant the reference lines and every enabled body are drawn for. It does not advance until you change it. |
+| Local sidereal time | — | Local sidereal time | — |
+| 10:09 | Hours:minutes of local apparent sidereal time, as 03:17; the chart time moves to it on the same UTC date | Local sidereal time | Sets the chart time to the instant on the chart time's UTC date when this local apparent sidereal time stands on the meridian, the nearer one when the date holds it twice. The date is changed in the chart time field, never here. |
+| The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — | The chart is drawn for that instant and stays there. Nothing ticks unless Clock mode is on. | — |
+| Meridian | Draw the great circle through both celestial poles and your zenith (⌘K then R) | Show Meridian | Draws the line that runs from due north, through the point overhead, to due south. It lasts as long as this session. |
+| Mathematical horizon | Draw where the sky meets a perfectly flat, transparent Earth (⌘K then H) | Show Mathematical horizon | Draws the circle where the sky would meet a flat and transparent Earth; your own horizon has hills and air in it. It lasts as long as this session. |
+| Zenith | Mark the point overhead | Show Zenith | Marks the point directly above you. It is drawn with the observer's lines and has no shortcut of its own. |
+| Altitude ticks | Graduate the meridian every 10° of altitude above the horizon | Show Altitude ticks | Marks the meridian every 10° of altitude from the horizon to the zenith, with the figure beside each tick. It is drawn with the meridian and has no shortcut of its own. |
+| Subdue below horizon | Draw the sky below the mathematical horizon at reduced contrast | Subdue below horizon | Reduces the contrast of celestial content below the observer’s mathematical horizon. |
+| Update to now | Reads the clock once and freezes the chart at that instant | Update to now | Freezes the chart at the present moment. The clock is read once; nothing moves afterwards unless Clock mode is on. |
+| Centre on zenith | Move the chart to the point overhead | Centre on zenith | Moves the page to the point directly above you at the chart time as it stands. The clock is not read. |
+| Keep meridian fixed | Keep the meridian through the centre of the chart as time advances | Keep meridian fixed | Slides the page sideways onto your meridian and keeps it there. When the chart time or place changes, the page follows, so the meridian stays through the centre, nearly vertical, while the sky moves past it. Dragging moves along the meridian and zooming keeps the centre. Going to an object, opening a bookmark or showing the whole sky turns it off. It is off each time the atlas starts. |
+| Clock mode | Read the clock every 30 seconds and keep the chart at the present | Clock mode | Reads the clock at once and then every 30 seconds, with the meridian kept fixed. Dragging and zooming are held while it runs; selecting and inspecting still work. Setting a chart time, opening a bookmark, going to an object or showing the whole sky stops it, and the chart stays at the last instant read. |
+| Clock mode is on: the clock is read every 30 seconds. Dragging and zooming are held. | — | Clock mode is on: the clock is read every 30 seconds. Dragging and zooming are held. | — |
+| ▸ Emphasis | Show or hide this section | Emphasis, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| ▾ Chart Options | Show or hide this section | Chart Options, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| ▸ Deep sky | Show or hide this section | Deep sky, collapsed | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| ▾ Stars | Show or hide this section | Stars, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| Star names | Traditional proper names such as Betelgeuse. Shortcut: ⌘K then S. | Star names | Traditional proper names such as Betelgeuse. Switch it here or from the chart with ⌘K then S. |
+| Bayer letters | Greek and Latin Bayer designations such as alpha Orionis. Shortcut: ⌘K then Y. | Bayer letters | Greek and Latin Bayer designations such as alpha Orionis. Switch it here or from the chart with ⌘K then Y. |
+| Flamsteed numbers | Flamsteed catalogue numbers on the regional charts. Shortcut: ⌘K then M. | Flamsteed numbers | Flamsteed catalogue numbers on the regional charts. Switch it here or from the chart with ⌘K then M. |
+| All star identities where they fit | Every star name, letter and number that fits, beside the usual labels | Show all star identities where they fit | Writes every name, Bayer letter and Flamsteed number the star catalogue knows for the stars on the page - of the kinds switched on above - wherever one fits. The usual labels keep their places; an identity with no free room is left out, so not every identity appears. Flamsteed numbers still appear only on fields narrower than 12°. |
+| ▾ Constellations | Show or hide this section | Constellations, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| Constellation figures | The joined stick figures of the constellations. Complete figure lines may reach stars fainter than the stellar limit; raise the limit to show them. Shortcut: ⌘K then F. | Constellation figures | The joined stick figures of the constellations. Complete figure lines may reach stars fainter than the stellar limit; raise the limit to show them. Switch it here or from the chart with ⌘K then F. |
+| Constellation boundaries | The IAU boundaries, precessed from B1875. Shortcut: ⌘K then B. | Constellation boundaries | The IAU boundaries, precessed from B1875. Switch it here or from the chart with ⌘K then B. |
+| Constellation names | The figure's name, drawn where the figure is. Shortcut: ⌘K then N. | Constellation names | The figure's name, drawn where the figure is. Switch it here or from the chart with ⌘K then N. Requires constellation figures to be on. |
+| ▾ Chart | Show or hide this section | Chart, expanded | A hidden section keeps everything it is set to; whether it is hidden is remembered. |
+| Equatorial coordinate grid | ICRS/J2000 right-ascension and declination grid lines with coordinate labels. Shortcut: ⌘K then E. | Equatorial coordinate grid | ICRS/J2000 right-ascension and declination grid lines with coordinate labels. Switch it here or from the chart with ⌘K then E. |
+| Ecliptic | The ecliptic and its equinox and solstice marks. Shortcut: ⌘K then I. | Ecliptic | The ecliptic and its equinox and solstice marks. Switch it here or from the chart with ⌘K then I. |
+| Longitude scale | Graduate the ecliptic in degrees of longitude from the J2000 equinox | Ecliptic longitude scale | Marks the ecliptic in degrees of J2000 ecliptic longitude: every 10° with a figure every 30° on the whole sky and wide fields, closer steps on closer fields. The four equinox and solstice marks stand for 0°, 90°, 180° and 270°. Drawn with the ecliptic; no shortcut of its own. |
+| Solar longitude marker | Mark the Sun's ecliptic longitude at the chart time on the ecliptic | Solar longitude marker | Two carets on the ecliptic at the Sun's J2000 ecliptic longitude at the chart time, with the number beside them: the solar longitude the Sun table and the meteor showers state. It follows the chart time, not the place, and is drawn whether or not the Sun is shown. Drawn with the ecliptic; no shortcut of its own. |
+| Title block | The panel in the lower left stating the target, centre, frame, field width, limiting magnitude and orientation. Shortcut: ⌘K then T. | Title block | The panel in the lower left stating the target, centre, frame, field width, limiting magnitude and orientation. Switch it here or from the chart with ⌘K then T. |
+| Selected object box | Explain the last selected object in a box on the chart | Selected object box | Describes the last selected object in a small box on the chart, in the upper left where there is room, whenever it is on the page; the box travels to exported sheets and hides with the toolbar. |
+| Stellar-magnitude key | A key in the upper right showing the circle size the chart draws for three visual magnitudes, including this page's limit. Shortcut: ⌘K then J. | Stellar-magnitude key | A key in the upper right showing the circle size the chart draws for three visual magnitudes, including this page's limit. Switch it here or from the chart with ⌘K then J. |
+| Black sky | White stars and restrained light ink on a black ground, instead of the white-paper chart; a chart choice, independent of the application's light or dark appearance. Shortcut: ⌘K then K. | Black sky | White stars and restrained light ink on a black ground, instead of the white-paper chart; a chart choice, independent of the application's light or dark appearance. Switch it here or from the chart with ⌘K then K. |
+| Restore Defaults | Return to the atlas defaults: every layer and deep-sky family in this window on, the title block on, the magnitude key off, and the chart on white paper. You are asked first. | Restore Defaults | Returns every choice in this window to the atlas defaults, on the chart at once and remembered. Because nothing takes it back, you are asked first. |
+| Keep one section open | Opening a section closes the others on its tab | Keep one section open | On the Chart and Solar System tabs, opening a section closes the other sections there; each tab keeps its own open section, and the groups inside Chart Options are not affected. Turning it off reopens nothing. Remembered. |
+
 ## Norsk bokmål (`nb-NO`)
 
 ### open
@@ -527,14 +608,17 @@ arrangement at its frozen instant.
 | 2026-03-20 21:33:00 | Karttiden: det ene tidspunktet hver linje og hvert himmellegeme tegnes for, som 2026-03-20 21:33:00 | Karttid (UTC) | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | Lokal stjernetid | — | Lokal stjernetid | — |
 | 10:09 | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato | Lokal stjernetid | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. | — |
+| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — |
 | Meridian | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) | Vis meridianen | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | Matematisk horisont | Tegn der himmelen møter en helt flat og gjennomsiktig jord (⌘K deretter H) | Vis matematisk horisont | Tegner sirkelen der himmelen ville ha møtt en flat og gjennomsiktig jord; din egen horisont har åser og luft i seg. Valget gjelder ut denne økten. |
 | Senit | Marker punktet rett over deg | Vis senit | Markerer punktet rett over deg. Det tegnes sammen med observatørens linjer og har ingen egen hurtigtast. |
 | Høydemerker | Gradér meridianen for hver 10° høyde over horisonten | Vis høydemerker | Merker meridianen for hver 10° høyde fra horisonten til senit, med tallet ved hvert merke. Det tegnes sammen med meridianen og har ingen egen hurtigtast. |
 | Demp under horisonten | Tegn himmelen under den matematiske horisonten med redusert kontrast | Demp under horisonten | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
-| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
-| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
+| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
+| Hold meridianen fast | Hold meridianen gjennom midten av kartet mens tiden går | Hold meridianen fast | Flytter siden sidelengs til meridianen din og holder den der. Når kartets tidspunkt eller sted endres, følger siden med, slik at meridianen blir stående gjennom midten, nesten loddrett, mens himmelen beveger seg forbi. Å dra flytter langs meridianen, og zoom beholder midten. Å gå til et objekt, åpne et bokmerke eller vise hele himmelen slår det av. Det er av hver gang atlaset starter. |
+| Klokkemodus | Les klokken hvert 30. sekund og hold kartet ved nåtiden | Klokkemodus | Leser klokken med en gang og deretter hvert 30. sekund, med meridianen holdt fast. Draing og zoom er sperret mens den går; du kan fortsatt velge og inspisere. Å sette et tidspunkt, åpne et bokmerke, gå til et objekt eller vise hele himmelen stopper den, og kartet blir stående ved det siste tidspunktet som ble lest. |
+| Siden blir stående der den er når kartets tidspunkt endres. | — | Siden blir stående der den er når kartets tidspunkt endres. | — |
 | ▸ Fremheving | Vis eller skjul denne delen | Fremheving, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▾ Kartvalg | Vis eller skjul denne delen | Kartvalg, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▸ Dyphimmel | Vis eller skjul denne delen | Dyphimmel, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
@@ -596,14 +680,17 @@ arrangement at its frozen instant.
 | 2026-03-20 21:33:00 | Karttiden: det ene tidspunktet hver linje og hvert himmellegeme tegnes for, som 2026-03-20 21:33:00 | Karttid (UTC) | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | Lokal stjernetid | — | Lokal stjernetid | — |
 | 10:09 | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato | Lokal stjernetid | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. | — |
+| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — |
 | Meridian | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) | Vis meridianen | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | Matematisk horisont | Tegn der himmelen møter en helt flat og gjennomsiktig jord (⌘K deretter H) | Vis matematisk horisont | Tegner sirkelen der himmelen ville ha møtt en flat og gjennomsiktig jord; din egen horisont har åser og luft i seg. Valget gjelder ut denne økten. |
 | Senit | Marker punktet rett over deg | Vis senit | Markerer punktet rett over deg. Det tegnes sammen med observatørens linjer og har ingen egen hurtigtast. |
 | Høydemerker | Gradér meridianen for hver 10° høyde over horisonten | Vis høydemerker | Merker meridianen for hver 10° høyde fra horisonten til senit, med tallet ved hvert merke. Det tegnes sammen med meridianen og har ingen egen hurtigtast. |
 | Demp under horisonten | Tegn himmelen under den matematiske horisonten med redusert kontrast | Demp under horisonten | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
-| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
-| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
+| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
+| Hold meridianen fast | Hold meridianen gjennom midten av kartet mens tiden går | Hold meridianen fast | Flytter siden sidelengs til meridianen din og holder den der. Når kartets tidspunkt eller sted endres, følger siden med, slik at meridianen blir stående gjennom midten, nesten loddrett, mens himmelen beveger seg forbi. Å dra flytter langs meridianen, og zoom beholder midten. Å gå til et objekt, åpne et bokmerke eller vise hele himmelen slår det av. Det er av hver gang atlaset starter. |
+| Klokkemodus | Les klokken hvert 30. sekund og hold kartet ved nåtiden | Klokkemodus | Leser klokken med en gang og deretter hvert 30. sekund, med meridianen holdt fast. Draing og zoom er sperret mens den går; du kan fortsatt velge og inspisere. Å sette et tidspunkt, åpne et bokmerke, gå til et objekt eller vise hele himmelen stopper den, og kartet blir stående ved det siste tidspunktet som ble lest. |
+| Siden blir stående der den er når kartets tidspunkt endres. | — | Siden blir stående der den er når kartets tidspunkt endres. | — |
 | ▸ Fremheving | Vis eller skjul denne delen | Fremheving, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▾ Kartvalg | Vis eller skjul denne delen | Kartvalg, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▸ Dyphimmel | Vis eller skjul denne delen | Dyphimmel, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
@@ -718,14 +805,17 @@ arrangement at its frozen instant.
 | 2026-03-20 21:33:00 | Karttiden: det ene tidspunktet hver linje og hvert himmellegeme tegnes for, som 2026-03-20 21:33:00 | Karttid (UTC) | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
 | Lokal stjernetid | — | Lokal stjernetid | — |
 | 10:09 | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato | Lokal stjernetid | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
-| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv. | — |
+| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — |
 | Meridian | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) | Vis meridianen | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
 | Matematisk horisont | Tegn der himmelen møter en helt flat og gjennomsiktig jord (⌘K deretter H) | Vis matematisk horisont | Tegner sirkelen der himmelen ville ha møtt en flat og gjennomsiktig jord; din egen horisont har åser og luft i seg. Valget gjelder ut denne økten. |
 | Senit | Marker punktet rett over deg | Vis senit | Markerer punktet rett over deg. Det tegnes sammen med observatørens linjer og har ingen egen hurtigtast. |
 | Høydemerker | Gradér meridianen for hver 10° høyde over horisonten | Vis høydemerker | Merker meridianen for hver 10° høyde fra horisonten til senit, med tallet ved hvert merke. Det tegnes sammen med meridianen og har ingen egen hurtigtast. |
 | Demp under horisonten | Tegn himmelen under den matematiske horisonten med redusert kontrast | Demp under horisonten | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
-| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
-| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg. Dette er den eneste knappen i dette vinduet som flytter kartet. |
+| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
+| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
+| Hold meridianen fast | Hold meridianen gjennom midten av kartet mens tiden går | Hold meridianen fast | Flytter siden sidelengs til meridianen din og holder den der. Når kartets tidspunkt eller sted endres, følger siden med, slik at meridianen blir stående gjennom midten, nesten loddrett, mens himmelen beveger seg forbi. Å dra flytter langs meridianen, og zoom beholder midten. Å gå til et objekt, åpne et bokmerke eller vise hele himmelen slår det av. Det er av hver gang atlaset starter. |
+| Klokkemodus | Les klokken hvert 30. sekund og hold kartet ved nåtiden | Klokkemodus | Leser klokken med en gang og deretter hvert 30. sekund, med meridianen holdt fast. Draing og zoom er sperret mens den går; du kan fortsatt velge og inspisere. Å sette et tidspunkt, åpne et bokmerke, gå til et objekt eller vise hele himmelen stopper den, og kartet blir stående ved det siste tidspunktet som ble lest. |
+| Siden blir stående der den er når kartets tidspunkt endres. | — | Siden blir stående der den er når kartets tidspunkt endres. | — |
 | Breddegraden må ligge mellom −90° og 90°. Beholdt 59.913. | — | Breddegraden må ligge mellom −90° og 90°. Beholdt 59.913. | — |
 | ▸ Fremheving | Vis eller skjul denne delen | Fremheving, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▾ Kartvalg | Vis eller skjul denne delen | Kartvalg, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
@@ -833,7 +923,7 @@ arrangement at its frozen instant.
 | ▾ Solsystemet | — | Solsystemet | — |
 | Bokmerker | — | Bokmerker | — |
 | Karttid: 2026-03-20 21:33:00 UTC | — | Karttid: 2026-03-20 21:33:00 UTC | — |
-| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | ▾ Solen | Vis eller skjul denne delen | Solen, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | Beregnet for karttid 2026-03-20 21:33:00 UTC på bredde 59,913, lengde 10,752 øst. | — | Beregnet for karttid 2026-03-20 21:33:00 UTC på bredde 59,913, lengde 10,752 øst. | — |
 | Ved karttid | Én rad, ved karttiden | Vis Solen ved karttiden | Viser én rad: Solen ved karttiden. |
@@ -880,7 +970,7 @@ arrangement at its frozen instant.
 | ▾ Solsystemet | — | Solsystemet | — |
 | Bokmerker | — | Bokmerker | — |
 | Karttid: 2026-03-20 21:33:00 UTC | — | Karttid: 2026-03-20 21:33:00 UTC | — |
-| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå. |
+| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
 | ▸ Solen | Vis eller skjul denne delen | Solen, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▸ Merkur | Vis eller skjul denne delen | Merkur, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▸ Venus | Vis eller skjul denne delen | Venus, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
@@ -935,6 +1025,78 @@ arrangement at its frozen instant.
 | Stjernebildefigurer | — | Stjernebildefigurer | Løfter den fram på kartet - Stjernebildefigurer - til avkrysningen fjernes, Normal velges eller den ikke lenger kan tegnes; samme valg som Fremheving i verktøylinjen. Ingenting huskes etter at atlaset lukkes. |
 | Solsystemetiketter | — | Solsystemetiketter | Løfter den fram på kartet - Solsystemetiketter - til avkrysningen fjernes, Normal velges eller den ikke lenger kan tegnes; samme valg som Fremheving i verktøylinjen. Ingenting huskes etter at atlaset lukkes. |
 | Normal | — | Normal | Roer alle fremhevede strukturer på én gang, så kartet går tilbake til sin vanlige utforming. |
+| ▾ Kartvalg | Vis eller skjul denne delen | Kartvalg, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| ▸ Dyphimmel | Vis eller skjul denne delen | Dyphimmel, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| ▾ Stjerner | Vis eller skjul denne delen | Stjerner, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| Stjernenavn | Tradisjonelle egennavn som Betelgeuse. Snarvei: ⌘K deretter S. | Stjernenavn | Tradisjonelle egennavn som Betelgeuse. Slå det av eller på her eller fra kartet med ⌘K deretter S. |
+| Bayer-bokstaver | Greske og latinske Bayer-betegnelser som alpha Orionis. Snarvei: ⌘K deretter Y. | Bayer-bokstaver | Greske og latinske Bayer-betegnelser som alpha Orionis. Slå det av eller på her eller fra kartet med ⌘K deretter Y. |
+| Flamsteed-numre | Flamsteed-katalognumre på regionkartene. Snarvei: ⌘K deretter M. | Flamsteed-numre | Flamsteed-katalognumre på regionkartene. Slå det av eller på her eller fra kartet med ⌘K deretter M. |
+| Alle stjerneidentiteter der de får plass | Alle stjernenavn, bokstaver og nummer som får plass, ved siden av de vanlige etikettene | Vis alle stjerneidentiteter der de får plass | Skriver alle navn, Bayer-bokstaver og Flamsteed-nummer stjernekatalogen kjenner for stjernene på siden - av de slagene som er slått på over - der det er plass. De vanlige etikettene beholder plassene sine; en identitet uten ledig plass utelates, så ikke alle identiteter vises. Flamsteed-nummer vises fortsatt bare i felt smalere enn 12°. |
+| ▾ Stjernebilder | Vis eller skjul denne delen | Stjernebilder, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| Stjernebildefigurer | Strekfigurene som binder sammen stjernene i stjernebildene. Hele figurlinjer kan nå stjerner som er svakere enn grensemagnituden; øk grensen for å vise dem. Snarvei: ⌘K deretter F. | Stjernebildefigurer | Strekfigurene som binder sammen stjernene i stjernebildene. Hele figurlinjer kan nå stjerner som er svakere enn grensemagnituden; øk grensen for å vise dem. Slå det av eller på her eller fra kartet med ⌘K deretter F. |
+| Stjernebildegrenser | IAUs grenser, presesjonsjustert fra B1875. Snarvei: ⌘K deretter B. | Stjernebildegrenser | IAUs grenser, presesjonsjustert fra B1875. Slå det av eller på her eller fra kartet med ⌘K deretter B. |
+| Stjernebildenavn | Navnet på stjernebildet, plassert ved figuren. Snarvei: ⌘K deretter N. | Stjernebildenavn | Navnet på stjernebildet, plassert ved figuren. Slå det av eller på her eller fra kartet med ⌘K deretter N. Stjernebildefigurer må være slått på. |
+| ▾ Kart | Vis eller skjul denne delen | Kart, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| Ekvatorialt rutenett | Rutenett for rektascensjon og deklinasjon i ICRS/J2000, med koordinatmerking. Snarvei: ⌘K deretter E. | Ekvatorialt rutenett | Rutenett for rektascensjon og deklinasjon i ICRS/J2000, med koordinatmerking. Slå det av eller på her eller fra kartet med ⌘K deretter E. |
+| Ekliptikken | Ekliptikken og merkene for jevndøgn og solverv. Snarvei: ⌘K deretter I. | Ekliptikken | Ekliptikken og merkene for jevndøgn og solverv. Slå det av eller på her eller fra kartet med ⌘K deretter I. |
+| Lengdeskala | Gradér ekliptikken i lengdegrader fra J2000-jevndøgnet | Skala for ekliptisk lengde | Merker ekliptikken i grader ekliptisk lengde (J2000): hver 10° med tall for hver 30° på hele himmelen og i vide felt, tettere i trangere felt. De fire merkene for jevndøgn og solverv står for 0°, 90°, 180° og 270°. Tegnes sammen med ekliptikken og har ingen egen hurtigtast. |
+| Sollengdemerke | Merk solens ekliptiske lengde på karttidspunktet på ekliptikken | Sollengdemerke | To piler på ekliptikken ved solens ekliptiske lengde (J2000) på karttidspunktet, med tallet ved siden av: sollengden som soltabellen og meteorsvermene oppgir. Det følger karttidspunktet, ikke stedet, og tegnes enten solen vises eller ikke. Tegnes sammen med ekliptikken og har ingen egen hurtigtast. |
+| Tittelfelt | Feltet nede til venstre som oppgir mål, sentrum, referansesystem, synsfelt, grensemagnitude og orientering. Snarvei: ⌘K deretter T. | Tittelfelt | Feltet nede til venstre som oppgir mål, sentrum, referansesystem, synsfelt, grensemagnitude og orientering. Slå det av eller på her eller fra kartet med ⌘K deretter T. |
+| Boks for valgt objekt | Forklar det sist valgte objektet i en boks på kartet | Boks for valgt objekt | Beskriver det sist valgte objektet i en liten boks på kartet, øverst til venstre når det er plass, så lenge det er på siden; boksen følger med på eksporterte ark og skjules sammen med verktøylinjen. |
+| Magnitudeforklaring | En forklaring oppe til høyre som viser sirkelstørrelsen kartet tegner for tre visuelle magnituder, deriblant grensen for denne siden. Snarvei: ⌘K deretter J. | Magnitudeforklaring | En forklaring oppe til høyre som viser sirkelstørrelsen kartet tegner for tre visuelle magnituder, deriblant grensen for denne siden. Slå det av eller på her eller fra kartet med ⌘K deretter J. |
+| Svart himmel | Hvite stjerner og dempet, lyst blekk på svart bunn i stedet for kartet på hvitt papir; et kartvalg, uavhengig av om programmet har lyst eller mørkt utseende. Snarvei: ⌘K deretter K. | Svart himmel | Hvite stjerner og dempet, lyst blekk på svart bunn i stedet for kartet på hvitt papir; et kartvalg, uavhengig av om programmet har lyst eller mørkt utseende. Slå det av eller på her eller fra kartet med ⌘K deretter K. |
+| Gjenopprett standardvalg | Gå tilbake til atlasets standardvalg: alle lag og dyphimmelfamilier i dette vinduet på, tittelfeltet på, magnitudeforklaringen av og kartet på hvitt papir. Du blir spurt først. | Gjenopprett standardvalg | Setter alle valgene i vinduet tilbake til atlasets standardvalg, på kartet med en gang og husket. Fordi ingenting angrer det, blir du spurt først. |
+| Hold én seksjon åpen | Når du åpner en seksjon, lukkes de andre på samme fane | Hold én seksjon åpen | På fanene Kart og Solsystemet lukkes de andre seksjonene der når du åpner én; hver fane beholder sin egen åpne seksjon, og gruppene i Kartvalg påvirkes ikke. Når valget slås av, åpnes ingenting igjen. Valget huskes. |
+
+### clock
+
+![](companion-nb-NO-9-clock.png)
+
+| shown | hovered | spoken as | read out |
+|---|---|---|---|
+| JUranometria Kontroller | — | JUranometria Kontroller | Kontroller du kan ha ved siden av kartet mens du leser det |
+| — | — | Kontrollerens faner | Tre faner: kartets kontroller, solsystemets himmellegemer og bokmerkene dine. Å velge en fane beregner ingenting; fanen som sist ble valgt, huskes. |
+| ▾ Kart | — | Kart | — |
+| Solsystemet | — | Solsystemet | — |
+| Bokmerker | — | Bokmerker | — |
+| ▾ Kartkontroller | Vis eller skjul denne delen | Kartkontroller, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| — | Zoom inn (⌘=) | Zoom inn | Viser et smalere synsfelt med svakere stjerner |
+| — | Zoom ut (⌘-) | Zoom ut | Utilgjengelig: dette er atlasets største synsfelt |
+| Lås zoom | Når denne er på, endrer ikke musehjulet og styreflaten synsfeltet. Zoomknappene og zoompunktene under Vis gjør det fortsatt. | Lås zoom | Når denne er av, zoomer du inn og ut ved å rulle over kartet; når den er på, skjer ingenting, så et uforsiktig musehjul eller en styreflate kan ikke endre synsfeltet. Zoom inn, Zoom ut og tastene deres endrer det fortsatt, og valget huskes. |
+| — | Vis færre stjerner med en lysere grensemagnitude | Færre stjerner | Tegner bare lysere stjerner, ett steg om gangen |
+| — | Utilgjengelig: V 8.0 er den svakeste grensemagnituden | Flere stjerner | Utilgjengelig: V 8.0 er atlasets svakeste grensemagnitude |
+| — | Tilbakestill visningen: tilbake til atlasets første side | Tilbakestill visningen | Fører kartet tilbake til startsiden og tømmer søket; det du har valgt å vise på kartet, endres ikke |
+| — | Vis utforskeren: hva det valgte merket er (⌘I) | Utforskeren | Skjult; trykk for å åpne panelet som viser hva du har valgt og hva som finnes på denne siden |
+| — | Når denne er på, legges objektene du velger til i arbeidsutvalget. Velger du et objekt på nytt, tas det ut. Plattformens tast for å legge til i utvalget virker alltid. | Samle opp valgte objekter | Når denne er av, erstatter hvert nytt objekt arbeidsutvalget. Når den er på, legges objektet til; velger du det på nytt, tas det ut. Plattformens tast for å legge til i utvalget virker i begge tilfeller. |
+| — | Finn et objekt eller J2000-koordinater, f.eks. M 31, NGC 224, TYC 2801-2090-1 eller 0:42:44 +41:16:09 | Søk i atlaset | Skriv et Messier- eller NGC-nummer, en stjernes katalogidentitet eller en J2000-rektascensjon og -deklinasjon, og trykk Enter. Kartet flyttes dit, og et objekt det finner, markeres. |
+| Synsfelt 8° · Stjerner til V 8.0 | — | Synsfelt 8° · Stjerner til V 8.0 | — |
+| ▾ Navigering med pekeren | Vis eller skjul denne delen | Navigering med pekeren, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| Fri | — | Fri | Et drag flytter kartet i alle retninger, slik det alltid har gjort. |
+| Bare vannrett | — | Bare vannrett | Et drag flytter siden bare bortover på skjermen, uansett hvordan linjene på himmelen går. |
+| Bare loddrett | — | Bare loddrett | Et drag flytter siden bare opp og ned på skjermen, uansett hvordan linjene på himmelen går. |
+| Låst | — | Låst | Å dra flytter ikke kartet; et klikk velger fortsatt. |
+| Når du drar, flyttes siden bortover eller opp og ned på skjermen, ikke langs en linje på himmelen. Hold Skift mens du drar for å holde det ene draget i hovedretningen. | — | Når du drar, flyttes siden bortover eller opp og ned på skjermen, ikke langs en linje på himmelen. Hold Skift mens du drar for å holde det ene draget i hovedretningen. | — |
+| ▾ Sted og tid | Vis eller skjul denne delen | Sted og tid, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
+| Breddegrad | — | Breddegrad | — |
+| 59.913 | Grader nord for ekvator, f.eks. 59.913; sørlige breddegrader er negative, -90 til 90 | Breddegrad | Grader nord for ekvator; sørlige breddegrader er negative, -90 til 90 |
+| Lengdegrad, øst positiv | — | Lengdegrad, øst positiv | — |
+| 10.752 | Grader øst for Greenwich, f.eks. 10.752; vestlige lengdegrader er negative | Lengdegrad, øst positiv | Grader øst for Greenwich; vestlige lengdegrader er negative |
+| Karttid (UTC) | — | Karttid (UTC) | — |
+| 2026-03-20 21:33:00 | Karttiden: det ene tidspunktet hver linje og hvert himmellegeme tegnes for, som 2026-03-20 21:33:00 | Karttid (UTC) | Karttiden: det ene tidspunktet referanselinjene og hvert påslått himmellegeme tegnes for. Den går ikke videre før du endrer den. |
+| Lokal stjernetid | — | Lokal stjernetid | — |
+| 10:09 | Timer:minutter lokal tilsynelatende stjernetid, som 03:17; karttiden flyttes dit på samme UTC-dato | Lokal stjernetid | Setter karttiden til tidspunktet på karttidens UTC-dato da denne lokale tilsynelatende stjernetiden står på meridianen, det nærmeste når datoen har den to ganger. Datoen endres i karttidsfeltet, aldri her. |
+| Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — | Kartet tegnes for dette tidspunktet. Tiden går ikke videre av seg selv, unntatt i klokkemodus. | — |
+| Meridian | Tegn storsirkelen gjennom begge himmelpolene og senit (⌘K deretter R) | Vis meridianen | Tegner linjen som går fra rett nord, gjennom punktet rett over deg, til rett sør. Valget gjelder ut denne økten. |
+| Matematisk horisont | Tegn der himmelen møter en helt flat og gjennomsiktig jord (⌘K deretter H) | Vis matematisk horisont | Tegner sirkelen der himmelen ville ha møtt en flat og gjennomsiktig jord; din egen horisont har åser og luft i seg. Valget gjelder ut denne økten. |
+| Senit | Marker punktet rett over deg | Vis senit | Markerer punktet rett over deg. Det tegnes sammen med observatørens linjer og har ingen egen hurtigtast. |
+| Høydemerker | Gradér meridianen for hver 10° høyde over horisonten | Vis høydemerker | Merker meridianen for hver 10° høyde fra horisonten til senit, med tallet ved hvert merke. Det tegnes sammen med meridianen og har ingen egen hurtigtast. |
+| Demp under horisonten | Tegn himmelen under den matematiske horisonten med redusert kontrast | Demp under horisonten | Reduserer kontrasten til himmelinnhold under observatørens matematiske horisont. |
+| Oppdater til nå | Les klokken én gang og sett kartets tidspunkt til nå | Oppdater til nå | Tegner kartet for tidspunktet nå. Klokken leses én gang; tiden går ikke videre etterpå, unntatt i klokkemodus. |
+| Sentrer på senit | Flytt kartet til punktet rett over deg | Sentrer på senit | Flytter siden til punktet rett over deg ved kartets tidspunkt slik det står. Klokken leses ikke. |
+| Hold meridianen fast | Hold meridianen gjennom midten av kartet mens tiden går | Hold meridianen fast | Flytter siden sidelengs til meridianen din og holder den der. Når kartets tidspunkt eller sted endres, følger siden med, slik at meridianen blir stående gjennom midten, nesten loddrett, mens himmelen beveger seg forbi. Å dra flytter langs meridianen, og zoom beholder midten. Å gå til et objekt, åpne et bokmerke eller vise hele himmelen slår det av. Det er av hver gang atlaset starter. |
+| Klokkemodus | Les klokken hvert 30. sekund og hold kartet ved nåtiden | Klokkemodus | Leser klokken med en gang og deretter hvert 30. sekund, med meridianen holdt fast. Draing og zoom er sperret mens den går; du kan fortsatt velge og inspisere. Å sette et tidspunkt, åpne et bokmerke, gå til et objekt eller vise hele himmelen stopper den, og kartet blir stående ved det siste tidspunktet som ble lest. |
+| Klokkemodus er på: klokken leses hvert 30. sekund. Draing og zoom er sperret. | — | Klokkemodus er på: klokken leses hvert 30. sekund. Draing og zoom er sperret. | — |
+| ▸ Fremheving | Vis eller skjul denne delen | Fremheving, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▾ Kartvalg | Vis eller skjul denne delen | Kartvalg, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▸ Dyphimmel | Vis eller skjul denne delen | Dyphimmel, skjult | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |
 | ▾ Stjerner | Vis eller skjul denne delen | Stjerner, utvidet | En skjult del beholder alt den er satt til, og det huskes om den er skjult. |

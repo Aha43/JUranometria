@@ -20,7 +20,19 @@ import java.util.List;
  *     carries no control, and its honest sentence comes as a line
  */
 public record ChartFurniture(String key, String heading, List<String> lines,
-                             String action, boolean upperLeftFirst) {
+                             List<String> actions, boolean upperLeftFirst) {
+
+    /** A box with one control or none: every box before #770. */
+    public ChartFurniture(String key, String heading, List<String> lines,
+                          String action, boolean upperLeftFirst) {
+        this(key, heading, lines, action == null ? List.of() : List.of(action),
+                upperLeftFirst);
+    }
+
+    /** The first control's words, or null: the one control every box before #770 had. */
+    public String action() {
+        return actions.isEmpty() ? null : actions.get(0);
+    }
 
     /** A box in the ruled corner order: every box before #692. */
     public ChartFurniture(String key, String heading, List<String> lines, String action) {
@@ -35,9 +47,12 @@ public record ChartFurniture(String key, String heading, List<String> lines,
             throw new IllegalArgumentException("furniture has a heading: " + key);
         }
         lines = List.copyOf(lines);
-        if (action != null && action.isBlank()) {
-            throw new IllegalArgumentException(
-                    "an action is named, or there is none: " + key);
+        actions = List.copyOf(actions);
+        for (String action : actions) {
+            if (action == null || action.isBlank()) {
+                throw new IllegalArgumentException(
+                        "an action is named, or there is none: " + key);
+            }
         }
     }
 
@@ -63,6 +78,15 @@ public record ChartFurniture(String key, String heading, List<String> lines,
      */
     public record Placed(ChartFurniture furniture, Corner corner,
                          java.awt.Rectangle box, java.awt.Rectangle covers,
-                         java.awt.Rectangle action) {
+                         List<java.awt.Rectangle> actions) {
+
+        public Placed {
+            actions = List.copyOf(actions);
+        }
+
+        /** The first control's frame, or null: the one control every box before #770 had. */
+        public java.awt.Rectangle action() {
+            return actions.isEmpty() ? null : actions.get(0);
+        }
     }
 }

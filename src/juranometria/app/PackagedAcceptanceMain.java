@@ -588,6 +588,7 @@ public final class PackagedAcceptanceMain {
         saturnMoonsOnTheChartJourney();
         jovianMoonsOnTheChartJourney();
         jovianSheetJourney();
+        meridianClockJourney();
 
         System.out.println("PACKAGED ACCEPTANCE OK");
     }
@@ -3164,6 +3165,264 @@ public final class PackagedAcceptanceMain {
                 + " mode; horizontal only keeps the grabbed sky on the press row and the page"
                 + " says so; locked moves nothing; a Shift-held free drag keeps to its first"
                 + " axis and leaves no mode behind)");
+    }
+
+    /**
+     * Keep meridian fixed and Clock mode in the packaged image (#770,
+     * ruled on #764): the chart box's Centre on zenith uses a saved chart
+     * time and reads no clock; the Controller's switch slides the page
+     * onto the drawn meridian and an hour of chart time leaves the zenith
+     * where it was while a star moves; a sideways drag moves nothing and
+     * a slanted one moves along the meridian; the wheel keeps the centre
+     * through the change of projection at 42 degrees; Clock mode reads at
+     * once and at each firing, holds drag and wheel, leaves a click its
+     * selection, skips a firing while an export holds the context, and
+     * stops for a typed chart time; and the whole sky turns both off -
+     * through the production interactions and real pointer events.
+     */
+    private static void press(javax.swing.AbstractButton box) {
+        box.setSelected(!box.isSelected());
+        for (var listener : box.getActionListeners()) {
+            listener.actionPerformed(new java.awt.event.ActionEvent(box,
+                    java.awt.event.ActionEvent.ACTION_PERFORMED, ""));
+        }
+    }
+
+    private static void meridianClockJourney() throws Exception {
+        java.time.Instant evening = java.time.Instant.parse("2027-01-15T20:00:00Z");
+        java.time.Instant saved = java.time.Instant.parse("2026-03-02T23:15:00Z");
+        juranometria.ui.language.InterfaceText en =
+                juranometria.ui.language.InterfaceText.forLanguage("en");
+        ChartViewController controller = new ChartViewController();
+        juranometria.ui.ChartComponent[] chart = new juranometria.ui.ChartComponent[1];
+        juranometria.meridian.MeridianModule[] meridian =
+                new juranometria.meridian.MeridianModule[1];
+        juranometria.ui.placeandtime.MeridianHold[] hold =
+                new juranometria.ui.placeandtime.MeridianHold[1];
+        juranometria.ui.placeandtime.PlaceAndTimePanel[] panel =
+                new juranometria.ui.placeandtime.PlaceAndTimePanel[1];
+        juranometria.ui.WholeSkySession[] wholeSky = new juranometria.ui.WholeSkySession[1];
+        java.time.Instant[] now = {evening.plusSeconds(600)};
+        Runnable[] tick = new Runnable[1];
+        int[] reads = new int[1];
+        int[] selections = new int[1];
+        SelectionModel selection = new SelectionModel();
+        java.util.prefs.Preferences node = java.util.prefs.Preferences.userRoot()
+                .node("juranometria-packaged-acceptance-770");
+        try {
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                chart[0] = new juranometria.ui.ChartComponent(Atlas.assembler(), ENGLISH_PAGE);
+                chart[0].setSize(900, 700);
+                juranometria.ui.PanInteraction pan = juranometria.ui.PanInteraction.install(
+                        chart[0], controller, new juranometria.ui.PointerDrag());
+                juranometria.ui.ZoomInteraction zoom =
+                        juranometria.ui.ZoomInteraction.install(chart[0], controller);
+                controller.onChange(chart[0]::setViewState);
+                controller.recenter(new juranometria.chart.SkyPosition(80.0, 30.0), 120.0);
+                juranometria.ui.ChartModuleHost host = new juranometria.ui.ChartModuleHost(
+                        chart[0], selection, request -> controller.recenter(request.centre()));
+                juranometria.ui.SelectInteraction.install(chart[0], selection,
+                        host.workingSelection(), host.selectionMode());
+                selection.onChange(change -> selections[0]++);
+                meridian[0] = host.attach(new juranometria.meridian.MeridianModule(
+                        new juranometria.sky.Observer(59.913, 10.752, evening)));
+                meridian[0].showing(true, true, true);
+                chart[0].setContext(meridian[0].context());
+                hold[0] = new juranometria.ui.placeandtime.MeridianHold(controller, meridian[0],
+                        () -> {
+                            reads[0]++;
+                            return now[0];
+                        }, (period, firing) -> {
+                            tick[0] = firing;
+                            return () -> tick[0] = null;
+                        }, () -> meridian[0].context().held());
+                pan.holdWith(hold[0]);
+                zoom.holdWith(hold[0]);
+                hold[0].onChange(chart[0]::furnitureChanged);
+                juranometria.ui.placeandtime.PlaceAndTimeFurniture.offer(meridian[0],
+                        () -> false, new juranometria.ui.placeandtime.UpdateToNow(meridian[0],
+                                hold[0]::readClock), en, hold[0]);
+                panel[0] = new juranometria.ui.placeandtime.PlaceAndTimePanel(meridian[0],
+                        juranometria.ui.placeandtime.PlaceStore.forNode(node),
+                        hold[0]::readClock, en, hold[0]);
+                wholeSky[0] = new juranometria.ui.WholeSkySession(controller,
+                        () -> meridian[0].observer());
+            });
+            java.util.function.Supplier<juranometria.sky.LocalSky> sky =
+                    () -> new juranometria.sky.LocalSky(meridian[0].observer());
+            javax.swing.AbstractButton fixed = (javax.swing.AbstractButton) named(panel[0],
+                    "keepMeridianFixed");
+            javax.swing.AbstractButton clock = (javax.swing.AbstractButton) named(panel[0],
+                    "clockMode");
+            require(!fixed.isSelected() && !clock.isEnabled(),
+                    "off at the start, and Clock mode waits for the switch");
+
+            // Centre on zenith in the box, at a saved chart time.
+            javax.swing.SwingUtilities.invokeAndWait(() ->
+                    meridian[0].observer(meridian[0].observer().at(saved)));
+            javax.swing.SwingUtilities.invokeAndWait(() -> paint(chart[0]));
+            require(chart[0].renderedControls().size() == 2
+                            && chart[0].renderedControls().get(1).action().label()
+                                    .equals("Centre on zenith"),
+                    "the box carries Update to now and Centre on zenith");
+            java.awt.Rectangle zenithControl = chart[0].renderedControls().get(1).frame();
+            int zx = (int) zenithControl.getCenterX();
+            int zy = (int) zenithControl.getCenterY();
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_PRESSED, zx, zy, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_RELEASED, zx, zy, false);
+            require(controller.state().centre().separationDegrees(sky.get().zenith()) < 1e-9
+                            && meridian[0].observer().instant().equals(saved) && reads[0] == 0,
+                    "Centre on zenith in the box uses the saved chart time and reads no clock");
+
+            // Keep meridian fixed: the centre slides sideways onto the line.
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                meridian[0].observer(meridian[0].observer().at(evening));
+                controller.recenter(new juranometria.chart.SkyPosition(80.0, 30.0), 120.0);
+                press(fixed);
+            });
+            require(hold[0].fixed() && controller.state().centre().decDegrees() == 30.0
+                            && juranometria.sky.MeridianAlignment.on(sky.get(),
+                                    controller.state().centre()),
+                    "the switch slides the centre onto the drawn meridian at its declination");
+            juranometria.chart.SkyPosition star = new juranometria.chart.SkyPosition(69.0, 16.5);
+            juranometria.project.PixelPoint zenithBefore = pixelOfSky(chart[0],
+                    sky.get().zenith());
+            juranometria.project.PixelPoint starBefore = pixelOfSky(chart[0], star);
+            javax.swing.SwingUtilities.invokeAndWait(() ->
+                    meridian[0].observer(meridian[0].observer().at(evening.plusSeconds(3600))));
+            juranometria.project.PixelPoint zenithAfter = pixelOfSky(chart[0],
+                    sky.get().zenith());
+            juranometria.project.PixelPoint starAfter = pixelOfSky(chart[0], star);
+            require(Math.hypot(zenithAfter.x() - zenithBefore.x(),
+                            zenithAfter.y() - zenithBefore.y()) < 1.0
+                            && Math.abs(zenithAfter.x() - 450.0) < 2.0,
+                    "an hour on, the zenith is where it was, on the centre column: "
+                            + zenithBefore + " to " + zenithAfter);
+            require(Math.abs(starAfter.x() - starBefore.x()) > 50.0,
+                    "and the sky moved through the frame: " + starBefore + " to " + starAfter);
+
+            // Dragging: sideways moves nothing; slanted moves along the meridian.
+            juranometria.chart.ChartViewState still = controller.state();
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_PRESSED, 300, 350, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_DRAGGED, 420, 350, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_RELEASED, 420, 350, false);
+            require(controller.state().equals(still), "a sideways drag moves nothing");
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_PRESSED, 200, 300, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_DRAGGED, 330, 380, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_DRAGGED, 360, 420, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_RELEASED, 360, 420, false);
+            require(hold[0].fixed() && !controller.state().equals(still)
+                            && controller.state().centre().decDegrees() > 30.0
+                            && juranometria.sky.MeridianAlignment.on(sky.get(),
+                                    controller.state().centre()),
+                    "a slanted drag moves along the meridian and stays on it: "
+                            + controller.state().centre());
+
+            // The wheel keeps the centre, through the projection change at 42 degrees.
+            juranometria.chart.SkyPosition centred = controller.state().centre();
+            java.util.Set<juranometria.chart.ChartProjection> drawnBy = new java.util.HashSet<>();
+            for (int step = 0; step < 4; step++) {
+                drawnBy.add(controller.state().projection());
+                wheel(chart[0], -1.0);
+                require(controller.state().centre().equals(centred) && hold[0].fixed(),
+                        "a wheel step off the centre keeps the page centre at "
+                                + controller.state().fieldWidthDegrees());
+            }
+            drawnBy.add(controller.state().projection());
+            require(controller.state().fieldWidthDegrees() < 60.0 && drawnBy.size() == 2,
+                    "the wheel crossed a change of projection with the switch on: " + drawnBy);
+            for (int step = 0; step < 4; step++) {
+                wheel(chart[0], 1.0);
+            }
+            require(controller.state().fieldWidthDegrees() == 120.0
+                            && controller.state().centre().equals(centred),
+                    "and came back to 120 degrees on the same centre");
+
+            // Clock mode.
+            javax.swing.SwingUtilities.invokeAndWait(() -> press(clock));
+            require(hold[0].running() && reads[0] == 1 && tick[0] != null
+                            && meridian[0].observer().instant().equals(now[0]),
+                    "Clock mode reads the clock at once and starts its timer");
+            javax.swing.SwingUtilities.invokeAndWait(() -> paint(chart[0]));
+            java.util.List<String> boxLines = chart[0].renderedFurniture().get(0).placed()
+                    .furniture().lines();
+            require(boxLines.contains("Meridian kept fixed")
+                            && boxLines.contains("Clock mode: read every 30 s"),
+                    "the box says what is in force: " + boxLines);
+            now[0] = now[0].plusSeconds(4 * 3600);
+            javax.swing.SwingUtilities.invokeAndWait(() -> tick[0].run());
+            require(meridian[0].observer().instant().equals(now[0]) && reads[0] == 2
+                            && juranometria.sky.MeridianAlignment.on(sky.get(),
+                                    controller.state().centre()),
+                    "a firing reads the actual clock, hours on, and the meridian is kept");
+            juranometria.chart.ChartViewState heldState = controller.state();
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_PRESSED, 200, 300, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_DRAGGED, 330, 420, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_RELEASED, 330, 420, false);
+            wheel(chart[0], -1.0);
+            wheel(chart[0], 1.0);
+            require(controller.state().equals(heldState),
+                    "while the clock runs, a drag and the wheel change nothing");
+            int selectedBefore = selections[0];
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_PRESSED, 300, 260, false);
+            pointer(chart[0], java.awt.event.MouseEvent.MOUSE_RELEASED, 300, 260, false);
+            require(selections[0] > selectedBefore && controller.state().equals(heldState)
+                            && hold[0].running(),
+                    "a click still selects, and the view stays put");
+            java.time.Instant sheetInstant = meridian[0].observer().instant();
+            now[0] = now[0].plusSeconds(30);
+            javax.swing.SwingUtilities.invokeAndWait(() -> meridian[0].context().hold(() -> {
+                tick[0].run();
+                return null;
+            }));
+            require(meridian[0].observer().instant().equals(sheetInstant)
+                            && hold[0].skipped() == 1,
+                    "a firing while an export holds the context is skipped: one sheet, one"
+                            + " instant");
+            javax.swing.SwingUtilities.invokeAndWait(() -> tick[0].run());
+            require(meridian[0].observer().instant().equals(now[0]),
+                    "and the next firing reads the clock as usual");
+            javax.swing.JTextField instantField = (javax.swing.JTextField) named(panel[0],
+                    "instantField");
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                instantField.setText("2027-03-01 22:00:00");
+                instantField.postActionEvent();
+            });
+            require(!hold[0].running() && tick[0] == null && hold[0].fixed()
+                            && meridian[0].observer().instant().equals(
+                                    java.time.Instant.parse("2027-03-01T22:00:00Z"))
+                            && !clock.isSelected() && fixed.isSelected()
+                            && juranometria.sky.MeridianAlignment.on(sky.get(),
+                                    controller.state().centre()),
+                    "a typed chart time stops the clock, is applied, and the meridian is"
+                            + " still kept");
+
+            // The whole sky turns both off; leaving does not turn them back on.
+            javax.swing.SwingUtilities.invokeAndWait(() -> {
+                press(clock);
+                wholeSky[0].enter();
+            });
+            require(controller.state().wholeSky() && !hold[0].fixed() && !hold[0].running()
+                            && tick[0] == null && !fixed.isSelected() && !fixed.isEnabled(),
+                    "entering the whole sky turns the switch and the clock off");
+            javax.swing.SwingUtilities.invokeAndWait(() -> paint(chart[0]));
+            require(chart[0].renderedFurniture().stream().noneMatch(drawn -> drawn.placed()
+                            .furniture().lines().contains("Meridian kept fixed")),
+                    "and the box no longer says the meridian is kept");
+            javax.swing.SwingUtilities.invokeAndWait(() -> wholeSky[0].leave());
+            require(!controller.state().wholeSky() && !hold[0].fixed() && fixed.isEnabled(),
+                    "leaving the whole sky offers the switch again and does not turn it on");
+        } finally {
+            node.removeNode();
+        }
+        System.out.println("meridian clock OK (Centre on zenith in the box uses a saved chart"
+                + " time and reads no clock; Keep meridian fixed slides the page onto the"
+                + " drawn meridian and an hour of chart time leaves the zenith in place while"
+                + " the sky moves; a sideways drag moves nothing and a slanted one moves along"
+                + " the meridian; the wheel keeps the centre across a change of projection;"
+                + " Clock mode reads at once and at each firing, holds drag and wheel, leaves"
+                + " selection, skips a firing during an export and stops for a typed chart"
+                + " time; the whole sky turns both off)");
     }
 
     /**
