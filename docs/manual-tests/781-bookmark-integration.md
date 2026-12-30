@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#781](https://github.com/Aha43/JUranometria/issues/781); design and rulings in [bookmark-integration.md](../decisions/bookmark-integration.md) (#783)  
-**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit to be filled in when the candidate is built
+**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `a4e0ab8b` (the commit after it changes only this line)
 
 **Use a test library, not your own.** Every command below keeps the test's bookmarks in a folder of their own, `~/juranometria-integration-test`. Your real bookmarks are not read or changed. Close any other JUranometria first, the released 7.5.0 included: older builds do not take part in the safe sharing this test is about.
 
