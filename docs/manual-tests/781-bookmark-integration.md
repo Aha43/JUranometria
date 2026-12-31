@@ -81,7 +81,9 @@ Ask Claude, in your own words, to turn this into bookmarks:
 - Claude said the field widths were its own choice, because a view is required and the list gave none, and that it centred each on the atlas position. Its first attempt, without views, was refused whole, "so nothing was written twice". That is the one failed call.
 - Claude said the exposure and filter went into the note because the new folder has no fields of its own.
 
-Not yet reported by the owner: what appeared in JUranometria and how quickly (first box), how each bookmark opens (second box), the notes as shown in the application (third box), and the owner's own bookmark (fourth box).
+- The owner reported that three bookmarks appear in JUranometria, and copied the details of one from the application: "M 31 / View: centre 0h 42.7m, +41° 16′, field 4° / Objects: ★ M 31 / Observation time: 2026-12-29 20:55:00 UTC / Place: latitude 59.910°, longitude 10.750° east / 30 × 120 s, L filter." That matches what Claude said it wrote for M 31: the time, the place, the 4° field and the note.
+
+Not yet reported by the owner: whether the folder appeared within about a second and without a restart (first box), how each bookmark opens on the chart (second box), the notes of the other two (third box), and the owner's own bookmark (fourth box).
 
 ## 3. Review in the table
 
