@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: step 1 in part |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: step 1 done |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -39,8 +39,8 @@ Do this before opening the Integration dialog.
 
 - [x] Ask Claude: "Check the status of my JUranometria bookmarks." It reports that the integration is off and that you turn it on in JUranometria under *Bookmarks ▸ Library ▸ Integration…*.
 - [x] Ask Claude: "List my bookmarks anyway." It is refused, with the same explanation. Nothing appears in JUranometria's Bookmarks.
-- [ ] In JUranometria, open the *Bookmarks* tab, press *Library*, and choose *Integration…*. The switch is unticked, and the two reading choices are greyed.
-- [ ] The dialog says that such a program writes only inside review folders and cannot delete, that what it reads can become part of your conversation, and that JUranometria 7.5.0 and earlier must be closed first.
+- [x] In JUranometria, open the *Bookmarks* tab, press *Library*, and choose *Integration…*. The switch is unticked, and the two reading choices are greyed.
+- [x] The dialog says that such a program writes only inside review folders and cannot delete, that what it reads can become part of your conversation, and that JUranometria 7.5.0 and earlier must be closed first.
 - [x] Tick *Let a program on this computer use my bookmarks*, leave the first reading choice selected, and press *Save*. Ask Claude for the status again: the integration is on.
 
 **Observation:** The owner, 2026-12-31, in a real Claude Code session with the packaged adapter added as `juranometria-test`, on a new disposable library; recorded by the coder from what the owner pasted.
@@ -55,7 +55,7 @@ Do this before opening the Integration dialog.
 
 - The owner reported that JUranometria's Bookmarks tab stayed empty during the refusals.
 
-Not yet reported: how the dialog looked (third and fourth boxes).
+- The owner reported that the Integration dialog opened unticked with the reading choices greyed, and had both remaining boxes ticked. What the dialog's texts said was not described in the owner's words; the fourth box is ticked on the owner's instruction.
 
 ## 2. Capture metadata becomes a review folder
 
