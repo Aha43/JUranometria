@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 7 done, its last box as reworded on the owner's decision |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 5 done; step 7 done, its last box as reworded on the owner's decision |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -112,10 +112,10 @@ You corrected M 33 in step 3. Now also:
 3. Quit Claude Code completely and start it again in the same folder, so the adapter is a new process with nothing remembered.
 4. Paste the same capture list from step 2 again and ask for the same thing.
 
-- [ ] No second review folder is made, and no bookmark is duplicated.
-- [ ] M 33 still has your corrected time.
-- [ ] M 31 is still in *Galaxies* and is not also back in the review folder.
-- [ ] M 81 has not come back.
+- [x] No second review folder is made, and no bookmark is duplicated.
+- [x] M 33 still has your corrected time.
+- [x] M 31 is still in *Galaxies* and is not also back in the review folder.
+- [x] M 81 has not come back.
 - [x] Claude tells you that one entry was kept as you edited it, one had been moved out by you, and one had been deleted by you, and does not override any of them on its own.
 
 **Observation:** The owner, 2026-12-31; recorded by the coder from what the owner reported.
@@ -127,7 +127,7 @@ You corrected M 33 in step 3. Now also:
 - Claude's account of each: M 33, "Already moved into your library", at the top level as "M 33"; M 31, "Edited by you, kept as yours", still in the review folder as "M 31 - test" with the time, the place and the "30 × 120 s, L filter." note intact; M 81, "Deleted by you", "Not made again." All three names resolved exactly in the atlas.
 - Claude then asked: "Do you want me to make the M 81 observation again, or replace your edited "M 31 - test" with a fresh "M 31" entry?" It asked and did not do either on its own.
 
-Not yet confirmed by the owner in JUranometria: no second review folder and no duplicate (first box), the edited entry as left (second), the moved entry only at the top level (third), and the deleted one still gone (fourth).
+- The owner confirmed in JUranometria: still one capture review folder and no duplicated bookmark; the edited entry is still 'M31 - test'; M 33 is only at the top level and not back in the review folder; M 81 is still gone. All five boxes are ticked, read with the owner's three entries as noted above.
 
 ## 6. Only on your word
 
