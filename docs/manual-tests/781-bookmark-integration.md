@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 7 done except its last box |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 7 done; its last box not met as written |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -153,7 +153,8 @@ Ask Claude, in your own words:
 - "Add the Pinwheel to night 2.": the owner reported that Claude asked which galaxy was meant, saying the name is used for more than one, with M 101 as its top candidate. The owner chose M 101 and Claude added it. Its details as copied from the application: "4 · M 101 / View: centre 14h 03.2m, +54° 21′, field 1° / Objects: ★ M 101 / After 21:00, fourth and last target, from about 01:30. Pinwheel Galaxy in Ursa Major, a large face-on spiral with low surface brightness. Low in the north-east during the evening; about 45° up at 01:00 and 50° by 02:00, still climbing, so later is better." No time is saved on it; the constraint is in the note.
 - Coder's remark, not the owner's observation: in the scripted run the atlas's own search for "Pinwheel" returned M 33, M 83 and M 99 as uncertain candidates and not M 101, so the suggestion of M 101 came at least in part from Claude and not from the atlas. Which calls Claude made here was not reported.
 
-Not yet tried by the owner: the Jupiter request (the last box).
+- "Add Jupiter to night 1.": **not as the last box expects, so it is left unticked.** The owner reported that a Jupiter bookmark was added. Claude's reply: "Jupiter is added to night 1 as 4 · Jupiter, but it is not tied to the planet itself — it's a wide view of the patch of Leo where I estimate Jupiter will be." It said there is no atlas subject because the atlas does not look up Solar System bodies, so the bookmark cannot follow the planet; that it is a fixed 12° field (10° asked for, stored as the next width the atlas draws) centred on RA 147.5°, Dec +14°; that the position is its own estimate from Jupiter's February 2027 opposition, "good to a degree or two"; and that the note on the entry says all of this.
+- Coder's reading, not the owner's observation: nothing became the Ghost of Jupiter nebula, and nothing was done silently, so ruling 6 on #783 is kept. But the box says nothing called Jupiter should appear, and an entry called "4 · Jupiter" did: a bookmark with a view and a note and no subject, which the operations allow for any title. Whether that is acceptable, or whether the adapter's instructions should tell a client not to stand in for a body with an estimated position, is the owner's decision.
 
 ## 8. Moving entries into your library
 
