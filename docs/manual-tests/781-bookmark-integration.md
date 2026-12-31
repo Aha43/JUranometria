@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#781](https://github.com/Aha43/JUranometria/issues/781); design and rulings in [bookmark-integration.md](../decisions/bookmark-integration.md) (#783)  
-**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `a4e0ab8b` (the commit after it changes only this line)
+**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `13f00ed1`. The first candidate was `a4e0ab8b`; since then one test was added (`2ca65091`) and the Integration dialog's height was fixed (`13f00ed1`), and nothing else in the application changed
 
 **Use a test library, not your own.** Every command below keeps the test's bookmarks in a folder of their own, `~/juranometria-integration-test`. Your real bookmarks are not read or changed. Close any other JUranometria first, the released 7.5.0 included: older builds do not take part in the safe sharing this test is about.
 
@@ -179,6 +179,8 @@ Not the owner's acceptance, and no box above is ticked on its strength. The code
 | 7 | Looking up "Pinwheel" | *Uncertain*, with three candidates (M 33, M 83, M 99); nothing chosen. M 101 was not among them. A candidate's description does not say which of its names matched (M 33 is listed as *Triangulum Galaxy*). |
 | 7 | Looking up and adding "Jupiter" | The lookup answered *none: Solar System bodies are not looked up*; the write was refused and nothing was added. |
 | 5 | In the application: M 33's time corrected to 20:42:10, M 31 moved to the top level, M 81 deleted. Then the same import from a new adapter process | The task was *found*, not made. Results: M 33 *yours*, M 31 *accepted*, M 81 *removed*. `bookmarks.json` had the same checksum and the same modification time before and after. M 33 kept 20:42:10, M 31 stayed at the top level, M 81 did not come back, and nothing was duplicated. |
+
+**The dialog defect is fixed in `13f00ed1`**, the candidate now under test: the dialog shows every line in English and Norwegian, checked by a test and by rendering it from the rebuilt package's own jar. The run above was on `a4e0ab8b` and was not repeated on the rebuilt candidate.
 
 Steps 4, 6 and 8 to 12 were not run. The application logged 15 errors during the run, all inside the Java runtime's macOS accessibility code and none in JUranometria's own; they came from the screen-control tool reading the bookmark tree, and are not expected in ordinary use, which was not checked.
 
