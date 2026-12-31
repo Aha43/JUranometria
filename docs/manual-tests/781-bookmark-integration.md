@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 and 2 done, except step 2's fourth box, not tested |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done, except step 2's fourth box, not tested |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -89,10 +89,10 @@ Ask Claude, in your own words, to turn this into bookmarks:
 
 ## 3. Review in the table
 
-- [ ] Open the review folder in the folder table. The three captures are rows you can sort and read like any others.
-- [ ] Edit one of them in the application (for example, correct the time of M 33 by one hour) and save. It saves normally.
+- [x] Open the review folder in the folder table. The three captures are rows you can sort and read like any others.
+- [x] Edit one of them in the application (for example, correct the time of M 33 by one hour) and save. It saves normally.
 
-**Observation:**
+**Observation:** The owner, 2026-12-31: "Step 3 checks out." Both boxes ticked on that report; which capture was edited, and how, was not said.
 
 ## 4. What Claude may read
 
