@@ -228,6 +228,26 @@ class SharedLibraryUiTest {
         }
     }
 
+    /** Found by running the candidate: the line under a stale edit was cut off with an ellipsis. */
+    @Test
+    void theLineAfterAStaleEditFitsInTheNarrowestDialogInBothLanguages() throws Exception {
+        for (InterfaceText said : List.of(EN, InterfaceText.forLanguage("nb-NO"))) {
+            String folder = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
+            FolderDialog.Content dialog = new FolderDialog.Content(said, library,
+                    (Node.Folder) now().find(folder).orElseThrow());
+            // The dialog is sized when it opens, before there is any line to show.
+            dialog.setSize(dialog.getPreferredSize());
+            library.rename(folder, "Imaging 2026", library.version(folder));
+            dialog.save(); // the reader answers: back to my draft
+            assertEquals(said.say("bookmark.stale.kept"), dialog.status.getText());
+            layOut(dialog);
+            assertTrue(dialog.status.getPreferredSize().width <= dialog.status.getWidth(),
+                    said.language() + ": \"" + dialog.status.getText() + "\" needs "
+                            + dialog.status.getPreferredSize().width + " and has "
+                            + dialog.status.getWidth());
+        }
+    }
+
     private static void layOut(java.awt.Container container) {
         container.doLayout();
         for (java.awt.Component child : container.getComponents()) {
