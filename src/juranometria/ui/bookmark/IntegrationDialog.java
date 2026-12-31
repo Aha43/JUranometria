@@ -158,6 +158,13 @@ final class IntegrationDialog extends JDialog {
             text.setOpaque(false);
             text.setFont(UIManager.getFont("Label.font"));
             text.setBorder(BorderFactory.createEmptyBorder(2, 22, 2, 0));
+            // A wrapping text knows its height only once it has a width.
+            // Given its width here, it asks for all its lines, and the
+            // dialog is packed tall enough to show them.
+            text.setSize(text.getPreferredSize().width, Short.MAX_VALUE);
+            java.awt.Dimension all = text.getPreferredSize();
+            text.setPreferredSize(all);
+            text.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, all.height));
             return left(text);
         }
 

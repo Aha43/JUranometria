@@ -203,6 +203,50 @@ class SharedLibraryUiTest {
         assertFalse(IntegrationStore.inFolder(folder).read().enabled());
     }
 
+    /** Found by running the candidate: the dialog was packed too short and hid its last two texts. */
+    @Test
+    void theIntegrationDialogIsTallEnoughToShowEveryWordInBothLanguages(@TempDir Path folder) {
+        for (InterfaceText said : List.of(EN, InterfaceText.forLanguage("nb-NO"))) {
+            IntegrationDialog.Content dialog = new IntegrationDialog.Content(said,
+                    IntegrationStore.inFolder(folder));
+            dialog.setSize(dialog.getPreferredSize());
+            layOut(dialog);
+            List<javax.swing.JTextArea> texts = new ArrayList<>();
+            collect(dialog, texts);
+            assertEquals(3, texts.size());
+            for (javax.swing.JTextArea text : texts) {
+                java.awt.Rectangle shown = javax.swing.SwingUtilities.convertRectangle(text.getParent(),
+                        text.getBounds(), dialog);
+                text.setSize(text.getWidth(), Short.MAX_VALUE);
+                int needed = text.getUI().getPreferredSize(text).height;
+                assertTrue(shown.height >= needed, said.language() + ": every line of \""
+                        + text.getText().substring(0, 30) + "...\" is shown (" + shown.height + " of "
+                        + needed + ")");
+                assertTrue(shown.y + shown.height <= dialog.save.getParent().getParent().getY(),
+                        said.language() + ": and none of it is under the buttons");
+            }
+        }
+    }
+
+    private static void layOut(java.awt.Container container) {
+        container.doLayout();
+        for (java.awt.Component child : container.getComponents()) {
+            if (child instanceof java.awt.Container inner) {
+                layOut(inner);
+            }
+        }
+    }
+
+    private static void collect(java.awt.Container container, List<javax.swing.JTextArea> into) {
+        for (java.awt.Component child : container.getComponents()) {
+            if (child instanceof javax.swing.JTextArea text) {
+                into.add(text);
+            } else if (child instanceof java.awt.Container inner) {
+                collect(inner, into);
+            }
+        }
+    }
+
     @Test
     void bothLanguagesHaveTheWords() {
         InterfaceText nb = InterfaceText.forLanguage("nb-NO");
