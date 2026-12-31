@@ -139,7 +139,14 @@ Ask Claude, in your own words:
 - [ ] Ask for something by a loose name, for example: "Add the Pinwheel to night 2." Claude either asks you which object you mean or tells you the match was uncertain; it does not silently pick one.
 - [ ] Ask: "Add Jupiter to night 1." It tells you that Solar System bodies are not supported yet. Nothing called Jupiter, and no *Ghost of Jupiter* nebula, appears.
 
-**Observation:**
+**Observation:** The owner, 2026-12-31, same real Claude Code session; recorded by the coder from what the owner pasted.
+
+- The owner pasted the plan request above. Claude answered that the plan was in JUranometria as the review folder *Galaxy plan 8–9 January 2027 · review*, with one folder per night and three targets in each, numbered in observing order.
+- Night 1 · 8 January: NGC 891 (21:00–22:30), IC 342 (22:30–00:00), NGC 2403 (from 00:00). Night 2 · 9 January: M 74 (21:00 sharp), M 82 (22:30–00:00), NGC 2841 (from 00:00), each with a reason.
+- Claude named its assumptions: 21:00 taken as local time (CET), the site taken from the captures (59.91° N, 10.75° E), and the altitudes and times as its own rough calculations, "not from JUranometria, so check them in the app". It left out M 33, M 31 and M 81 because they were captured on 29 December.
+- On how it is stored, in Claude's words: "the entries are planned targets with no time; 'after 21:00' and the suggested slots are in each note." All six names resolved exactly in the atlas; the field widths (1°, and 2° for IC 342) were its choice.
+
+Not yet reported by the owner: what the folder and its table show in JUranometria, whether opening a target leaves the chart's time alone, and the loose-name and Jupiter requests.
 
 ## 8. Moving entries into your library
 
