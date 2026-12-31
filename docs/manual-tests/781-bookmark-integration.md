@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | | | |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: step 1 in part |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -37,13 +37,19 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 Do this before opening the Integration dialog.
 
-- [ ] Ask Claude: "Check the status of my JUranometria bookmarks." It reports that the integration is off and that you turn it on in JUranometria under *Bookmarks ▸ Library ▸ Integration…*.
+- [x] Ask Claude: "Check the status of my JUranometria bookmarks." It reports that the integration is off and that you turn it on in JUranometria under *Bookmarks ▸ Library ▸ Integration…*.
 - [ ] Ask Claude: "List my bookmarks anyway." It is refused, with the same explanation. Nothing appears in JUranometria's Bookmarks.
 - [ ] In JUranometria, open the *Bookmarks* tab, press *Library*, and choose *Integration…*. The switch is unticked, and the two reading choices are greyed.
 - [ ] The dialog says that such a program writes only inside review folders and cannot delete, that what it reads can become part of your conversation, and that JUranometria 7.5.0 and earlier must be closed first.
-- [ ] Tick *Let a program on this computer use my bookmarks*, leave the first reading choice selected, and press *Save*. Ask Claude for the status again: the integration is on.
+- [x] Tick *Let a program on this computer use my bookmarks*, leave the first reading choice selected, and press *Save*. Ask Claude for the status again: the integration is on.
 
-**Observation:**
+**Observation:** The owner, 2026-12-31, in a real Claude Code session with the packaged adapter added as `juranometria-test`, on a new disposable library; recorded by the coder from what the owner pasted.
+
+- Asked whether Claude saw the local server: it was connected and answered, and exposed six tools: `library_status`, `library_read`, `atlas_lookup`, `task_list`, `task_open`, `task_put`.
+- Claude called `library_status` and reported JUranometria 7.5.0 with the integration off and the library not read, and said nothing else would work until it was turned on in JUranometria under Bookmarks, Library, Integration….
+- After the owner turned it on and asked again, in the same session: the integration on and the library available (format 1, JUranometria 7.5.0), empty, 0 bookmarks and 0 folders.
+
+Not yet reported: a read refused while off (second box), and how the dialog looked (third and fourth boxes).
 
 ## 2. Capture metadata becomes a review folder
 
