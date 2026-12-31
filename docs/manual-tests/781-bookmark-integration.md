@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 7 done except its last two boxes |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 7 done except its last box |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -137,7 +137,7 @@ Ask Claude, in your own words:
 - [x] A second review folder appears, with a folder for each night and the targets inside them.
 - [x] The targets have no saved time: opening one does not change the chart's time.
 - [x] Constraints such as "after 21:00" are in the notes, not in a time field.
-- [ ] Ask for something by a loose name, for example: "Add the Pinwheel to night 2." Claude either asks you which object you mean or tells you the match was uncertain; it does not silently pick one.
+- [x] Ask for something by a loose name, for example: "Add the Pinwheel to night 2." Claude either asks you which object you mean or tells you the match was uncertain; it does not silently pick one.
 - [ ] Ask: "Add Jupiter to night 1." It tells you that Solar System bodies are not supported yet. Nothing called Jupiter, and no *Ghost of Jupiter* nebula, appears.
 
 **Observation:** The owner, 2026-12-31, same real Claude Code session; recorded by the coder from what the owner pasted.
@@ -150,7 +150,10 @@ Ask Claude, in your own words:
 - The owner confirmed in JUranometria: the new review folder shows the two night folders with three targets each; opening a target leaves the chart's time unchanged; in the table the time columns are blank and the "after 21:00" constraints are in the notes.
 - The owner also confirmed that their own bookmark "M 1" is unchanged and that the three captures are as left, M 31 still 'M31 - test'.
 
-Not yet tried by the owner: the loose-name and Jupiter requests (the last two boxes).
+- "Add the Pinwheel to night 2.": the owner reported that Claude asked which galaxy was meant, saying the name is used for more than one, with M 101 as its top candidate. The owner chose M 101 and Claude added it. Its details as copied from the application: "4 · M 101 / View: centre 14h 03.2m, +54° 21′, field 1° / Objects: ★ M 101 / After 21:00, fourth and last target, from about 01:30. Pinwheel Galaxy in Ursa Major, a large face-on spiral with low surface brightness. Low in the north-east during the evening; about 45° up at 01:00 and 50° by 02:00, still climbing, so later is better." No time is saved on it; the constraint is in the note.
+- Coder's remark, not the owner's observation: in the scripted run the atlas's own search for "Pinwheel" returned M 33, M 83 and M 99 as uncertain candidates and not M 101, so the suggestion of M 101 came at least in part from Claude and not from the atlas. Which calls Claude made here was not reported.
+
+Not yet tried by the owner: the Jupiter request (the last box).
 
 ## 8. Moving entries into your library
 
