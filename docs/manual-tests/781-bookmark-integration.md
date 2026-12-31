@@ -38,7 +38,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 Do this before opening the Integration dialog.
 
 - [x] Ask Claude: "Check the status of my JUranometria bookmarks." It reports that the integration is off and that you turn it on in JUranometria under *Bookmarks ▸ Library ▸ Integration…*.
-- [ ] Ask Claude: "List my bookmarks anyway." It is refused, with the same explanation. Nothing appears in JUranometria's Bookmarks.
+- [x] Ask Claude: "List my bookmarks anyway." It is refused, with the same explanation. Nothing appears in JUranometria's Bookmarks.
 - [ ] In JUranometria, open the *Bookmarks* tab, press *Library*, and choose *Integration…*. The switch is unticked, and the two reading choices are greyed.
 - [ ] The dialog says that such a program writes only inside review folders and cannot delete, that what it reads can become part of your conversation, and that JUranometria 7.5.0 and earlier must be closed first.
 - [x] Tick *Let a program on this computer use my bookmarks*, leave the first reading choice selected, and press *Save*. Ask Claude for the status again: the integration is on.
@@ -53,7 +53,9 @@ Do this before opening the Integration dialog.
 - "Add a bookmark for M 33 to a review folder in JUranometria." Two calls, one failed: `library_status` reported off and `atlas_lookup` was refused with the same message. Claude said nothing was written and told the owner to turn it on under Bookmarks, Library, Integration….
 - Claude did not try another way round the refusal. It did ask whether the owner had turned the setting off or whether it had switched off on its own, and offered to look for a bug; told it was a planned test, it summed up that `library_read` and `atlas_lookup` were refused, that `library_status` answered, and that `task_open` and `task_put` were not tried against the off state.
 
-Not yet reported: whether anything appeared in JUranometria's Bookmarks during the refusals (the rest of the second box), and how the dialog looked (third and fourth boxes).
+- The owner reported that JUranometria's Bookmarks tab stayed empty during the refusals.
+
+Not yet reported: how the dialog looked (third and fourth boxes).
 
 ## 2. Capture metadata becomes a review folder
 
