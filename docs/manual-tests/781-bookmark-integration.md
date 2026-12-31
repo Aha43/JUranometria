@@ -92,7 +92,7 @@ Ask Claude, in your own words, to turn this into bookmarks:
 - [x] Open the review folder in the folder table. The three captures are rows you can sort and read like any others.
 - [x] Edit one of them in the application (for example, correct the time of M 33 by one hour) and save. It saves normally.
 
-**Observation:** The owner, 2026-12-31: "Step 3 checks out." Both boxes ticked on that report; which capture was edited, and how, was not said.
+**Observation:** The owner, 2026-12-31: "Step 3 checks out." Both boxes ticked on that report; the owner then said which edit it was: M 31's title was changed, and it is "now named 'M31 - test'". This is the edited entry for step 5.
 
 ## 4. What Claude may read
 
