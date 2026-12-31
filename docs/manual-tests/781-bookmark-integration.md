@@ -1,8 +1,8 @@
 # Hands-on test — #781 Bookmark integration
 
-**Status:** not yet tested  
-**Tester:**  
-**Date:**  
+**Status:** PASS on macOS, Apple silicon — the owner's verdict of 2026-12-31: "PASS, accepted on the coder's scripted runs for the rest"  
+**Tester:** the owner, with a real Claude Code session, for steps 1, 2, 3, 5 and 7 and part of step 9; the coder, with scripted adapter calls, for every step once  
+**Date:** 2026-12-31  
 **Issue:** [#781](https://github.com/Aha43/JUranometria/issues/781); design and rulings in [bookmark-integration.md](../decisions/bookmark-integration.md) (#783)  
 **Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `487a456b`. The first candidate was `a4e0ab8b`; since then one test was added (`2ca65091`), the Integration dialog's height was fixed (`13f00ed1`) and the line after a stale edit was shortened to fit (`487a456b`), and nothing else in the application changed **Rebuilt again as `bad126e5` on 2026-12-31**, after the owner's steps 1, 2, 3, 5 and 7 and the first part of step 9, which were run on `487a456b`: `library_read` now returns the keys of review-folder entries. An MCP client must be restarted to get the new adapter.  
 
@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 5 done; step 7 done, its last box as reworded on the owner's decision |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; steps 5 and 7 done, and step 9 in part; verdict PASS, the rest accepted on the coder's scripted runs |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -294,7 +294,9 @@ The dialog was then cancelled, the integration turned off again and the applicat
 
 ## Verdict
 
-- [ ] PASS — every box above is ticked.
+- [x] PASS — every box above is ticked.
 - [ ] FAIL — say which steps, and what you saw.
 
-**Overall observation:**
+**Overall observation:** The owner, 2026-12-31: "PASS, accepted on the coder's scripted runs for the rest".
+
+Read with that sentence, not with the words beside the PASS box: not every box above is ticked. Ticked on the owner's own observations with a real Claude Code session: steps 1, 2, 3, 5 and 7 in full, and two of the six boxes of step 9. Left unticked, and accepted by the owner on the coder's scripted runs recorded above: the other four boxes of step 9 and steps 4, 6, 8, 10, 11 and 12. The owner's steps were run on candidate `487a456b`, except the retest of the key fix, on `bad126e5`. Two things found in the owner's session were decided the same day: the Jupiter stand-in bookmark, accepted as is, and the missing item keys, fixed in `bad126e5`.
