@@ -208,13 +208,21 @@ The results match the first run in every step, and the dialog defect is gone.
 
 Three small things seen, none of which stopped a step:
 
-- In the edit dialogs, the line "Not saved: the entry changed after you opened it. Your draft is still here." is cut off with "…" where the dialog is narrow. **Fixed in `487a456b`:** the line now reads "Not saved. Your draft is kept.", checked by a test in both languages and present in the rebuilt package; not looked at again in the running application.
+- In the edit dialogs, the line "Not saved: the entry changed after you opened it. Your draft is still here." is cut off with "…" where the dialog is narrow. **Fixed in `487a456b`:** the line now reads "Not saved. Your draft is kept.", checked by a test in both languages and present in the rebuilt package; Looked at again in the running application in the retest below.
 - On macOS the notice's buttons are laid out right to left, so they read *Back to My Draft · Save Mine Anyway · Show Current*, with *Back to My Draft* as the default.
 - *The Entry As It Is Now* carries a warning sign although it only informs.
 
 During these steps the screen-control tool did not read the application's accessibility tree, and the application logged no error at all in either session. That fits the earlier errors having come from that tool.
 
 In the first run, steps 4, 6 and 8 to 12 were not run; they are recorded below. In that first run the application logged 15 errors during the run, all inside the Java runtime's macOS accessibility code and none in JUranometria's own; they came from the screen-control tool reading the bookmark tree, and are not expected in ordinary use, which was not checked.
+
+**Focused retest on `487a456b`, 2026-12-31** (the coder, by screen control, the adapter called directly; no real Claude client). In *Edit Folder…* on *Night 2 · 9 January*, the narrowest dialog, a new name *Second night, mine* was typed and not saved; the adapter then renamed the folder *Night 2 · 9 January (adapter)*; *Save* was pressed.
+
+- The notice *Entry Changed* appeared. After *Back to My Draft* the dialog stayed open and its line read **"Not saved. Your draft is kept."** in full, with no ellipsis and with room to spare before *Cancel*.
+- The draft, *Second night, mine*, was still in the name field.
+- The newer saved entry was preserved: the tree behind the dialog and `bookmarks.json` both had *Night 2 · 9 January (adapter)*, and the draft name was nowhere in the document.
+
+The dialog was then cancelled, the integration turned off again and the application quit; it logged no error. **The coder's verdict on this retest: it looks right.** The button order of the notice and the warning sign on *The Entry As It Is Now* did not make either hard to use and are left as cosmetic follow-ups. The verdict below remains the owner's.
 
 ## Verdict
 
