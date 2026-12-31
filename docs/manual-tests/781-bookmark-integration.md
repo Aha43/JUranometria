@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: step 1 done, step 2 in part |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 and 2 done, except step 2's fourth box, not tested |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -68,9 +68,9 @@ Ask Claude, in your own words, to turn this into bookmarks:
 > M 31, 20:55:00 UTC, 30 × 120 s, L filter.
 > M 81, 22:10:30 UTC, 25 × 180 s, L filter.
 
-- [ ] Within about a second, without restarting or reopening anything, a folder whose name ends in *· review* appears in JUranometria's Bookmarks, with three bookmarks in it.
-- [ ] Each of the three opens the chart on its galaxy, at the capture's time and at the place given.
-- [ ] Each has its exposure details in the note.
+- [x] Within about a second, without restarting or reopening anything, a folder whose name ends in *· review* appears in JUranometria's Bookmarks, with three bookmarks in it.
+- [x] Each of the three opens the chart on its galaxy, at the capture's time and at the place given.
+- [x] Each has its exposure details in the note.
 - [ ] Your own bookmark is where it was, unchanged.
 - [x] Claude told you what it made and where to review it.
 
@@ -83,7 +83,8 @@ Ask Claude, in your own words, to turn this into bookmarks:
 
 - The owner reported that three bookmarks appear in JUranometria, and copied the details of one from the application: "M 31 / View: centre 0h 42.7m, +41° 16′, field 4° / Objects: ★ M 31 / Observation time: 2026-12-29 20:55:00 UTC / Place: latitude 59.910°, longitude 10.750° east / 30 × 120 s, L filter." That matches what Claude said it wrote for M 31: the time, the place, the 4° field and the note.
 
-Not yet reported by the owner: whether the folder appeared within about a second and without a restart (first box), how each bookmark opens on the chart (second box), the notes of the other two (third box), and the owner's own bookmark (fourth box).
+- The owner confirmed: the review folder appeared within about a second, without restarting or reopening anything; *Open* on each of the three takes the chart to that galaxy at the capture's time; M 33 and M 81 show their exposure notes as M 31 does.
+- **The fourth box was not tested:** the owner had not made a bookmark of their own before the import, so there was nothing to find unchanged. One is to be made before step 4.
 
 ## 3. Review in the table
 
