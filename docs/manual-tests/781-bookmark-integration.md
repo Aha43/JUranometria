@@ -118,7 +118,12 @@ You corrected M 33 in step 3. Now also:
 - [ ] M 81 has not come back.
 - [ ] Claude tells you that one entry was kept as you edited it, one had been moved out by you, and one had been deleted by you, and does not override any of them on its own.
 
-**Observation:**
+**Observation:** The owner, 2026-12-31; recorded by the coder from what the owner reported.
+
+- The setup, as the owner did it, differs from the numbered list above in which capture is which: **M 31 was edited** (renamed 'M31 - test', in step 3), **M 33 was moved out** to the top level, with no *Galaxies* folder made, and **M 81 was deleted**. The owner reported that M 33 is now at the top level and that only 'M31 - test' is left in the review folder.
+- The boxes below are therefore read as: the edited entry is M 31, the moved one M 33, the deleted one M 81.
+
+Not yet done: quitting and restarting Claude Code, and the same import again.
 
 ## 6. Only on your word
 
