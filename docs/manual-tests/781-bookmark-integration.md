@@ -49,7 +49,11 @@ Do this before opening the Integration dialog.
 - Claude called `library_status` and reported JUranometria 7.5.0 with the integration off and the library not read, and said nothing else would work until it was turned on in JUranometria under Bookmarks, Library, Integration….
 - After the owner turned it on and asked again, in the same session: the integration on and the library available (format 1, JUranometria 7.5.0), empty, 0 bookmarks and 0 folders.
 
-Not yet reported: a read refused while off (second box), and how the dialog looked (third and fourth boxes).
+- The owner then turned the integration off again, to test refusal, and asked in the same session: "List my JUranometria bookmarks, including the notes." Claude made two calls, one failed: `library_read` was refused, and a fresh `library_status` reported off, library not read. It said it could not list them, and added that notes would in any case come back only inside review folders at the *task* reading level.
+- "Add a bookmark for M 33 to a review folder in JUranometria." Two calls, one failed: `library_status` reported off and `atlas_lookup` was refused with the same message. Claude said nothing was written and told the owner to turn it on under Bookmarks, Library, Integration….
+- Claude did not try another way round the refusal. It did ask whether the owner had turned the setting off or whether it had switched off on its own, and offered to look for a bug; told it was a planned test, it summed up that `library_read` and `atlas_lookup` were refused, that `library_status` answered, and that `task_open` and `task_put` were not tried against the off state.
+
+Not yet reported: whether anything appeared in JUranometria's Bookmarks during the refusals (the rest of the second box), and how the dialog looked (third and fourth boxes).
 
 ## 2. Capture metadata becomes a review folder
 
