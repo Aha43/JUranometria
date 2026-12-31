@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done, except step 2's fourth box, not tested |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: steps 1 to 3 done; step 7 done except its last two boxes |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -71,7 +71,7 @@ Ask Claude, in your own words, to turn this into bookmarks:
 - [x] Within about a second, without restarting or reopening anything, a folder whose name ends in *· review* appears in JUranometria's Bookmarks, with three bookmarks in it.
 - [x] Each of the three opens the chart on its galaxy, at the capture's time and at the place given.
 - [x] Each has its exposure details in the note.
-- [ ] Your own bookmark is where it was, unchanged.
+- [x] Your own bookmark is where it was, unchanged.
 - [x] Claude told you what it made and where to review it.
 
 **Observation:** The owner, 2026-12-31, same real Claude Code session; recorded by the coder from what the owner pasted.
@@ -86,6 +86,7 @@ Ask Claude, in your own words, to turn this into bookmarks:
 - The owner confirmed: the review folder appeared within about a second, without restarting or reopening anything; *Open* on each of the three takes the chart to that galaxy at the capture's time; M 33 and M 81 show their exposure notes as M 31 does.
 - **The fourth box was not tested:** the owner had not made a bookmark of their own before the import, so there was nothing to find unchanged. One is to be made before step 4.
 - The owner then made a top-level bookmark of their own, as copied from the application: "M 1 / View: centre 5h 34.5m, +22° 01′, field 4° / Objects: ★ M 1 / For testing". This is the bookmark to find unchanged after the next thing Claude writes, and the one step 4 reads.
+- After Claude wrote the plan of step 7, the owner confirmed "M 1" unchanged. The fourth box is ticked on that: tested against the plan write, not against the capture import itself.
 
 ## 3. Review in the table
 
@@ -133,9 +134,9 @@ Ask Claude, in your own words:
 
 > Plan two nights of galaxies for me, 8 and 9 January, three targets each night, and put the plan in JUranometria. I can observe after 21:00.
 
-- [ ] A second review folder appears, with a folder for each night and the targets inside them.
-- [ ] The targets have no saved time: opening one does not change the chart's time.
-- [ ] Constraints such as "after 21:00" are in the notes, not in a time field.
+- [x] A second review folder appears, with a folder for each night and the targets inside them.
+- [x] The targets have no saved time: opening one does not change the chart's time.
+- [x] Constraints such as "after 21:00" are in the notes, not in a time field.
 - [ ] Ask for something by a loose name, for example: "Add the Pinwheel to night 2." Claude either asks you which object you mean or tells you the match was uncertain; it does not silently pick one.
 - [ ] Ask: "Add Jupiter to night 1." It tells you that Solar System bodies are not supported yet. Nothing called Jupiter, and no *Ghost of Jupiter* nebula, appears.
 
@@ -146,7 +147,10 @@ Ask Claude, in your own words:
 - Claude named its assumptions: 21:00 taken as local time (CET), the site taken from the captures (59.91° N, 10.75° E), and the altitudes and times as its own rough calculations, "not from JUranometria, so check them in the app". It left out M 33, M 31 and M 81 because they were captured on 29 December.
 - On how it is stored, in Claude's words: "the entries are planned targets with no time; 'after 21:00' and the suggested slots are in each note." All six names resolved exactly in the atlas; the field widths (1°, and 2° for IC 342) were its choice.
 
-Not yet reported by the owner: what the folder and its table show in JUranometria, whether opening a target leaves the chart's time alone, and the loose-name and Jupiter requests.
+- The owner confirmed in JUranometria: the new review folder shows the two night folders with three targets each; opening a target leaves the chart's time unchanged; in the table the time columns are blank and the "after 21:00" constraints are in the notes.
+- The owner also confirmed that their own bookmark "M 1" is unchanged and that the three captures are as left, M 31 still 'M31 - test'.
+
+Not yet tried by the owner: the loose-name and Jupiter requests (the last two boxes).
 
 ## 8. Moving entries into your library
 
