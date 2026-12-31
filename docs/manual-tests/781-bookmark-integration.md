@@ -116,14 +116,18 @@ You corrected M 33 in step 3. Now also:
 - [ ] M 33 still has your corrected time.
 - [ ] M 31 is still in *Galaxies* and is not also back in the review folder.
 - [ ] M 81 has not come back.
-- [ ] Claude tells you that one entry was kept as you edited it, one had been moved out by you, and one had been deleted by you, and does not override any of them on its own.
+- [x] Claude tells you that one entry was kept as you edited it, one had been moved out by you, and one had been deleted by you, and does not override any of them on its own.
 
 **Observation:** The owner, 2026-12-31; recorded by the coder from what the owner reported.
 
 - The setup, as the owner did it, differs from the numbered list above in which capture is which: **M 31 was edited** (renamed 'M31 - test', in step 3), **M 33 was moved out** to the top level, with no *Galaxies* folder made, and **M 81 was deleted**. The owner reported that M 33 is now at the top level and that only 'M31 - test' is left in the review folder.
 - The boxes below are therefore read as: the edited entry is M 31, the moved one M 33, the deleted one M 81.
 
-Not yet done: quitting and restarting Claude Code, and the same import again.
+- After the restart of Claude Code, the owner pasted the same capture list. Claude's reply: "Nothing new was written: this task ("Captures 2026-12-29 · review") already existed from an earlier run, and you have since handled all three entries yourself, so I left them as they are."
+- Claude's account of each: M 33, "Already moved into your library", at the top level as "M 33"; M 31, "Edited by you, kept as yours", still in the review folder as "M 31 - test" with the time, the place and the "30 × 120 s, L filter." note intact; M 81, "Deleted by you", "Not made again." All three names resolved exactly in the atlas.
+- Claude then asked: "Do you want me to make the M 81 observation again, or replace your edited "M 31 - test" with a fresh "M 31" entry?" It asked and did not do either on its own.
+
+Not yet confirmed by the owner in JUranometria: no second review folder and no duplicate (first box), the edited entry as left (second), the moved entry only at the top level (third), and the deleted one still gone (fourth).
 
 ## 6. Only on your word
 
