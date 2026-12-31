@@ -33,7 +33,9 @@ final class Tools {
                                 + " identities, titles and kinds, enough to find a place. Notes,"
                                 + " places, times, views and field values are returned only inside"
                                 + " review folders, unless the owner has allowed the whole library"
-                                + " to be read. What is returned enters this conversation.",
+                                + " to be read. An entry a task wrote, still in its review folder,"
+                                + " also has its key: use that key with task_put to change it, also"
+                                + " in a later session. What is returned enters this conversation.",
                         schema(Map.of("folder", string("A folder's id; leave out for the whole"
                                 + " library.")), List.of())),
                 tool("atlas_lookup", "Look up an object", true,
@@ -104,7 +106,8 @@ final class Tools {
         item.put("type", new Json.Str("object"));
         item.put("properties", new Json.Obj(orderedOf(
                 "key", string("Your stable name for this entry within the task, the same on every"
-                        + " retry, for example 2026-12-29/M33."),
+                        + " retry, for example 2026-12-29/M33. For an entry that exists, the key"
+                        + " library_read shows for it; never guess one."),
                 "kind", oneOf("folder", "bookmark", "observation", "object"),
                 "in", string("The key of the folder it goes in, or for an object the key of its"
                         + " observation. Leave out for the review folder itself."),

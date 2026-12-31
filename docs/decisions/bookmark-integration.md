@@ -713,6 +713,13 @@ was deleted meanwhile is reported as not saved, with the draft kept.
 **Status with the integration off** does not look at the library at
 all, and reports it as *not read*.
 
+**Keys are read back.** Found in the owner's hands-on test with a real
+client: a session started later could not address what an earlier one
+wrote, because no tool returned the item keys, and it recovered one by
+working out how identities are derived. `library_read` now returns the
+key of every entry a task wrote that is still in its review folder. An
+entry moved out has none, and neither has anything the owner made.
+
 **Limits.** A call takes at most 200 items; folders inside a review
 folder go at most 8 deep; a task key is at most 200 characters and an
 item key 300.

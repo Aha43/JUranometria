@@ -340,6 +340,47 @@ class BookmarkOperationsTest {
         assertEquals(2, operations.tasks().size());
     }
 
+    /**
+     * Found by the owner's hands-on test: a session started later could
+     * not address what an earlier one wrote, because nothing told it the
+     * keys. A read gives them, for entries still in their review folder.
+     */
+    @Test
+    void aLaterSessionReadsTheKeysOfWhatAnEarlierOneWrote() throws Exception {
+        String task = operations.openTask("plan/january", "Plan", false).task();
+        operations.put(task, List.of(folderItem("night-1", "Night 1"),
+                target("night-1/m81", "night-1", "M 81", M81), target("loose", null, "M 33", M33)));
+        owner().add(BookmarkLibrary.ROOT, 0, new BookmarkLibrary.Draft("Mine",
+                new SavedView(10, 41, 4), List.of(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty()));
+        restart();
+
+        java.util.Map<String, Optional<String>> keys = new java.util.LinkedHashMap<>();
+        operations.read(Optional.empty()).forEach(e -> keys.put(e.title(), e.key()));
+        assertEquals(Optional.of("night-1"), keys.get("Night 1"));
+        assertEquals(Optional.of("night-1/m81"), keys.get("M 81"));
+        assertEquals(Optional.of("loose"), keys.get("M 33"));
+        assertEquals(Optional.empty(), keys.get("Plan \u00b7 review"), "the task folder is the task, not an item");
+        assertEquals(Optional.empty(), keys.get("Mine"), "the owner's own entry has none");
+
+        // With the key read, the later session changes the entry and makes no second one.
+        Item renamed = folderItem(keys.get("Night 1").orElseThrow(), "Night 1, late");
+        assertEquals(List.of(Outcome.UPDATED), outcomes(operations.put(task, List.of(renamed))));
+        assertEquals(2, library().folders().size());
+
+        // Reading one folder gives the keys inside it too; an entry moved out has none.
+        String night = derivedId(task, "night-1");
+        assertEquals(List.of(Optional.of("night-1/m81")),
+                operations.read(Optional.of(night)).stream().map(BookmarkOperations.Entry::key).toList());
+        owner().move(derivedId(task, "loose"), BookmarkLibrary.ROOT, 0);
+        assertEquals(Optional.empty(), operations.read(Optional.empty()).stream()
+                .filter(e -> e.title().equals("M 33")).findFirst().orElseThrow().key());
+    }
+
+    private static String derivedId(String task, String key) {
+        return BookmarkOperations.derived(task, key);
+    }
+
     // ------------------------------------------------- a call that died
 
     /** A store whose nth write fails, as a process dying there would leave things. */

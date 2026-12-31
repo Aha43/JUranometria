@@ -162,9 +162,13 @@ public final class BookmarkOperations {
     public record Result(String key, Outcome outcome, String id, List<String> notes) {
     }
 
-    /** An entry as {@link #read} returns it. */
+    /**
+     * An entry as {@link #read} returns it. {@code key} is the caller's
+     * own name for it, for an entry the operations wrote that is still in
+     * its review folder: what a later session needs to address it again.
+     */
     public record Entry(String id, String in, String kind, String title, int entries,
-                        Optional<Detail> detail) {
+                        Optional<Detail> detail, Optional<String> key) {
     }
 
     /** What is returned of an entry only where the owner allows. */
@@ -237,23 +241,27 @@ public final class BookmarkOperations {
         }
         boolean everywhere = state.reading() == IntegrationState.Reading.LIBRARY;
         boolean inTask = everywhere;
+        String task = null;
         for (Node.Folder ancestor : lib.folderPath(parent)) {
-            inTask |= state.tasks().containsKey(ancestor.id());
+            if (state.tasks().containsKey(ancestor.id())) {
+                inTask = true;
+                task = ancestor.id();
+            }
         }
         List<Entry> out = new ArrayList<>();
-        list(lib, state, from, parent, inTask, everywhere, out);
+        list(lib, state, from, parent, inTask, task, out);
         return out;
     }
 
     private static void list(Library lib, IntegrationState state, List<Node> nodes, String parent,
-                             boolean detailed, boolean everywhere, List<Entry> out) {
+                             boolean detailed, String task, List<Entry> out) {
         for (Node node : nodes) {
             switch (node) {
                 case Node.Folder f -> {
-                    boolean inside = detailed || state.tasks().containsKey(f.id());
+                    boolean own = state.tasks().containsKey(f.id());
                     out.add(new Entry(f.id(), parent, "folder", f.title(), f.children().size(),
-                            Optional.empty()));
-                    list(lib, state, f.children(), f.id(), inside, everywhere, out);
+                            Optional.empty(), key(state, task, f.id())));
+                    list(lib, state, f.children(), f.id(), detailed || own, own ? f.id() : task, out);
                 }
                 case Node.Bookmark b -> {
                     String kind = b.canHoldObjects() ? "observation"
@@ -262,20 +270,30 @@ public final class BookmarkOperations {
                             detailed ? Optional.of(new Detail(b.primary().or(
                                     () -> b.subjects().stream().findFirst()), Optional.of(b.view()),
                                     b.time().map(ChartTime::instant), b.place(), b.note(),
-                                    named(lib, b.values()))) : Optional.empty()));
+                                    named(lib, b.values()))) : Optional.empty(),
+                            key(state, task, b.id())));
                     if (detailed) {
                         for (ObservedObject o : b.objects()) {
                             out.add(new Entry(o.id(), b.id(), "object", o.title(), 0,
                                     Optional.of(new Detail(o.target(), Optional.of(o.view()),
                                             Optional.empty(), Optional.empty(), o.note(),
-                                            named(lib, o.values())))));
+                                            named(lib, o.values()))), key(state, task, o.id())));
                         }
                     }
                 }
                 case Node.Kept k -> out.add(new Entry(k.id(), parent, "needs-attention", "", 0,
-                        Optional.empty()));
+                        Optional.empty(), Optional.empty()));
             }
         }
+    }
+
+    /** The key an entry was written under, if it is one of this task's and still inside its folder. */
+    private static Optional<String> key(IntegrationState state, String task, String id) {
+        if (task == null) {
+            return Optional.empty();
+        }
+        return state.tasks().get(task).items().entrySet().stream()
+                .filter(e -> e.getValue().id().equals(id)).map(Map.Entry::getKey).findFirst();
     }
 
     private static Map<String, String> named(Library lib, List<FieldValue> values) {

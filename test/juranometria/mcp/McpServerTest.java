@@ -185,6 +185,9 @@ class McpServerTest {
                 .get("entries");
         assertEquals(2, read.items().size());
         assertEquals("40 \u00d7 120 s\nL filter", text((Json.Obj) read.items().get(1), "note"));
+        assertEquals("2026-12-29/M33", text((Json.Obj) read.items().get(1), "key"),
+                "a later session is told the key the entry was written under");
+        assertFalse(((Json.Obj) read.items().get(0)).members().containsKey("key"));
         assertEquals("open", text((Json.Obj) ((Json.Arr) in(call("task_list", ""), "structuredContent")
                 .members().get("tasks")).items().get(0), "state"));
     }

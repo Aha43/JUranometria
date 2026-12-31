@@ -181,7 +181,7 @@ Ask Claude, in your own words:
 - [ ] Choose *Back to My Draft*. The dialog is still open with your text in it, and the line at the bottom says it was not saved.
 - [ ] Press *Save* again and choose *Save Mine Anyway*. The dialog closes and the bookmark has your note.
 - [ ] Ask Claude to set that target's note once more. It reports that you edited the entry and leaves it as yours.
-- [ ] Do the same once with *Edit Folder…* on a night folder (rename it while Claude renames it). The same notice appears.
+- [x] Do the same once with *Edit Folder…* on a night folder (rename it while Claude renames it). The same notice appears.
 
 **Observation:** The owner, 2026-12-31, the restarted real Claude Code session; recorded by the coder from what the owner pasted. In progress.
 
@@ -199,7 +199,9 @@ Coder's remarks, not the owner's observation:
 
 **Finding (confirmed by the coder in the code):** `library_read` and `task_list` return entry ids and task keys but never the item keys entries were written under; only the reply to the original `task_put` does. A session started later cannot address an existing entry through the tools alone. This one recovered the key by reverse-engineering how ids are derived. It did not read `bookmarks-integration.json`: its search looked in the default data folder, and this test library is elsewhere.
 
-Not yet reported: what the *Edit Folder…* dialog showed on *Save* (the notice, the draft, and the line "Not saved. Your draft is kept.").
+- The owner reported about the dialog: "When I tried to save got the dialog as expected and could choose for example go back to my draft." This was in *Edit Folder…*, so the sixth box is ticked. The other boxes are left: the first is about *Edit Bookmark…*, and whether the line "Not saved. Your draft is kept." showed in full, *Show Current*, *Save Mine Anyway* and Claude's later answer were not reported one by one.
+- The owner also reported that macOS showed a "Data Access Blocked" message. Coder's remark: Claude's account above includes a search over `~/Library/Application Support`, a folder macOS guards; the message most likely came from that search and not from JUranometria or its adapter. Not verified.
+- **The owner's decision, 2026-12-31: fix the missing keys now.** Fixed after candidate `487a456b`: `library_read` returns, for an entry a task wrote that is still in its review folder, the key it was written under, and the tool texts tell a client to read the key and never guess one.
 
 ## 10. Nothing is lost between the two
 

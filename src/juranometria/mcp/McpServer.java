@@ -230,6 +230,7 @@ public final class McpServer {
             out.put("in", new Json.Str(e.in()));
             out.put("kind", new Json.Str(e.kind()));
             out.put("title", new Json.Str(e.title()));
+            e.key().ifPresent(k -> out.put("key", new Json.Str(k)));
             if (e.entries() > 0) {
                 out.put("entries", number(e.entries()));
             }
