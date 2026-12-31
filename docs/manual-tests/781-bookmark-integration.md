@@ -194,7 +194,27 @@ Not the owner's acceptance, and no box above is ticked on its strength. The code
 
 The results match the first run in every step, and the dialog defect is gone.
 
-Steps 4, 6 and 8 to 12 were not run. The application logged 15 errors during the run, all inside the Java runtime's macOS accessibility code and none in JUranometria's own; they came from the screen-control tool reading the bookmark tree, and are not expected in ordinary use, which was not checked.
+**The remaining steps, on `13f00ed1`, the same day and library**, in the same way and with the same limit: no real Claude client.
+
+| step | what was done | what was seen |
+|---|---|---|
+| 4 | An own bookmark, *My back garden*, with a private note, added in the application. A read at the default level, then with *The whole library in full*, then set back | Default: review folders in full; *My back garden* and the moved-out M 31 by title and kind only, no note, place or time. Whole library: the private note and M 31's note and place were returned. Set back, and the file said `task` again. The kind word (*observation*, *timed*, *untimed*) is returned for every bookmark, so it tells that an entry has a time, or a time and a place, even where the details are private. |
+| 6 | *make_again* for the deleted M 81; *replace* for the edited M 33; *replace* and *make_again* for the moved-out M 31 with a new note; then a plain retry | M 81 *created*, once. M 33 *updated*, back to 19:42:10. M 31 *accepted* and unchanged, override or not. The plain retry: *unchanged*, *accepted*, *unchanged*. |
+| 8 | *Night 1* renamed *First January night* and moved to the top level; a target sent for that night. The capture review folder renamed *December, good night* and moved inside *First January night*; the import repeated | The target was *orphaned* ("its place, night-1, is not in the review folder") and the document's checksum did not change. The capture task was *found* under its new name, listed as inside *First January night*; results *unchanged*, *accepted*, *unchanged*; no new folder; checksum unchanged. |
+| 9 | M 51 open in *Edit Bookmark…* with a new note typed; the adapter changed its note; *Save* | The notice *Entry Changed* appeared: "…Nothing has been saved, and your draft is untouched." *Show Current* showed title, folder and the adapter's note, and *Close* returned to the question. *Back to My Draft* left the dialog open with the typed note. *Save* again and *Save Mine Anyway* saved it. The adapter's next change was reported *yours*. The same notice appeared for *Edit Folder…* on *Night 2* while the adapter renamed it. |
+| 10 | Six targets added by six adapter calls three seconds apart while two bookmarks, *Mine A* and *Mine B*, were added in the application; then quit and start again | All six and both were in the library, once each; the adapter's entries appeared in the tree while the Add dialog was open. After the restart everything was as left and no backup was offered. |
+| 11 | Export to a file; one more target (M 109) by the adapter; *Mine A* deleted; *Restore from File…*; the whole plan repeated | Export: "Exported 18 bookmarks in 4 folders". Restore asked first, then: "Restored 18 bookmarks. Your previous bookmarks were kept as bookmarks-before-restore-….json"; M 109 was gone and *Mine A* back. The repeat: M 109 *removed* and not made again; the four entries of the moved-out night *accepted*; M 51 *yours*; eight *unchanged*; nothing duplicated. *Night 2* was *updated*: the adapter had itself renamed it in step 9, so it was still the adapter's own, and the repeat gave it the plan's name again. |
+| 12 | The switch unticked and saved; a read and a write; the application quit; a read | Both refused at once with where to turn it on; the document's checksum unchanged. With the application closed, still refused, and status said off. |
+
+Three small things seen, none of which stopped a step:
+
+- In the edit dialogs, the line "Not saved: the entry changed after you opened it. Your draft is still here." is cut off with "…" where the dialog is narrow.
+- On macOS the notice's buttons are laid out right to left, so they read *Back to My Draft · Save Mine Anyway · Show Current*, with *Back to My Draft* as the default.
+- *The Entry As It Is Now* carries a warning sign although it only informs.
+
+During these steps the screen-control tool did not read the application's accessibility tree, and the application logged no error at all in either session. That fits the earlier errors having come from that tool.
+
+In the first run, steps 4, 6 and 8 to 12 were not run; they are recorded below. In that first run the application logged 15 errors during the run, all inside the Java runtime's macOS accessibility code and none in JUranometria's own; they came from the screen-control tool reading the bookmark tree, and are not expected in ordinary use, which was not checked.
 
 ## Verdict
 
