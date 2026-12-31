@@ -178,7 +178,7 @@ Ask Claude, in your own words:
 
 - [ ] Open one of the planned targets in *Edit Bookmark…* and change its note, but do not save. Ask Claude to change that same target's note. Now press *Save* in the dialog. A notice says the entry was changed after you opened it and that nothing was saved.
 - [ ] Choose *Show Current*. It shows the entry as Claude left it. Closing it returns to the same question.
-- [ ] Choose *Back to My Draft*. The dialog is still open with your text in it, and the line at the bottom says it was not saved.
+- [x] Choose *Back to My Draft*. The dialog is still open with your text in it, and the line at the bottom says it was not saved.
 - [ ] Press *Save* again and choose *Save Mine Anyway*. The dialog closes and the bookmark has your note.
 - [ ] Ask Claude to set that target's note once more. It reports that you edited the entry and leaves it as yours.
 - [x] Do the same once with *Edit Folder…* on a night folder (rename it while Claude renames it). The same notice appears.
@@ -203,6 +203,7 @@ Coder's remarks, not the owner's observation:
 - The owner also reported that macOS showed a "Data Access Blocked" message. Coder's remark: Claude's account above includes a search over `~/Library/Application Support`, a folder macOS guards; the message most likely came from that search and not from JUranometria or its adapter. Not verified.
 - **The owner's decision, 2026-12-31: fix the missing keys now.** Fixed in `bad126e5`, the candidate after `487a456b`: `library_read` returns, for an entry a task wrote that is still in its review folder, the key it was written under, and the tool texts tell a client to read the key and never guess one.
 - **Retest of that fix by the owner, 2026-12-31, on `bad126e5`,** in a new Claude Code session: "Rename the night 1 folder in my January galaxy plan to "Night 1 · 8 January, early"." Claude Code reported "Called juranometria-test 4 times", with no search and no shell command, and answered: "The night 1 folder in "Galaxy plan 8–9 January 2027 · review" is now titled "Night 1 · 8 January, early" (it was "Night 1 · 8 January 2027"). Its four targets are unchanged." What the application showed afterwards was not reported.
+- The owner confirmed that after *Back to My Draft* the line at the bottom of the dialog read "Not saved. Your draft is kept." in full. The third box is ticked on that, for *Edit Folder…*, where the owner tried it.
 
 ## 10. Nothing is lost between the two
 
