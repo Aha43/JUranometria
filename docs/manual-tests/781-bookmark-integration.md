@@ -180,7 +180,19 @@ Not the owner's acceptance, and no box above is ticked on its strength. The code
 | 7 | Looking up and adding "Jupiter" | The lookup answered *none: Solar System bodies are not looked up*; the write was refused and nothing was added. |
 | 5 | In the application: M 33's time corrected to 20:42:10, M 31 moved to the top level, M 81 deleted. Then the same import from a new adapter process | The task was *found*, not made. Results: M 33 *yours*, M 31 *accepted*, M 81 *removed*. `bookmarks.json` had the same checksum and the same modification time before and after. M 33 kept 20:42:10, M 31 stayed at the top level, M 81 did not come back, and nothing was duplicated. |
 
-**The dialog defect is fixed in `13f00ed1`**, the candidate now under test: the dialog shows every line in English and Norwegian, checked by a test and by rendering it from the rebuilt package's own jar. The run above was on `a4e0ab8b` and was not repeated on the rebuilt candidate.
+**The dialog defect is fixed in `13f00ed1`**, the candidate now under test: the dialog shows every line in English and Norwegian, checked by a test and by rendering it from the rebuilt package's own jar. The run above was on `a4e0ab8b`.
+
+**Repeated on `13f00ed1`, the same day**, on a second, empty disposable library (`~/juranometria-integration-test-2`), in the same way: the application by hand through screen control, the adapter's tools called directly, every call a new adapter process, no real Claude client.
+
+| step | what was seen on `13f00ed1` |
+|---|---|
+| 1 | Off: status said off, and the library folder was not created. The Integration dialog, opened in the running application, shows every line: the sentence about conversations in full and the warning about 7.5.0 and earlier, above the buttons. Ticked and saved; status said on. |
+| 2 | Three captures written; the review folder appeared in the open application within two seconds. |
+| 3 | The table shows the three rows with time, *Observation* and main object, as before. |
+| 7 | Eight entries written (two night folders, six targets). The table shows the six with blank times and their night in *Folder*; choosing a row shows its note, "After 21:00. Pair with M 82 in the same field." "Pinwheel" was uncertain; "Jupiter" was refused on lookup and on writing. |
+| 5 | M 33's time corrected to 20:42:10, M 31 moved to the top level, M 81 deleted, then the same import from a new adapter process: task *found*; M 33 *yours*, M 31 *accepted*, M 81 *removed*. `bookmarks.json` had the same checksum and modification time before and after; M 33 kept 20:42:10; nothing duplicated or brought back. |
+
+The results match the first run in every step, and the dialog defect is gone.
 
 Steps 4, 6 and 8 to 12 were not run. The application logged 15 errors during the run, all inside the Java runtime's macOS accessibility code and none in JUranometria's own; they came from the screen-control tool reading the bookmark tree, and are not expected in ordinary use, which was not checked.
 
