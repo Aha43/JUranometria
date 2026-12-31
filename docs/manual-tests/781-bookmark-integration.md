@@ -183,7 +183,18 @@ Ask Claude, in your own words:
 - [ ] Ask Claude to set that target's note once more. It reports that you edited the entry and leaves it as yours.
 - [ ] Do the same once with *Edit Folder…* on a night folder (rename it while Claude renames it). The same notice appears.
 
-**Observation:**
+**Observation:** The owner, 2026-12-31, the restarted real Claude Code session; recorded by the coder from what the owner pasted. In progress.
+
+- The owner asked: "Rename the night 2 folder in my January galaxy plan to "Night 2 · 9 January, late"." Claude Code reported: "Searched for 1 pattern, called juranometria-test 2 times, ran 2 shell commands", and then: "The Night 2 folder in "Galaxy plan 8–9 January 2027 · review" is now titled "Night 2 · 9 January, late", with its four targets untouched. You had edited that title yourself since the plan was made (it read "Night 2 · 9 January, 2027"), so this rename replaced your edit."
+- So the stored title had already been changed by the owner before Claude's rename, and Claude replaced that edit, saying so afterwards and not asking first.
+- Claude used a search and two shell commands besides the adapter. What they were was not reported.
+
+Coder's remarks, not the owner's observation:
+
+- The adapter's tools do not return the keys under which entries were written, and this session was started after the plan was made. To change the folder, a client must send the key the earlier session chose for it. The search and shell commands may have been Claude looking that key up outside the adapter, for example in `bookmarks-integration.json`; this is a guess until the owner looks at what the commands were.
+- Replacing an entry the owner had edited needs the *replace* flag, which the adapter's instructions reserve for when "the owner has asked for exactly that". The owner did ask for this rename, but did not know their own edit would be replaced until told afterwards.
+
+Not yet reported: what the *Edit Folder…* dialog showed on *Save* (the notice, the draft, and the line "Not saved. Your draft is kept.").
 
 ## 10. Nothing is lost between the two
 
