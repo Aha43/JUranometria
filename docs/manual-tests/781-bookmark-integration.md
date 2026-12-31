@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#781](https://github.com/Aha43/JUranometria/issues/781); design and rulings in [bookmark-integration.md](../decisions/bookmark-integration.md) (#783)  
-**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `487a456b`. The first candidate was `a4e0ab8b`; since then one test was added (`2ca65091`), the Integration dialog's height was fixed (`13f00ed1`) and the line after a stale edit was shortened to fit (`487a456b`), and nothing else in the application changed
+**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `487a456b`. The first candidate was `a4e0ab8b`; since then one test was added (`2ca65091`), the Integration dialog's height was fixed (`13f00ed1`) and the line after a stale edit was shortened to fit (`487a456b`), and nothing else in the application changed **Rebuilt again as `bad126e5` on 2026-12-31**, after the owner's steps 1, 2, 3, 5 and 7 and the first part of step 9, which were run on `487a456b`: `library_read` now returns the keys of review-folder entries. An MCP client must be restarted to get the new adapter.  
 
 **Use a test library, not your own.** Every command below keeps the test's bookmarks in a folder of their own, `~/juranometria-integration-test`. Your real bookmarks are not read or changed. Close any other JUranometria first, the released 7.5.0 included: older builds do not take part in the safe sharing this test is about.
 
@@ -201,7 +201,7 @@ Coder's remarks, not the owner's observation:
 
 - The owner reported about the dialog: "When I tried to save got the dialog as expected and could choose for example go back to my draft." This was in *Edit Folder…*, so the sixth box is ticked. The other boxes are left: the first is about *Edit Bookmark…*, and whether the line "Not saved. Your draft is kept." showed in full, *Show Current*, *Save Mine Anyway* and Claude's later answer were not reported one by one.
 - The owner also reported that macOS showed a "Data Access Blocked" message. Coder's remark: Claude's account above includes a search over `~/Library/Application Support`, a folder macOS guards; the message most likely came from that search and not from JUranometria or its adapter. Not verified.
-- **The owner's decision, 2026-12-31: fix the missing keys now.** Fixed after candidate `487a456b`: `library_read` returns, for an entry a task wrote that is still in its review folder, the key it was written under, and the tool texts tell a client to read the key and never guess one.
+- **The owner's decision, 2026-12-31: fix the missing keys now.** Fixed in `bad126e5`, the candidate after `487a456b`: `library_read` returns, for an entry a task wrote that is still in its review folder, the key it was written under, and the tool texts tell a client to read the key and never guess one.
 
 ## 10. Nothing is lost between the two
 
