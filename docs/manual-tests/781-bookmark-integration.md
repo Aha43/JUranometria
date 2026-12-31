@@ -4,7 +4,7 @@
 **Tester:**  
 **Date:**  
 **Issue:** [#781](https://github.com/Aha43/JUranometria/issues/781); design and rulings in [bookmark-integration.md](../decisions/bookmark-integration.md) (#783)  
-**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `13f00ed1`. The first candidate was `a4e0ab8b`; since then one test was added (`2ca65091`) and the Integration dialog's height was fixed (`13f00ed1`), and nothing else in the application changed
+**Build under test:** unqualified candidate, branch `feature/781-bookmark-integration`, commit `487a456b`. The first candidate was `a4e0ab8b`; since then one test was added (`2ca65091`), the Integration dialog's height was fixed (`13f00ed1`) and the line after a stale edit was shortened to fit (`487a456b`), and nothing else in the application changed
 
 **Use a test library, not your own.** Every command below keeps the test's bookmarks in a folder of their own, `~/juranometria-integration-test`. Your real bookmarks are not read or changed. Close any other JUranometria first, the released 7.5.0 included: older builds do not take part in the safe sharing this test is about.
 
@@ -208,7 +208,7 @@ The results match the first run in every step, and the dialog defect is gone.
 
 Three small things seen, none of which stopped a step:
 
-- In the edit dialogs, the line "Not saved: the entry changed after you opened it. Your draft is still here." is cut off with "…" where the dialog is narrow.
+- In the edit dialogs, the line "Not saved: the entry changed after you opened it. Your draft is still here." is cut off with "…" where the dialog is narrow. **Fixed in `487a456b`:** the line now reads "Not saved. Your draft is kept.", checked by a test in both languages and present in the rebuilt package; not looked at again in the running application.
 - On macOS the notice's buttons are laid out right to left, so they read *Back to My Draft · Save Mine Anyway · Show Current*, with *Back to My Draft* as the default.
 - *The Entry As It Is Now* carries a warning sign although it only informs.
 
