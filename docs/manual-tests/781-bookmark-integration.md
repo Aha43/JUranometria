@@ -85,6 +85,7 @@ Ask Claude, in your own words, to turn this into bookmarks:
 
 - The owner confirmed: the review folder appeared within about a second, without restarting or reopening anything; *Open* on each of the three takes the chart to that galaxy at the capture's time; M 33 and M 81 show their exposure notes as M 31 does.
 - **The fourth box was not tested:** the owner had not made a bookmark of their own before the import, so there was nothing to find unchanged. One is to be made before step 4.
+- The owner then made a top-level bookmark of their own, as copied from the application: "M 1 / View: centre 5h 34.5m, +22° 01′, field 4° / Objects: ★ M 1 / For testing". This is the bookmark to find unchanged after the next thing Claude writes, and the one step 4 reads.
 
 ## 3. Review in the table
 
