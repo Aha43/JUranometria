@@ -28,7 +28,7 @@ Tick a box only after observing the expected behaviour. Write what you saw under
 
 | platform | version and machine | Claude client | steps done |
 |---|---|---|---|
-| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: step 1 done |
+| macOS, Apple silicon | the owner's Mac; version and machine not reported | Claude Code | in progress: step 1 done, step 2 in part |
 | macOS, Intel | not tested | | |
 | Windows | not tested; the launcher is built with a console and is unverified | | |
 | Linux | not tested | | |
@@ -72,9 +72,16 @@ Ask Claude, in your own words, to turn this into bookmarks:
 - [ ] Each of the three opens the chart on its galaxy, at the capture's time and at the place given.
 - [ ] Each has its exposure details in the note.
 - [ ] Your own bookmark is where it was, unchanged.
-- [ ] Claude told you what it made and where to review it.
+- [x] Claude told you what it made and where to review it.
 
-**Observation:**
+**Observation:** The owner, 2026-12-31, same real Claude Code session; recorded by the coder from what the owner pasted.
+
+- The owner pasted the capture list above. Claude made eight calls, one of which failed, and answered that the three captures were in the review folder *Captures 2026-12-29 · review*, ready to look over in JUranometria.
+- Claude's own summary: M 33 as NGC 598 at 2026-12-29 19:42:10 UTC, note "40 × 120 s, L filter.", field 2°; M 31 as NGC 224 at 20:55:00, note "30 × 120 s, L filter.", field 4°; M 81 as NGC 3031 at 22:10:30, note "25 × 180 s, L filter.", field 2°. Each an observation at 59.91° N, 10.75° E; all three names resolved exactly in the atlas.
+- Claude said the field widths were its own choice, because a view is required and the list gave none, and that it centred each on the atlas position. Its first attempt, without views, was refused whole, "so nothing was written twice". That is the one failed call.
+- Claude said the exposure and filter went into the note because the new folder has no fields of its own.
+
+Not yet reported by the owner: what appeared in JUranometria and how quickly (first box), how each bookmark opens (second box), the notes as shown in the application (third box), and the owner's own bookmark (fourth box).
 
 ## 3. Review in the table
 
