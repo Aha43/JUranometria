@@ -126,12 +126,14 @@ public final class BookmarkOperations {
      * @param key the caller's own name for the item, the same on every retry
      * @param in the key of the folder, or for an object the observation, it goes in; empty for the task folder
      * @param values text for fields the folder already has, by the field's name
-     * @param replace replace an entry the owner edited: only on the owner's word
+     * @param replace replace an entry the owner edited, and only the edit the caller has seen: the
+     *     entry's version as {@link #read} gave it. An entry changed since then is left as it is.
+     *     Only on the owner's word
      * @param makeAgain make again an entry the owner deleted: only on the owner's word
      */
     public record Item(String key, Kind kind, Optional<String> in, String title, Optional<Subject> subject,
                        Optional<View> view, boolean wholeSky, Optional<Instant> time, Optional<Place> place,
-                       Optional<String> note, Map<String, String> values, boolean replace,
+                       Optional<String> note, Map<String, String> values, Optional<String> replace,
                        boolean makeAgain) {
         public Item {
             values = Map.copyOf(values);
@@ -166,9 +168,11 @@ public final class BookmarkOperations {
      * An entry as {@link #read} returns it. {@code key} is the caller's
      * own name for it, for an entry the operations wrote that is still in
      * its review folder: what a later session needs to address it again.
+     * {@code version} comes with the key: what the entry is now, which a
+     * caller hands back to replace an edit of the owner's it has seen.
      */
     public record Entry(String id, String in, String kind, String title, int entries,
-                        Optional<Detail> detail, Optional<String> key) {
+                        Optional<Detail> detail, Optional<String> key, Optional<String> version) {
     }
 
     /** What is returned of an entry only where the owner allows. */
@@ -260,7 +264,7 @@ public final class BookmarkOperations {
                 case Node.Folder f -> {
                     boolean own = state.tasks().containsKey(f.id());
                     out.add(new Entry(f.id(), parent, "folder", f.title(), f.children().size(),
-                            Optional.empty(), key(state, task, f.id())));
+                            Optional.empty(), key(state, task, f.id()), version(lib, state, task, f.id())));
                     list(lib, state, f.children(), f.id(), detailed || own, own ? f.id() : task, out);
                 }
                 case Node.Bookmark b -> {
@@ -271,20 +275,26 @@ public final class BookmarkOperations {
                                     () -> b.subjects().stream().findFirst()), Optional.of(b.view()),
                                     b.time().map(ChartTime::instant), b.place(), b.note(),
                                     named(lib, b.values()))) : Optional.empty(),
-                            key(state, task, b.id())));
+                            key(state, task, b.id()), version(lib, state, task, b.id())));
                     if (detailed) {
                         for (ObservedObject o : b.objects()) {
                             out.add(new Entry(o.id(), b.id(), "object", o.title(), 0,
                                     Optional.of(new Detail(o.target(), Optional.of(o.view()),
                                             Optional.empty(), Optional.empty(), o.note(),
-                                            named(lib, o.values()))), key(state, task, o.id())));
+                                            named(lib, o.values()))), key(state, task, o.id()),
+                                    version(lib, state, task, o.id())));
                         }
                     }
                 }
                 case Node.Kept k -> out.add(new Entry(k.id(), parent, "needs-attention", "", 0,
-                        Optional.empty(), Optional.empty()));
+                        Optional.empty(), Optional.empty(), Optional.empty()));
             }
         }
+    }
+
+    /** The version of an entry that has a key; none for any other. */
+    private static Optional<String> version(Library lib, IntegrationState state, String task, String id) {
+        return key(state, task, id).flatMap(k -> lib.version(id));
     }
 
     /** The key an entry was written under, if it is one of this task's and still inside its folder. */
@@ -520,7 +530,13 @@ public final class BookmarkOperations {
                 String current = lib.version(id).orElseThrow();
                 boolean own = written != null && !written.interrupted()
                         && written.wrote().equals(current);
-                if (!own && !item.replace()) {
+                if (!own && !item.replace().filter(current::equals).isPresent()) {
+                    if (item.replace().isPresent()) {
+                        // Asked to replace, but not what is there now: the
+                        // owner changed it again after the caller read it.
+                        notes.add("it has changed since the version given to replace; read it again"
+                                + " and ask the owner before replacing it");
+                    }
                     results.add(new Result(item.key(),
                             written != null && written.interrupted() ? Outcome.INTERRUPTED : Outcome.YOURS,
                             id, notes));

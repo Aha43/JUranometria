@@ -231,6 +231,7 @@ public final class McpServer {
             out.put("kind", new Json.Str(e.kind()));
             out.put("title", new Json.Str(e.title()));
             e.key().ifPresent(k -> out.put("key", new Json.Str(k)));
+            e.version().ifPresent(v -> out.put("version", new Json.Str(v)));
             if (e.entries() > 0) {
                 out.put("entries", number(e.entries()));
             }
@@ -347,7 +348,8 @@ public final class McpServer {
                 + " owner moved it out of the review folder. removed: the owner deleted it."
                 + " interrupted: an earlier call may not have finished; not made or replaced."
                 + " orphaned: its folder or observation is no longer in the review folder."
-                + " Tell the owner about these; do not override them unless the owner asks."));
+                + " Tell the owner about these; do not override them unless the owner asks, and to"
+                + " replace an edit, show the owner what would be lost first."));
         return new Json.Obj(out);
     }
 
@@ -403,7 +405,28 @@ public final class McpServer {
         }
         return new BookmarkOperations.Item(key, kind, text(item, "in"), text(item, "title").orElse(""),
                 subject, view, flag(item, "whole_sky"), time, place, text(item, "note"), values,
-                flag(item, "replace"), flag(item, "make_again"));
+                replaceVersion(item, key), flag(item, "make_again"));
+    }
+
+    /**
+     * The version a caller read and means to replace. A bare yes is
+     * refused: replacing is of one version the caller has seen, never of
+     * whatever happens to be there.
+     */
+    private static Optional<String> replaceVersion(Json.Obj item, String key) throws Unusable {
+        if (item.members().containsKey("replace")) {
+            throw new Unusable(key + ": replace is not taken. To replace an entry the owner edited,"
+                    + " read it with library_read and give its version as replace_version, after"
+                    + " the owner has agreed to lose that edit.");
+        }
+        Json.Value given = item.members().get("replace_version");
+        if (given == null || given instanceof Json.Null) {
+            return Optional.empty();
+        }
+        if (given instanceof Json.Str version && !version.value().isBlank()) {
+            return Optional.of(version.value());
+        }
+        throw new Unusable(key + ": replace_version is the entry's version as library_read gave it");
     }
 
     // ------------------------------------------------------------ helpers

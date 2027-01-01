@@ -720,6 +720,19 @@ working out how identities are derived. `library_read` now returns the
 key of every entry a task wrote that is still in its review folder. An
 entry moved out has none, and neither has anything the owner made.
 
+**Replacing is of a version that was read.** Decided by the owner on
+2026-12-31, after a real client replaced an edit and said so afterwards.
+Where §8 speaks of the owner's word overriding *yours*, the word alone
+is no longer enough for the operations: a caller that means to replace
+an edit of the owner's must hand back the entry's version as
+`library_read` gave it (`replace_version`). If the entry has changed
+again since, it stays *yours* and nothing is written; a bare
+`replace: true` is refused. So an edit the caller has not seen cannot be
+overwritten, whatever the call says.
+`BookmarkOperationsTest.anEditTheCallerHasNotSeenIsNeverReplaced` holds
+it. Making again what the owner deleted is still a plain flag: there is
+no edit to lose.
+
 **Limits.** A call takes at most 200 items; folders inside a review
 folder go at most 8 deep; a task key is at most 200 characters and an
 item key 300.

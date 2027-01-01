@@ -120,18 +120,18 @@ class BookmarkOperationsTest {
     private static Item observation(String key, String title, Subject subject, double ra, double dec) {
         return new Item(key, Kind.OBSERVATION, Optional.empty(), title, Optional.of(subject),
                 Optional.of(new View(ra, dec, 2)), false, Optional.of(NIGHT), Optional.of(SITE),
-                Optional.of("40 \u00d7 120 s, L."), Map.of(), false, false);
+                Optional.of("40 \u00d7 120 s, L."), Map.of(), Optional.empty(), false);
     }
 
     private static Item target(String key, String in, String title, Subject subject) {
         return new Item(key, Kind.BOOKMARK, Optional.ofNullable(in), title, Optional.of(subject),
                 Optional.of(new View(148.8882, 69.0653, 2)), false, Optional.empty(), Optional.empty(),
-                Optional.of("After 21:00."), Map.of(), false, false);
+                Optional.of("After 21:00."), Map.of(), Optional.empty(), false);
     }
 
     private static Item folderItem(String key, String title) {
         return new Item(key, Kind.FOLDER, Optional.empty(), title, Optional.empty(), Optional.empty(),
-                false, Optional.empty(), Optional.empty(), Optional.empty(), Map.of(), false, false);
+                false, Optional.empty(), Optional.empty(), Optional.empty(), Map.of(), Optional.empty(), false);
     }
 
     private static Item with(Item item, Instant time) {
@@ -140,9 +140,24 @@ class BookmarkOperationsTest {
                 item.replace(), item.makeAgain());
     }
 
-    private static Item replacing(Item item) {
+    /** Replace the owner's edit, the one read as this version. */
+    private static Item replacing(Item item, String version) {
         return new Item(item.key(), item.kind(), item.in(), item.title(), item.subject(), item.view(),
-                item.wholeSky(), item.time(), item.place(), item.note(), item.values(), true, true);
+                item.wholeSky(), item.time(), item.place(), item.note(), item.values(),
+                Optional.of(version), item.makeAgain());
+    }
+
+    /** Make again what the owner deleted. */
+    private static Item again(Item item) {
+        return new Item(item.key(), item.kind(), item.in(), item.title(), item.subject(), item.view(),
+                item.wholeSky(), item.time(), item.place(), item.note(), item.values(), item.replace(),
+                true);
+    }
+
+    /** The version of an entry as a read gives it, which is what a caller has to replace with. */
+    private String read(String title) throws Exception {
+        return operations.read(Optional.empty()).stream().filter(e -> e.title().equals(title))
+                .findFirst().orElseThrow().version().orElseThrow();
     }
 
     private static List<Outcome> outcomes(List<Result> results) {
@@ -252,8 +267,8 @@ class BookmarkOperationsTest {
         restart();
 
         // The owner says: replace mine, and make M 81 again.
-        List<Result> forced = operations.put(task, List.of(replacing(theImport().get(0)),
-                replacing(theImport().get(2))));
+        List<Result> forced = operations.put(task, List.of(
+                replacing(theImport().get(0), read("M 33, mine")), again(theImport().get(2))));
         assertEquals(List.of(Outcome.UPDATED, Outcome.CREATED), outcomes(forced));
         assertEquals("M 33", ((Node.Bookmark) library().find(made.get(0).id()).orElseThrow()).title());
         assertEquals(made.get(2).id(), forced.get(1).id(), "made again under the same identity");
@@ -263,6 +278,48 @@ class BookmarkOperationsTest {
                 outcomes(operations.put(task, theImport())));
     }
 
+    /**
+     * The contract the owner asked to have made certain (2026-12-31): an
+     * edit of the owner's that the caller has not seen is never
+     * overwritten, whatever the call says.
+     */
+    @Test
+    void anEditTheCallerHasNotSeenIsNeverReplaced() throws Exception {
+        String task = operations.openTask("t", "Task", false).task();
+        String id = operations.put(task, theImport()).get(0).id();
+        DocumentBookmarkLibrary app = owner();
+        Node.Bookmark was = (Node.Bookmark) library().find(id).orElseThrow();
+        app.update(id, new BookmarkLibrary.Draft("M 33, first edit", was.view(), was.subjects(),
+                was.primary(), was.time(), was.place(), was.note()), app.version(id));
+        // The caller reads the entry, with the owner's first edit in it...
+        String seen = read("M 33, first edit");
+        assertEquals(library().version(id).orElseThrow(), seen);
+        // ...and before it acts, the owner edits again.
+        app.update(id, new BookmarkLibrary.Draft("M 33, second edit", was.view(), was.subjects(),
+                was.primary(), was.time(), was.place(), Optional.of("measured again")),
+                app.version(id));
+        String asTheOwnerLeftIt = document();
+
+        List<Result> stale = operations.put(task, List.of(replacing(theImport().get(0), seen)));
+        assertEquals(List.of(Outcome.YOURS), outcomes(stale), "not what the caller saw: not replaced");
+        assertTrue(stale.get(0).notes().get(0).contains("changed since"), stale.get(0).notes().toString());
+        assertEquals(asTheOwnerLeftIt, document());
+        // A made-up version, or one of another entry, replaces nothing either.
+        assertEquals(List.of(Outcome.YOURS), outcomes(operations.put(task,
+                List.of(replacing(theImport().get(0), "yes")))));
+        assertEquals(List.of(Outcome.YOURS), outcomes(operations.put(task,
+                List.of(replacing(theImport().get(0), read("M 31"))))));
+        assertEquals(asTheOwnerLeftIt, document());
+
+        // Read again, and with the owner's word it is replaced: that edit, which was seen.
+        assertEquals(List.of(Outcome.UPDATED), outcomes(operations.put(task,
+                List.of(replacing(theImport().get(0), read("M 33, second edit"))))));
+        assertEquals("M 33", ((Node.Bookmark) library().find(id).orElseThrow()).title());
+        // An entry outside every review folder has no version to read, so none to replace with.
+        assertTrue(operations.read(Optional.empty()).stream().filter(e -> e.key().isEmpty())
+                .allMatch(e -> e.version().isEmpty()));
+    }
+
     @Test
     void anEntryTheOwnerMovedOutIsNeverReachedAgainEvenWithTheOwnersWord() throws Exception {
         String task = operations.openTask("t", "Task", false).task();
@@ -270,8 +327,9 @@ class BookmarkOperationsTest {
         owner().move(made.get(0).id(), BookmarkLibrary.ROOT, 0);
         String before = document();
         assertEquals(List.of(Outcome.ACCEPTED),
-                outcomes(operations.put(task, List.of(replacing(with(theImport().get(0),
-                        Instant.parse("2026-12-29T23:00:00Z")))))),
+                outcomes(operations.put(task, List.of(again(replacing(with(theImport().get(0),
+                        Instant.parse("2026-12-29T23:00:00Z")), library().version(made.get(0).id())
+                        .orElseThrow()))))),
                 "outside the review folder is outside the boundary, whatever the call says");
         assertEquals(before, document());
     }
@@ -440,7 +498,7 @@ class BookmarkOperationsTest {
                 outcomes(operations.put(task, theImport())));
         assertEquals(before, document(), "nothing is made again without the owner's word");
         assertEquals(List.of(Outcome.CREATED),
-                outcomes(operations.put(task, List.of(replacing(theImport().get(0))))),
+                outcomes(operations.put(task, List.of(again(theImport().get(0))))),
                 "with it, it is");
     }
 
@@ -535,7 +593,7 @@ class BookmarkOperationsTest {
         String task = operations.openTask("t", "Task", false).task();
         Item m32 = new Item("M31/M32", Kind.OBJECT, Optional.of("2026-12-29/M31"), "M 32",
                 Optional.empty(), Optional.of(new View(10.6743, 40.8653, 0.5)), false, Optional.empty(),
-                Optional.empty(), Optional.empty(), Map.of(), false, false);
+                Optional.empty(), Optional.empty(), Map.of(), Optional.empty(), false);
         assertEquals(1, library().format());
 
         Refused refused = assertThrows(Refused.class,
@@ -555,7 +613,7 @@ class BookmarkOperationsTest {
         // A field value only for a field the folder already has.
         Item valued = new Item("v", Kind.BOOKMARK, Optional.empty(), "Valued", Optional.empty(),
                 Optional.of(new View(1, 1, 1)), false, Optional.empty(), Optional.empty(),
-                Optional.empty(), Map.of("Image", "file:///x.fits"), false, false);
+                Optional.empty(), Map.of("Image", "file:///x.fits"), Optional.empty(), false);
         assertTrue(assertThrows(Refused.class, () -> operations.put(task, List.of(valued)))
                 .getMessage().contains("no field named Image"));
     }
@@ -587,13 +645,13 @@ class BookmarkOperationsTest {
                 new Subject(Subject.Kind.BODY, "jupiter"), new Subject(Subject.Kind.STAR, "NGC 598"))) {
             Item item = new Item("k", Kind.BOOKMARK, Optional.empty(), "x", Optional.of(wrong),
                     Optional.of(new View(1, 1, 1)), false, Optional.empty(), Optional.empty(),
-                    Optional.empty(), Map.of(), false, false);
+                    Optional.empty(), Map.of(), Optional.empty(), false);
             assertThrows(Refused.class, () -> operations.put(task, List.of(item)), wrong.toString());
         }
         // A field the atlas does not draw is moved to the next one up, and said.
         Item wide = new Item("w", Kind.BOOKMARK, Optional.empty(), "  Wide  ", Optional.empty(),
                 Optional.of(new View(23.4620, 30.6602, 1.7)), false, Optional.empty(), Optional.empty(),
-                Optional.of("  "), Map.of(), false, false);
+                Optional.of("  "), Map.of(), Optional.empty(), false);
         Result stored = operations.put(task, List.of(wide)).get(0);
         assertEquals(List.of("field 1.7\u00b0 stored as 2\u00b0"), stored.notes());
         Node.Bookmark kept = (Node.Bookmark) library().find(stored.id()).orElseThrow();
@@ -602,10 +660,10 @@ class BookmarkOperationsTest {
         // An observation needs both a time and a place; the whole sky too.
         Item noPlace = new Item("n", Kind.OBSERVATION, Optional.empty(), "x", Optional.empty(),
                 Optional.of(new View(1, 1, 1)), false, Optional.of(NIGHT), Optional.empty(),
-                Optional.empty(), Map.of(), false, false);
+                Optional.empty(), Map.of(), Optional.empty(), false);
         assertThrows(Refused.class, () -> operations.put(task, List.of(noPlace)));
         Item sky = new Item("s", Kind.BOOKMARK, Optional.empty(), "x", Optional.empty(), Optional.empty(),
-                true, Optional.empty(), Optional.empty(), Optional.empty(), Map.of(), false, false);
+                true, Optional.empty(), Optional.empty(), Optional.empty(), Map.of(), Optional.empty(), false);
         assertThrows(Refused.class, () -> operations.put(task, List.of(sky)));
         // The same key twice, a blank title, too many.
         assertThrows(Refused.class, () -> operations.put(task, List.of(wide, wide)));
@@ -617,7 +675,7 @@ class BookmarkOperationsTest {
         for (int i = 1; i <= BookmarkOperations.DEEPEST + 1; i++) {
             nest.add(new Item("d" + i, Kind.FOLDER, i == 1 ? Optional.empty() : Optional.of("d" + (i - 1)),
                     "Level " + i, Optional.empty(), Optional.empty(), false, Optional.empty(),
-                    Optional.empty(), Optional.empty(), Map.of(), false, false));
+                    Optional.empty(), Optional.empty(), Map.of(), Optional.empty(), false));
         }
         String before = document();
         assertThrows(Refused.class, () -> operations.put(task, nest));

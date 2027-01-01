@@ -34,8 +34,9 @@ final class Tools {
                                 + " places, times, views and field values are returned only inside"
                                 + " review folders, unless the owner has allowed the whole library"
                                 + " to be read. An entry a task wrote, still in its review folder,"
-                                + " also has its key: use that key with task_put to change it, also"
-                                + " in a later session. What is returned enters this conversation.",
+                                + " also has its key and its version: use the key with task_put to"
+                                + " change it, also in a later session; the version is what"
+                                + " replace_version takes. What is returned enters this conversation.",
                         schema(Map.of("folder", string("A folder's id; leave out for the whole"
                                 + " library.")), List.of())),
                 tool("atlas_lookup", "Look up an object", true,
@@ -123,7 +124,10 @@ final class Tools {
                 "note", string("Free text; planning constraints such as \"after 21:00\" go"
                         + " here."),
                 "values", new Json.Obj(values),
-                "replace", bool("Replace an entry the owner edited. Only on the owner's word."),
+                "replace_version", string("To replace an entry the owner edited: its version, as"
+                        + " library_read gives it now. Read the entry, tell the owner what of theirs"
+                        + " would be lost, and only when they agree send that version. If the entry"
+                        + " has changed again since, nothing is replaced."),
                 "make_again", bool("Make again an entry the owner deleted. Only on the owner's"
                         + " word."))));
         item.put("required", strings(List.of("key", "kind", "title")));

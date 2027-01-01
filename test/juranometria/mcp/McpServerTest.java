@@ -185,6 +185,8 @@ class McpServerTest {
                 .get("entries");
         assertEquals(2, read.items().size());
         assertEquals("40 \u00d7 120 s\nL filter", text((Json.Obj) read.items().get(1), "note"));
+        assertEquals(64, text((Json.Obj) read.items().get(1), "version").length(),
+                "and its version, which is what replacing takes");
         assertEquals("2026-12-29/M33", text((Json.Obj) read.items().get(1), "key"),
                 "a later session is told the key the entry was written under");
         assertFalse(((Json.Obj) read.items().get(0)).members().containsKey("key"));
@@ -206,6 +208,10 @@ class McpServerTest {
                 + "\"time\":\"tonight\"}]")).contains("instant in UTC"));
         assertTrue(refusal(call("task_put", "\"task\":\"" + task + "\"")).contains("items"));
         assertTrue(refusal(call("atlas_lookup", "")).contains("query is required"));
+        assertTrue(refusal(call("task_put", "\"task\":\"" + task + "\",\"items\":[{\"key\":\"k\","
+                + "\"kind\":\"bookmark\",\"title\":\"x\",\"view\":{\"ra\":1,\"dec\":1,\"field\":1},"
+                + "\"replace\":true}]")).contains("replace_version"),
+                "a bare yes to replacing is not taken: it is of a version that was read");
         assertEquals(document, Files.readString(folder.resolve("bookmarks.json")));
 
         IntegrationStore store = IntegrationStore.inFolder(folder);
