@@ -901,7 +901,9 @@ silences the warning, and the manifest attribute keeps a plain
 application image (jpackage over the built JAR with the pinned
 six-module runtime; `scripts/build-app-image.sh` asserts the module
 inventory, runtime legal notices, the packaged licensing inventory,
-and runs the inner smoke and acceptance launchers). The `app-image`
+and runs the inner smoke and acceptance launchers, and starts the
+bookmark adapter's launcher to require its handshake, its six tools
+and a status of off). The `app-image`
 GitHub workflow builds and verifies all four platform images. The
 portable fallback:
 
