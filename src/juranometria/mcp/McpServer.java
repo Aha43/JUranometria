@@ -348,8 +348,8 @@ public final class McpServer {
                 + " owner moved it out of the review folder. removed: the owner deleted it."
                 + " interrupted: an earlier call may not have finished; not made or replaced."
                 + " orphaned: its folder or observation is no longer in the review folder."
-                + " Tell the owner about these; do not override them unless the owner asks, and to"
-                + " replace an edit, show the owner what would be lost first."));
+                + " Tell the owner about these; do not override them unless the owner asks, and"
+                + " when an edit is replaced, tell the owner what of theirs was replaced."));
         return new Json.Obj(out);
     }
 

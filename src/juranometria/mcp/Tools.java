@@ -125,9 +125,10 @@ final class Tools {
                         + " here."),
                 "values", new Json.Obj(values),
                 "replace_version", string("To replace an entry the owner edited: its version, as"
-                        + " library_read gives it now. Read the entry, tell the owner what of theirs"
-                        + " would be lost, and only when they agree send that version. If the entry"
-                        + " has changed again since, nothing is replaced."),
+                        + " library_read gives it now. Only when the owner asked for the change:"
+                        + " read the entry, send that version, and tell the owner what of theirs"
+                        + " was replaced. If the entry has changed again since, nothing is"
+                        + " replaced."),
                 "make_again", bool("Make again an entry the owner deleted. Only on the owner's"
                         + " word."))));
         item.put("required", strings(List.of("key", "kind", "title")));

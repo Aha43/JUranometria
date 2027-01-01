@@ -733,6 +733,17 @@ overwritten, whatever the call says.
 it. Making again what the owner deleted is still a plain flag: there is
 no edit to lose.
 
+**Seen, not asked twice.** Decided by the owner on 2027-01-01, after
+retesting with a real client: asked to rename a folder whose title the
+owner had edited, it was held back, read the entry, replaced the title
+and then said what had been replaced, without a second question. The
+owner accepted that: the guarantee is that an edit is never replaced
+unseen, and a request that names the change is the owner's word for it.
+The adapter's texts say so - replace only when the owner asked for the
+change, and tell them what of theirs was replaced. The adapter cannot
+make a client ask; a replacement that waits in the application for the
+owner's acceptance is a follow-up (#785), not part of #781.
+
 **Limits.** A call takes at most 200 items; folders inside a review
 folder go at most 8 deep; a task key is at most 200 characters and an
 item key 300.
