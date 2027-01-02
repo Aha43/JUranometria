@@ -496,7 +496,11 @@ asked:
   one byte. At 7.5.0 (7.4→7.5) again one digit: 124 pixels in each of
   the two light images and 123 in each of the two dark ones, columns
   222–232 of rows 33–47; the ten sheet PNGs stayed pixel-identical and
-  each of the ten PDFs and SVGs differed by one byte.
+  each of the ten PDFs and SVGs differed by one byte. At 7.6.0 (7.5→7.6)
+  again one digit: 99 pixels in each of the two light images and 97 in
+  each of the two dark ones, columns 222–231 of rows 33–47; the ten
+  sheet PNGs stayed pixel-identical and each of the ten PDFs and SVGs
+  differed by one byte.
 - **The articles.** Their footer names the release, and
   `scripts/build-articles.py` reads it from `VERSION` when the site is
   built rather than carrying a number - so there is nothing to
