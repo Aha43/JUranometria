@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [7.6.0] - 2027-01-02
+
 **Bookmark integration: Claude can prepare bookmarks for you to review
 (#781, ruled on #783).** A small program that comes with JUranometria,
 `juranometria-mcp`, lets an assistant on this computer use your bookmark
