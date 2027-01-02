@@ -901,9 +901,21 @@ silences the warning, and the manifest attribute keeps a plain
 application image (jpackage over the built JAR with the pinned
 six-module runtime; `scripts/build-app-image.sh` asserts the module
 inventory, runtime legal notices, the packaged licensing inventory,
-and runs the inner smoke and acceptance launchers). The `app-image`
+and runs the inner smoke and acceptance launchers, and starts the
+bookmark adapter's launcher to require its handshake, its six tools
+and a status of off). The `app-image`
 GitHub workflow builds and verifies all four platform images. The
 portable fallback:
+
+Both carry the bookmark adapter (#781,
+[bookmark-integration.md](decisions/bookmark-integration.md)): the
+launcher `juranometria-mcp` in the image (beside the application's own
+launcher; `Contents/MacOS` on macOS, `bin` on Linux, the image's root
+on Windows, where it is built with a console and has not been tested)
+and a script of the same name in the portable archive. It is the same
+JAR started at `juranometria.mcp.McpMain`, without a window, speaking
+the Model Context Protocol on standard input and output. An MCP client
+starts it; nothing else does.
 
 `make dist` builds the unpack-and-run release archive
 (`build/dist/JUranometria-X.Y.Z.zip`) deterministically from checked

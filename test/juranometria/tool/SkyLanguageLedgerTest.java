@@ -62,7 +62,11 @@ class SkyLanguageLedgerTest {
         // marker) adds seven: two box names, two contribution identities,
         // the marked line's identity and two preference keys - 200, so the
         // bound is raised once, to 210.
-        assertTrue(unresolved.size() < 210,
+        // #781 (bookmark integration) adds fourteen: the protocol's field
+        // names, the integration's own keys and entry kinds, two regular
+        // expressions and the ending of a review folder's title - 222, so
+        // the bound is raised once, to 230.
+        assertTrue(unresolved.size() < 230,
                 "and the boundary stays small enough to read: "
                         + unresolved.size());
     }

@@ -16,6 +16,17 @@ import java.util.Optional;
  * fails with an {@link IOException} and the library is as it was. A change
  * asked of a library that is not {@link LibraryState.Available} is
  * refused with an {@link IllegalStateException}.
+ *
+ * <p><b>Two programs, one library (#783).</b> The application and its
+ * local integration share a library through this service. Every change
+ * takes the library's lock, reads the document as it then is, checks and
+ * applies itself to that, and keeps the result atomically; listeners hear
+ * of it once the lock is released. So a change never starts from a stale
+ * document. To replace an entry's content a caller must also name the
+ * {@linkplain Library#version(String) version} of the entry it started
+ * from: if the entry has another by then, the change is refused with a
+ * {@link StaleEdit} and nothing is kept. A build before 7.6.0 does none of
+ * this, and must not run beside one that does.
  */
 public interface BookmarkLibrary {
 
@@ -25,6 +36,21 @@ public interface BookmarkLibrary {
     /** What the library can offer now. */
     LibraryState state();
 
+    /**
+     * The version an entry has now ({@link Library#version(String)}): what
+     * an editor notes when it opens the entry, and names when it saves.
+     *
+     * @throws IllegalArgumentException if the library has no such record
+     * @throws IllegalStateException if the library is not available
+     */
+    default String version(String id) {
+        if (state() instanceof LibraryState.Available a) {
+            return a.library().version(id).orElseThrow(
+                    () -> new IllegalArgumentException("no record " + id + " in the library"));
+        }
+        throw new IllegalStateException("the bookmark library cannot be read now: " + state());
+    }
+
     /** Adds a bookmark into a folder (or the root) at a position; returns its id. */
     String add(String parentId, int position, Draft draft) throws IOException;
 
@@ -32,27 +58,31 @@ public interface BookmarkLibrary {
      * Replaces a bookmark's content; its place in the tree is unchanged, and
      * so are the objects it holds.
      *
+     * @param expected the version of the bookmark the draft was made from
+     * @throws StaleEdit if the bookmark has another version now
      * @throws IllegalArgumentException if it holds objects and the draft has
      *     no observation time or no place
      */
-    void update(String bookmarkId, Draft draft) throws IOException;
+    void update(String bookmarkId, Draft draft, String expected) throws IOException;
 
     /**
      * Replaces a bookmark's content and, if the folder differs, moves it to
      * the end of that folder - as one change: both are kept, or neither is.
      */
-    void updateAndMove(String bookmarkId, Draft draft, String parentId) throws IOException;
+    void updateAndMove(String bookmarkId, Draft draft, String parentId, String expected) throws IOException;
 
     /**
      * Sets a folder's name and fields and, if the parent differs, moves it
      * to the end of that folder - as one change: all are kept, or none is.
      * Values in the bookmarks inside are never removed by it.
      *
+     * @param expected the version of the folder the edit was made from
+     * @throws StaleEdit if the folder has another version now
      * @throws IllegalArgumentException for a repeated field name, or a
      *     field another folder defines
      */
-    void updateFolder(String folderId, String title, String parentId, java.util.List<FieldDraft> fields)
-            throws IOException;
+    void updateFolder(String folderId, String title, String parentId, java.util.List<FieldDraft> fields,
+                      String expected) throws IOException;
 
     /**
      * A folder's field as the folder editor produces it: one that keeps
@@ -64,8 +94,82 @@ public interface BookmarkLibrary {
     /** Adds a folder; returns its id. */
     String addFolder(String parentId, int position, String title) throws IOException;
 
-    /** Renames a folder. */
-    void rename(String folderId, String title) throws IOException;
+    /** Renames a folder; refused with a {@link StaleEdit} if it is not the version named. */
+    void rename(String folderId, String title, String expected) throws IOException;
+
+    /**
+     * Adds a bookmark, a folder or an object under an identity the caller
+     * gives (#783). The integration derives an entry's identity from its
+     * task and the caller's own key, so the same item sent twice names the
+     * same entry and a retry can never add a second.
+     *
+     * @throws IllegalArgumentException if the library already has a record
+     *     with that id, anywhere
+     */
+    void addAs(String id, String parentId, int position, Draft draft) throws IOException;
+
+    /** As {@link #addAs(String, String, int, Draft)}, for a folder. */
+    void addFolderAs(String id, String parentId, int position, String title) throws IOException;
+
+    /** As {@link #addAs(String, String, int, Draft)}, for an object inside an observation. */
+    void addObjectAs(String id, String observationId, int position, ObjectDraft draft) throws IOException;
+
+    /**
+     * Several changes as one (#783): the changes the body makes through
+     * this library are checked and applied to one reading of the document
+     * and kept by one save, all of them or - if any fails - none, with one
+     * announcement. A body that changes nothing saves nothing, so a retry
+     * that finds everything as it should be does not touch the document.
+     */
+    void inOne(Changes changes) throws IOException;
+
+    /**
+     * Holds the library's lock across several steps (#783): the document
+     * is read once as the body begins, each change inside is kept as it is
+     * made, and no other program writes until the body ends. For a caller
+     * that keeps a record of its own beside the library and must save it
+     * before and after a change without anybody writing in between.
+     */
+    void exclusively(Changes steps) throws IOException;
+
+    /** The body of {@link #inOne(Changes)} and of {@link #exclusively(Changes)}. */
+    @FunctionalInterface
+    interface Changes {
+        void make() throws IOException;
+    }
+
+    /**
+     * Reads the document again and adopts it if another program changed
+     * it; listeners hear only if something did (#783).
+     */
+    void refresh() throws IOException;
+
+    /**
+     * An entry was changed after the caller read it: nothing was kept.
+     * {@link #current()} is the entry's version now, for a caller that
+     * decides to replace it knowingly.
+     */
+    final class StaleEdit extends IOException {
+        private static final long serialVersionUID = 1L;
+        private final String id;
+        private final String current;
+
+        public StaleEdit(String id, String current) {
+            super("the record " + id + " was changed after it was read; nothing was saved");
+            this.id = id;
+            this.current = current;
+        }
+
+        /** The entry that was changed. */
+        public String id() {
+            return id;
+        }
+
+        /** Its version now. */
+        public String current() {
+            return current;
+        }
+    }
 
     /**
      * Moves a bookmark, folder or kept record to a new parent and position.
@@ -82,8 +186,12 @@ public interface BookmarkLibrary {
      */
     String addObject(String observationId, int position, ObjectDraft draft) throws IOException;
 
-    /** Replaces an object's content; its observation and its place among the objects are unchanged. */
-    void updateObject(String objectId, ObjectDraft draft) throws IOException;
+    /**
+     * Replaces an object's content; its observation and its place among
+     * the objects are unchanged. Refused with a {@link StaleEdit} if the
+     * object is not the version named.
+     */
+    void updateObject(String objectId, ObjectDraft draft, String expected) throws IOException;
 
     /** Moves an object to a position among the objects of its own observation. */
     void moveObject(String objectId, int position) throws IOException;
@@ -125,8 +233,15 @@ public interface BookmarkLibrary {
      */
     Path restoreFrom(Path source) throws IOException;
 
-    /** Replaces an unreadable document with its offered backup, keeping the damaged one. */
-    void recoverFromBackup() throws IOException;
+    /**
+     * Replaces an unreadable document with the backup that was offered,
+     * keeping the damaged one. The document is read again first (#783):
+     * if it is usable by then, somebody recovered it already and nothing
+     * is replaced; if the backup is no longer the one offered, the
+     * recovery is refused with an {@link IOException}, and
+     * {@link #state()} carries the new offer.
+     */
+    void recoverFromBackup(LibraryState.BackupOffer offered) throws IOException;
 
     /** Listens for every change of state. */
     Runnable onChange(Runnable listener);

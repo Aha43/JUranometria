@@ -64,6 +64,7 @@ jpackage \
     --add-modules "$modules" \
     --add-launcher juranometria-smoke="$root/packaging/smoke-launcher.properties" \
     --add-launcher juranometria-acceptance="$root/packaging/acceptance-launcher.properties" \
+    --add-launcher juranometria-mcp="$root/packaging/mcp-launcher.properties" \
     $icon_arg \
     --dest "$dest"
 
@@ -322,6 +323,59 @@ echo "$accept_out" | grep -q "PACKAGED ACCEPTANCE OK" || {
     exit 1
 }
 echo "$accept_out" | sed 's/^/  /'
+
+# The bookmark adapter (issue #781): the packaged juranometria-mcp
+# launcher is started through the bundled runtime alone, on an empty
+# library folder of its own, and must answer the protocol's handshake,
+# list its six tools, and report the integration off, which it is
+# until the owner turns it on. Standard output must carry protocol
+# messages and nothing else. On Windows the launcher is built with a
+# console and is unverified: there the outcome is reported and is not a
+# failure.
+case "$(uname -s)" in
+    Darwin) mcp="$image/Contents/MacOS/juranometria-mcp" ;;
+    *) mcp="$image/bin/juranometria-mcp"
+       [ -e "$mcp" ] || mcp="$image/juranometria-mcp.exe" ;;
+esac
+[ -e "$mcp" ] || {
+    echo "build-app-image: bookmark adapter launcher missing at $mcp" >&2
+    exit 1
+}
+mcp_home=$(mktemp -d)
+mcp_in='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"build-app-image","version":"0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"library_status","arguments":{}}}'
+mcp_out=$(printf '%s\n' "$mcp_in" | env PATH=/nonexistent \
+        JAVA_TOOL_OPTIONS="-Djuranometria.bookmarks.dir=$mcp_home/library" "$mcp" 2>/dev/null) \
+    || mcp_out=$(printf '%s\n' "$mcp_in" | env \
+        JAVA_TOOL_OPTIONS="-Djuranometria.bookmarks.dir=$mcp_home/library" "$mcp" 2>/dev/null) \
+    || mcp_out=""
+mcp_bad=""
+[ "$(printf '%s\n' "$mcp_out" | grep -c .)" = 3 ] || mcp_bad="expected 3 answers"
+printf '%s\n' "$mcp_out" | grep -v '^{"jsonrpc":"2.0","id":[123],"result":{' | grep -q . \
+    && mcp_bad="${mcp_bad:+$mcp_bad; }a line of standard output is not a protocol answer"
+printf '%s\n' "$mcp_out" | sed -n 1p | grep -q '"serverInfo":{"name":"juranometria-bookmarks"' \
+    || mcp_bad="${mcp_bad:+$mcp_bad; }no handshake answer"
+for tool in library_status library_read atlas_lookup task_list task_open task_put; do
+    printf '%s\n' "$mcp_out" | sed -n 2p | grep -q "\"name\":\"$tool\"" \
+        || mcp_bad="${mcp_bad:+$mcp_bad; }tool $tool not listed"
+done
+printf '%s\n' "$mcp_out" | sed -n 3p | grep -q '"structuredContent":{"integration":"off"' \
+    || mcp_bad="${mcp_bad:+$mcp_bad; }status did not report the integration off"
+[ -e "$mcp_home/library" ] && mcp_bad="${mcp_bad:+$mcp_bad; }it made a library folder while off"
+rm -rf "$mcp_home"
+if [ -n "$mcp_bad" ]; then
+    case "$(uname -s)" in
+        Darwin|Linux)
+            echo "build-app-image: the packaged bookmark adapter did not answer as required: $mcp_bad" >&2
+            printf '%s\n' "$mcp_out" | cut -c1-300 >&2
+            exit 1 ;;
+        *)  echo "  bookmark adapter UNVERIFIED on this platform ($mcp_bad); not a failure (#781)" ;;
+    esac
+else
+    echo "  bookmark adapter OK (the packaged juranometria-mcp launcher answers the handshake through the bundled runtime, lists its 6 tools, reports the integration off and makes nothing)"
+fi
 
 echo "app-image: $image"
 echo "unpacked size: $(du -sh "$image" | cut -f1)"

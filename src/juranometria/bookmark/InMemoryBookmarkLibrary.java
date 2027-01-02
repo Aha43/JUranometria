@@ -39,19 +39,21 @@ public final class InMemoryBookmarkLibrary extends TreeBookmarkLibrary {
 
     @Override
     public Path restoreFrom(Path source) throws IOException {
-        Library current = available();
-        if (!(BookmarkDocument.read(Files.readString(source, StandardCharsets.UTF_8))
-                instanceof BookmarkDocument.Usable u)) {
-            throw new IOException("not a restorable bookmark library: " + source);
-        }
-        Path kept = Files.createTempFile("bookmarks-before-restore-", ".json");
-        Files.writeString(kept, BookmarkDocument.text(current), StandardCharsets.UTF_8);
-        adopt(u.library());
-        return kept;
+        return guarded(() -> {
+            Library current = available();
+            if (!(BookmarkDocument.read(Files.readString(source, StandardCharsets.UTF_8))
+                    instanceof BookmarkDocument.Usable u)) {
+                throw new IOException("not a restorable bookmark library: " + source);
+            }
+            Path kept = Files.createTempFile("bookmarks-before-restore-", ".json");
+            Files.writeString(kept, BookmarkDocument.text(current), StandardCharsets.UTF_8);
+            adopt(u.library());
+            return kept;
+        });
     }
 
     @Override
-    public void recoverFromBackup() {
+    public void recoverFromBackup(LibraryState.BackupOffer offered) {
         throw new IllegalStateException("an in-memory library is never unreadable");
     }
 }

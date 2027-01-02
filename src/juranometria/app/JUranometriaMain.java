@@ -970,6 +970,20 @@ public final class JUranometriaMain {
                                 working.members(), working.lead(), meridian.observer());
                     }
                 }, juranometria.ui.bookmark.SubjectNames.of(pageWords, bookmarkSearch));
+        // Bookmark integration (#781): the owner's switch is offered in
+        // the library menu, and what another program saves is noticed
+        // within a second - the library looks at its document again,
+        // and tells its listeners only if it changed.
+        bookmarksPanel.offerIntegration(juranometria.bookmark.integration.IntegrationStore.inFolder(
+                juranometria.bookmark.BookmarkFolder.current()));
+        javax.swing.Timer libraryWatch = new javax.swing.Timer(1000, tick -> {
+            try {
+                bookmarks.refresh();
+            } catch (java.io.IOException busy) {
+                // Another writer has it this moment; the next tick looks again.
+            }
+        });
+        libraryWatch.start();
         companion.addTab(juranometria.ui.bookmark.BookmarksPanel.TAB,
                 companionWords.say("companion.tab.bookmarks"), bookmarksPanel);
         Runnable showBookmarks = () -> {

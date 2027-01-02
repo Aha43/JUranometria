@@ -349,8 +349,23 @@ final class FolderDialog extends JDialog {
                 drafts.add(new BookmarkLibrary.FieldDraft(row.id, named, (String) row.type.getSelectedItem()));
             }
             try {
-                library.updateFolder(folder.id(), name.getText().strip(),
-                        ((AddBookmarkDialog.FolderChoice) in.getSelectedItem()).id(), drafts);
+                String expected = juranometria.bookmark.BookmarkDocument.version(folder);
+                while (true) {
+                    try {
+                        library.updateFolder(folder.id(), name.getText().strip(),
+                                ((AddBookmarkDialog.FolderChoice) in.getSelectedItem()).id(), drafts,
+                                expected);
+                        break;
+                    } catch (BookmarkLibrary.StaleEdit stale) {
+                        // Changed since this dialog opened: nothing was saved, the draft stays.
+                        if (StaleEditNotice.ask(this, said, library, folder.id())
+                                != StaleEditNotice.Choice.SAVE_MINE) {
+                            refuse(said.say("bookmark.stale.kept"), name);
+                            return;
+                        }
+                        expected = stale.current();
+                    }
+                }
                 done.run();
             } catch (IOException | IllegalArgumentException | IllegalStateException refused) {
                 refuse(said.say("bookmark.refused.notsaved", refused.getMessage()), name);

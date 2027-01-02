@@ -100,8 +100,16 @@ class DocumentBookmarkLibraryTest {
         assertEquals(before, document(), "the document is the previous library");
         assertFalse(Files.exists(folder.resolve("bookmarks.json.part")));
         Files.writeString(folder.resolve("bookmarks.json.part"), "{ half a docu");
-        assertEquals(1, bookmarks(open()), "a stray temporary file is ignored");
-        assertFalse(Files.exists(folder.resolve("bookmarks.json.part")), "and deleted unread");
+        DocumentBookmarkLibrary next = open();
+        assertEquals(1, bookmarks(next), "a stray temporary file is ignored");
+        assertTrue(Files.exists(folder.resolve("bookmarks.json.part")),
+                "and left alone by a start: it may be another program's write in progress (#783)");
+        next.add(BookmarkLibrary.ROOT, 1, draft("C"));
+        try (var left = Files.list(folder)) {
+            assertEquals(List.of(), left.map(f -> f.getFileName().toString())
+                    .filter(n -> n.startsWith("bookmarks.json.part")).toList(),
+                    "the next writer, holding the lock, removes it unread");
+        }
     }
 
     @Test
@@ -114,15 +122,15 @@ class DocumentBookmarkLibraryTest {
         DocumentBookmarkLibrary failing = open((from, to) -> {
             throw new IOException("the move was refused");
         });
-        assertThrows(IOException.class, () -> failing.updateAndMove(a, draft("A, renamed"), folderId));
-        assertThrows(IOException.class, () -> failing.updateFolder(inner, "Galaxies", BookmarkLibrary.ROOT, List.of()));
+        assertThrows(IOException.class, () -> failing.updateAndMove(a, draft("A, renamed"), folderId, failing.version(a)));
+        assertThrows(IOException.class, () -> failing.updateFolder(inner, "Galaxies", BookmarkLibrary.ROOT, List.of(), failing.version(inner)));
         assertEquals(before, document(), "nothing of either change was written");
         Library unchanged = ((LibraryState.Available) failing.state()).library();
         assertEquals("A", ((Node.Bookmark) unchanged.find(a).orElseThrow()).title(), "nor adopted");
         assertEquals("Nebulae", ((Node.Folder) unchanged.find(inner).orElseThrow()).title());
 
-        lib.updateAndMove(a, draft("A, renamed"), folderId);
-        lib.updateFolder(inner, "Galaxies", BookmarkLibrary.ROOT, List.of());
+        lib.updateAndMove(a, draft("A, renamed"), folderId, lib.version(a));
+        lib.updateFolder(inner, "Galaxies", BookmarkLibrary.ROOT, List.of(), lib.version(inner));
         Library after = ((LibraryState.Available) open().state()).library();
         Node.Folder deep = (Node.Folder) after.find(folderId).orElseThrow();
         assertEquals(List.of("A, renamed"), deep.children().stream().filter(n -> n instanceof Node.Bookmark)
@@ -143,7 +151,7 @@ class DocumentBookmarkLibraryTest {
         assertEquals(1, state.backup().orElseThrow().bookmarks(), "the last library that read as usable");
         assertThrows(IllegalStateException.class, () -> lib.add(BookmarkLibrary.ROOT, 0, draft("C")));
         assertEquals(damaged, document(), "never overwritten by the start that found it");
-        lib.recoverFromBackup();
+        lib.recoverFromBackup(state.backup().orElseThrow());
         assertEquals(1, bookmarks(lib));
         assertEquals(damaged, Files.readString(folder.resolve("bookmarks-unreadable-20261102T200000Z.json")),
                 "the damaged document is kept");

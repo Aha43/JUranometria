@@ -1274,7 +1274,7 @@ dist: app
 	mkdir -p $(DIST_STAGE)/lib $(DIST_STAGE)/licenses
 	cp $(APP_DIR)/$(MAIN_JAR) $(DIST_STAGE)/
 	cp $(LIB_DIR)/flatlaf-$(FLATLAF_VERSION).jar 	   $(LIB_DIR)/flatlaf-extras-$(FLATLAF_VERSION).jar 	   $(LIB_DIR)/jsvg-$(JSVG_VERSION).jar $(DIST_STAGE)/lib/
-	cp packaging/juranometria packaging/juranometria.bat 	   packaging/README.txt $(DIST_STAGE)/
+	cp packaging/juranometria packaging/juranometria-mcp packaging/juranometria.bat 	   packaging/README.txt $(DIST_STAGE)/
 	cp LICENSE $(DIST_STAGE)/
 	cp packaging/LICENSING.md $(DIST_STAGE)/
 	cp $(CLASSES_DIR)/resources/catalog/bright-sky/NOTICE-tycho2.md \

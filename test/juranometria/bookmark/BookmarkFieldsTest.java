@@ -87,7 +87,7 @@ class BookmarkFieldsTest {
         DocumentBookmarkLibrary lib = open();
         String imaging = lib.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
         lib.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(made("Image link", "link"),
-                made("Exposure", "text"), made("Filter", "text")));
+                made("Exposure", "text"), made("Filter", "text")), lib.version(imaging));
         String december = lib.addFolder(imaging, 0, "December 2026");
         List<FieldDefinition> f = ((Node.Folder) now(lib).find(imaging).orElseThrow()).fields();
         String b = lib.add(december, 0, draft(List.of(new FieldValue(f.get(0).id(), ENTERED.get(0)),
@@ -100,7 +100,7 @@ class BookmarkFieldsTest {
         Session s = session();
         Node before = now(s.lib()).find(s.bookmark()).orElseThrow();
         s.lib().updateFolder(s.imaging(), "Imaging", BookmarkLibrary.ROOT, List.of(kept(s.fields().get(0), "Image link"),
-                kept(s.fields().get(1), "Integration"), kept(s.fields().get(2), "Filter")));
+                kept(s.fields().get(1), "Integration"), kept(s.fields().get(2), "Filter")), s.lib().version(s.imaging()));
         assertEquals("Integration", now(s.lib()).fields().get(s.fields().get(1).id()).name());
         assertEquals(before, now(s.lib()).find(s.bookmark()).orElseThrow());
     }
@@ -120,7 +120,7 @@ class BookmarkFieldsTest {
         s.lib().move(s.december(), s.imaging(), 0);
         assertEquals(start, document());
 
-        s.lib().updateAndMove(s.bookmark(), draft(s.values()), BookmarkLibrary.ROOT);
+        s.lib().updateAndMove(s.bookmark(), draft(s.values()), BookmarkLibrary.ROOT, s.lib().version(s.bookmark()));
         assertEquals(ENTERED, s.texts());
         assertEquals(LABELS, s.labels(), "the editor's own change of folder");
     }
@@ -130,22 +130,22 @@ class BookmarkFieldsTest {
         Session s = session();
         String start = document();
         s.lib().updateFolder(s.imaging(), "Imaging", BookmarkLibrary.ROOT,
-                List.of(kept(s.fields().get(0), "Image link"), kept(s.fields().get(1), "Exposure")));
+                List.of(kept(s.fields().get(0), "Image link"), kept(s.fields().get(1), "Exposure")), s.lib().version(s.imaging()));
         assertEquals(ENTERED, s.texts());
         assertEquals(List.of("-", "-", "Filter:text"), s.labels());
         // A new field of the same name is another field.
         s.lib().updateFolder(s.imaging(), "Imaging", BookmarkLibrary.ROOT, List.of(kept(s.fields().get(0), "Image link"),
-                kept(s.fields().get(1), "Exposure"), made("Filter", "text")));
+                kept(s.fields().get(1), "Exposure"), made("Filter", "text")), s.lib().version(s.imaging()));
         assertEquals(List.of("-", "-", "Filter:text"), s.labels(), "never matched by name");
         s.lib().updateFolder(s.imaging(), "Imaging", BookmarkLibrary.ROOT, List.of(kept(s.fields().get(0), "Image link"),
-                kept(s.fields().get(1), "Exposure"), kept(s.fields().get(2), "Filter")));
+                kept(s.fields().get(1), "Exposure"), kept(s.fields().get(2), "Filter")), s.lib().version(s.imaging()));
         assertEquals(start, document());
     }
 
     @Test
     void deletingTheFolderKeepsTheTextOfTheContentsItKeeps() throws Exception {
         Session s = session();
-        s.lib().rename(s.imaging(), "Astrophotography");
+        s.lib().rename(s.imaging(), "Astrophotography", s.lib().version(s.imaging()));
         assertEquals(3, now(s.lib()).fields().size(), "renaming the folder keeps its fields");
         s.lib().removeFolder(s.imaging(), BookmarkLibrary.Contents.KEEP);
         assertEquals(ENTERED, s.texts());
@@ -157,16 +157,16 @@ class BookmarkFieldsTest {
         Session s = session();
         String start = document();
         assertThrows(IllegalArgumentException.class, () -> s.lib().updateFolder(s.december(), "December 2026",
-                s.imaging(), List.of(made("Filter", "text"), made("filter ", "text"))));
+                s.imaging(), List.of(made("Filter", "text"), made("filter ", "text")), s.lib().version(s.december())));
         assertThrows(IllegalArgumentException.class, () -> s.lib().updateFolder(s.december(), "December 2026",
-                s.imaging(), List.of(kept(s.fields().get(2), "Filter"))));
+                s.imaging(), List.of(kept(s.fields().get(2), "Filter")), s.lib().version(s.december())));
         assertEquals(start, document(), "a refused change changes nothing");
         // The same name in the folder above is a different field, with its own value.
-        s.lib().updateFolder(s.december(), "December 2026", s.imaging(), List.of(made("Filter", "text")));
+        s.lib().updateFolder(s.december(), "December 2026", s.imaging(), List.of(made("Filter", "text")), s.lib().version(s.december()));
         String inner = ((Node.Folder) now(s.lib()).find(s.december()).orElseThrow()).fields().get(0).id();
         List<FieldValue> both = new java.util.ArrayList<>(s.values());
         both.add(new FieldValue(inner, "SII"));
-        s.lib().update(s.bookmark(), draft(both));
+        s.lib().update(s.bookmark(), draft(both), s.lib().version(s.bookmark()));
         assertEquals(List.of(ENTERED.get(0), ENTERED.get(1), ENTERED.get(2), "SII"), s.texts());
         assertEquals(s.texts(), texts(open(), s.bookmark()), "both read back");
     }
@@ -183,7 +183,7 @@ class BookmarkFieldsTest {
         DocumentBookmarkLibrary lib = open();
         assertEquals(plain, document(), "opening writes nothing");
         String temp = lib.addFolder(BookmarkLibrary.ROOT, 99, "Temporary");
-        lib.updateFolder(temp, "Renamed", BookmarkLibrary.ROOT, List.of());
+        lib.updateFolder(temp, "Renamed", BookmarkLibrary.ROOT, List.of(), lib.version(temp));
         lib.removeFolder(temp, BookmarkLibrary.Contents.KEEP);
         assertEquals(plain.replaceFirst("\"writtenBy\": \"[^\"]*\"", "\"writtenBy\": \"7.2.0-test\""), document(),
                 "edits without fields leave every record and the format as they were");
@@ -199,12 +199,12 @@ class BookmarkFieldsTest {
         Files.writeString(folder.resolve("bookmarks.json"), plain);
         DocumentBookmarkLibrary lib = open();
         Node.Folder first = now(lib).folders().get(0);
-        lib.updateFolder(first.id(), first.title(), parent(lib, first.id()), List.of(made("Exposure", "text")));
+        lib.updateFolder(first.id(), first.title(), parent(lib, first.id()), List.of(made("Exposure", "text")), lib.version(first.id()));
         assertTrue(document().startsWith("{\n  \"format\": \"juranometria-bookmarks\",\n  \"version\": 2,\n"));
         assertEquals(BookmarkDocument.read(plain) instanceof BookmarkDocument.Usable u ? u.library().bookmarks() : null,
                 now(lib).bookmarks(), "every bookmark as it was");
         assertEquals(plain, Files.readString(folder.resolve("bookmarks.json.bak")), "the library before is the backup");
-        lib.updateFolder(first.id(), first.title(), parent(lib, first.id()), List.of());
+        lib.updateFolder(first.id(), first.title(), parent(lib, first.id()), List.of(), lib.version(first.id()));
         assertTrue(now(lib).fields().isEmpty());
         assertTrue(document().contains("\"version\": 2,"), "the format is never lowered");
         assertEquals(2, now(open()).format());

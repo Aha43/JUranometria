@@ -77,7 +77,7 @@ class ObservedObjectsUiTest {
         imaging = library.addFolder(BookmarkLibrary.ROOT, 0, "Imaging");
         library.updateFolder(imaging, "Imaging", BookmarkLibrary.ROOT, List.of(
                 new BookmarkLibrary.FieldDraft(Optional.empty(), "Image link", FieldDefinition.LINK),
-                new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)));
+                new BookmarkLibrary.FieldDraft(Optional.empty(), "Notes on object", FieldDefinition.TEXT)), library.version(imaging));
         List<FieldDefinition> fields = ((Node.Folder) now().find(imaging).orElseThrow()).fields();
         link = fields.get(0).id();
         notes = fields.get(1).id();
